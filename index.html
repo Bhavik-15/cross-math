@@ -210,6 +210,7 @@
 
   /* ---------- pencil mode ---------- */
   .cell.draft { border: 1.5px dashed var(--user); font-style: italic; background: color-mix(in srgb, var(--user) 20%, var(--blank)); }
+  /* these two only show once a game has ended */
   .cell.draft.good { background: var(--green-bg); }
   .cell.draft.bad { background: var(--red-bg); }
   .actions button { flex-direction: column; gap: 1px; min-height: 40px; font-size: .7rem; line-height: 1.15; }
@@ -250,6 +251,7 @@
   .modal { margin: auto; width: 100%; max-width: 380px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 26px; padding: 26px 22px 20px; box-shadow: 0 30px 70px -20px rgba(0,0,0,.65); animation: rise .35s ease-out; }
   @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.96); } }
   .medal { display: inline-flex; padding: 18px; border-radius: 50%; color: var(--on-accent); background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .medal.lost { background: var(--red-bg); color: var(--red); box-shadow: 0 0 0 8px color-mix(in srgb, var(--red) 16%, transparent); }
   .medal .ic { width: 38px; height: 38px; }
   .modal h2 { font-size: 1.8rem; margin-top: 18px; }
   .modal p { color: var(--muted); margin: 8px 0 20px; line-height: 1.7; white-space: pre-line; }
@@ -378,12 +380,14 @@
         <summary><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>How to play</summary>
         <ul>
           <li>Read equations left to right, or top to bottom.</li>
+          <li>Harder puzzles have longer equations such as 12 + 5 × 3 = 27. First × and ÷, then + and −. For signs of equal priority, work left to right or top to bottom.</li>
           <li>Tap a number, then tap an empty box, or drag it there. Each number is used once.</li>
           <li>Full equations turn green or red, except in Challenge mode.</li>
           <li>To change a number, tap its box, then press Remove or pick another number. Tapping the box twice also removes it.</li>
           <li>Auto-sort closes the gaps left by used numbers. A number you take back returns to its place in order. Use the sort button at the top to turn it on or off.</li>
-          <li>Pencil: try numbers freely with no mistakes counted. Press Keep to make them your answers, or Erase to clear them. Mistakes are counted when you keep them.</li>
-          <li>Levels: solve one to unlock the next. 3 stars means no hints and no mistakes; 2 stars means at most 1 hint and 3 mistakes.</li>
+          <li>You have 3 chances. The third mistake (or third failed check in Challenge mode) ends the game, and you try the same puzzle again from the start.</li>
+          <li>Pencil: try numbers freely with no mistakes counted. Equations with pencil numbers show no green or red. Press Keep to make them your answers, or Erase to clear them. Keeping a wrong equation costs a mistake, except in Challenge mode.</li>
+          <li>Levels: solve one to unlock the next. 3 stars means no hints and no mistakes; 2 stars means at most 1 hint and 1 mistake; any other win earns 1 star.</li>
           <li>Undo takes back your last move. Hints can't be undone.</li>
           <li>The whole puzzle always fits on your screen. It may turn sideways to make the tiles bigger.</li>
           <li>Your puzzle saves automatically if your browser allows it. The timer stops while you're away.</li>
@@ -476,11 +480,17 @@
 
 <script>
 /* ENGINE-START */
+/* Every number, answers included, is 100 or less. Difficulty comes from the
+   operations, the size of the puzzle, and how many equations hide two or more numbers
+   ("doubles" = share of equations that should; "perEquation" = most boxes hidden in one). */
+/* Every number, answers and in-between results included, is 100 or less. Difficulty comes
+   from the operations, the size of the puzzle, three-number equations ("long" = share of
+   them), and how many equations hide two or more numbers ("doubles"). */
 const LEVELS = {
-  easy:   { name: 'Easy',   ops: ['+', '-'],           max: 20,  factor: 0,  equations: 8,  cols: 9,  rows: 11, hide: 0.6 },
-  medium: { name: 'Medium', ops: ['+', '-', '×'],      max: 50,  factor: 10, equations: 11, cols: 11, rows: 13, hide: 0.6 },
-  hard:   { name: 'Hard',   ops: ['+', '-', '×', '÷'], max: 99,  factor: 12, equations: 13, cols: 13, rows: 15, hide: 0.65 },
-  expert: { name: 'Expert', ops: ['+', '-', '×', '÷'], max: 200, factor: 20, equations: 18, cols: 13, rows: 17, hide: 0.72 },
+  easy:   { name: 'Easy',   ops: ['+', '-'],           max: 100, factor: 0,  long: 0,    equations: 8,  cols: 9,  rows: 11, hide: 0.6,  doubles: 0.5,  perEquation: 2 },
+  medium: { name: 'Medium', ops: ['+', '-', '×'],      max: 100, factor: 10, long: 0.2,  equations: 9,  cols: 11, rows: 13, hide: 0.62, doubles: 0.65, perEquation: 2 },
+  hard:   { name: 'Hard',   ops: ['+', '-', '×', '÷'], max: 100, factor: 12, long: 0.3,  equations: 11, cols: 13, rows: 15, hide: 0.66, doubles: 0.7,  perEquation: 3 },
+  expert: { name: 'Expert', ops: ['+', '-', '×', '÷'], max: 100, factor: 20, long: 0.5,  equations: 13, cols: 13, rows: 17, hide: 0.68, doubles: 0.8,  perEquation: 3 },
 };
 
 let rng = Math.random;
@@ -506,6 +516,63 @@ function compute(a, op, b) {
   return op === '+' ? a + b : op === '-' ? a - b : op === '×' ? a * b : a / b;
 }
 
+/* Standard order of operations: first × and ÷, then + and −.
+   Signs of equal priority are worked left to right (or top to bottom). */
+function evaluate(numbers, ops, onStep) {
+  let total = 0, sign = '+', term = numbers[0];
+  const addTerm = () => {
+    const next = compute(total, sign, term);
+    if (onStep) onStep(sign, total, term, next);
+    total = next;
+  };
+  ops.forEach((op, i) => {
+    const n = numbers[i + 1];
+    if (op === '×' || op === '÷') {
+      const next = compute(term, op, n);
+      if (onStep) onStep(op, term, n, next);
+      term = next;
+    } else {
+      addTerm();
+      sign = op;
+      term = n;
+    }
+  });
+  addTerm();
+  return total;
+}
+
+/* Older saved puzzles stored a single "op". */
+const opsOf = eq => eq.ops || [eq.op];
+/* Is the equation true for these numbers? The last number is the answer. */
+const holds = (eq, values) =>
+  Math.abs(evaluate(values.slice(0, -1), opsOf(eq)) - values[values.length - 1]) < 1e-9;
+
+/* Random three-number equation "a op b op c = d" that agrees with the numbers already
+   on the board. Every in-between result is a whole number from 0 to the maximum. */
+function pickLong(cfg, fixed) {
+  for (let attempt = 0; attempt < 1500; attempt++) {
+    const ops = [cfg.ops[rand(cfg.ops.length)], cfg.ops[rand(cfg.ops.length)]];
+    const nums = [0, 1, 2].map(i => {
+      if (fixed[i] !== undefined) return fixed[i];
+      const small = ops[i - 1] === '×' || ops[i - 1] === '÷' || ops[i] === '×';
+      return small ? 2 + rand(cfg.factor - 1) : 1 + rand(cfg.max);
+    });
+    let fair = true;
+    const answer = evaluate(nums, ops, (op, left, right, result) => {
+      if (!Number.isInteger(result) || result < 0 || result > cfg.max) fair = false;
+      // keep × and ÷ within the level's tables, and skip "× 1" style freebies
+      if (op === '×' && (left < 2 || right < 2 || left > cfg.factor || right > cfg.factor)) fair = false;
+      if (op === '÷' && (right < 2 || right > cfg.factor || result < 2 || result > cfg.factor)) fair = false;
+    });
+    // "7 + 4 − 4" and "6 × 3 ÷ 3" cancel out, so there is nothing to work out
+    const cancels = nums[1] === nums[2] && ['+-', '-+', '×÷', '÷×'].includes(ops.join(''));
+    if (fair && !cancels && answer >= 1 && (fixed[3] === undefined || fixed[3] === answer)) {
+      return { ops, numbers: [...nums, answer] };
+    }
+  }
+  return null;
+}
+
 /* Every legal "a op b = c" for a level, grouped by operator. */
 function buildTriples(cfg) {
   const out = {};
@@ -527,16 +594,19 @@ function buildTriples(cfg) {
   return out;
 }
 
-/* Lay out equations crossword-style. Each is 5 cells: number op number = number. */
+/* Lay out equations crossword-style: "a op b = c" (5 cells) or "a op b op c = d" (7 cells). */
 function buildLayout(cfg, triples) {
   const cells = new Map();
   const equations = [];
   const key = (r, c) => r + ',' + c;
   let box = { r0: 0, r1: 0, c0: 0, c1: 0 };
 
-  function tryPlace(r, c, dir) {
+  const longQuota = Math.round(cfg.equations * (cfg.long || 0));
+  let longCount = 0;
+
+  function tryPlace(r, c, dir, length) {
     const dr = dir === 'v' ? 1 : 0, dc = 1 - dr;
-    const end = { r: r + 4 * dr, c: c + 4 * dc };
+    const end = { r: r + (length - 1) * dr, c: c + (length - 1) * dc };
     const nb = {
       r0: Math.min(box.r0, r), r1: Math.max(box.r1, end.r),
       c0: Math.min(box.c0, c), c1: Math.max(box.c1, end.c),
@@ -546,7 +616,7 @@ function buildLayout(cfg, triples) {
 
     const keys = [], fixed = [];
     let crossings = 0;
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < length; i++) {
       const y = r + i * dr, x = c + i * dc, k = key(y, x);
       const old = cells.get(k);
       keys.push(k);
@@ -561,33 +631,47 @@ function buildLayout(cfg, triples) {
     }
     if (equations.length && !crossings) return false;
 
-    let op, pick;
-    for (const o of shuffle([...cfg.ops])) {
-      const fits = triples[o].filter(t => t.every((v, j) => fixed[j] === undefined || fixed[j] === v));
-      if (fits.length) { op = o; pick = fits[rand(fits.length)]; break; }
+    let ops, numbers;
+    if (length === 7) {
+      const found = pickLong(cfg, fixed);
+      if (!found) return false;
+      ({ ops, numbers } = found);
+    } else {
+      for (const o of shuffle([...cfg.ops])) {
+        const fits = triples[o].filter(t => t.every((v, j) => fixed[j] === undefined || fixed[j] === v));
+        if (fits.length) { ops = [o]; numbers = fits[rand(fits.length)]; break; }
+      }
+      if (!numbers) return false;
     }
-    if (!pick) return false;
 
-    const values = [pick[0], op, pick[1], '=', pick[2]];
+    // number, sign, number, ... "=", answer
+    const values = [];
+    numbers.forEach((n, i) => {
+      if (i) values.push(i === numbers.length - 1 ? '=' : ops[i - 1]);
+      values.push(n);
+    });
     keys.forEach((k, i) => {
       if (!cells.has(k)) {
         cells.set(k, { r: r + i * dr, c: c + i * dc, type: i % 2 ? 'sym' : 'num', value: values[i], dirs: [] });
       }
       cells.get(k).dirs.push(dir);
     });
-    equations.push({ op, keys: [keys[0], keys[2], keys[4]] });
+    equations.push({ ops, keys: keys.filter((k, i) => i % 2 === 0) });
+    if (length === 7) longCount++;
     box = nb;
     return true;
   }
 
-  tryPlace(0, 0, 'h');
+  tryPlace(0, 0, 'h', longQuota ? 7 : 5);
   for (let attempt = 0; attempt < 3000 && equations.length < cfg.equations; attempt++) {
+    // long ones go in first, while there is room; give up on them if space runs out
+    const length = longCount < longQuota && attempt < 1500 ? 7 : 5;
     const nums = [...cells.values()].filter(x => x.type === 'num' && x.dirs.length === 1);
     if (!nums.length) break;
     const at = nums[rand(nums.length)];
     const dir = at.dirs[0] === 'h' ? 'v' : 'h';
-    const off = 2 * rand(3);
-    tryPlace(at.r - (dir === 'v' ? off : 0), at.c - (dir === 'h' ? off : 0), dir);
+    const off = 2 * rand((length + 1) / 2);
+    tryPlace(at.r - (dir === 'v' ? off : 0), at.c - (dir === 'h' ? off : 0), dir, length);
   }
 
   return {
@@ -616,7 +700,9 @@ function countSolutions(layout, blanks, budget = 20000) {
   function possible(eq) {
     const vals = eq.keys.map(valueOf);
     const i = vals.findIndex(v => v === undefined);
-    if (i < 0) return compute(vals[0], eq.op, vals[1]) === vals[2];
+    if (i < 0) return holds(eq, vals);
+    // with three or more unknowns, checking ahead costs more than it saves
+    if (vals.filter(v => v === undefined).length > 2) return true;
     for (const v of available()) {
       take(v);
       assigned.set(eq.keys[i], v);
@@ -663,17 +749,36 @@ function generatePuzzle(level, seed, cfg = LEVELS[level]) {
   let layout;
   for (let i = 0; i < 150; i++) {
     const next = buildLayout(cfg, triples);
-    if (!layout || next.equations.length > layout.equations.length) layout = next;
-    if (layout.equations.length >= cfg.equations) break;
+    // prefer more equations, then getting the wanted number of long ones
+    const score = l => l.equations.length * 100 +
+      Math.min(l.equations.filter(e => e.keys.length === 4).length, Math.round(cfg.equations * (cfg.long || 0)));
+    if (!layout || score(next) > score(layout)) layout = next;
+    if (score(layout) >= cfg.equations * 100 + Math.round(cfg.equations * (cfg.long || 0))) break;
   }
   const numberKeys = shuffle([...layout.cells.keys()].filter(k => layout.cells.get(k).type === 'num'));
   const target = Math.round(numberKeys.length * cfg.hide);
   const blanks = new Set();
-  for (const k of numberKeys) {
-    if (blanks.size >= target) break;
+  const hiddenIn = eq => eq.keys.filter(k => blanks.has(k)).length;
+  const doubles = () => layout.equations.filter(eq => hiddenIn(eq) >= 2).length;
+  const quota = Math.round(layout.equations.length * cfg.doubles);
+
+  /* Hide a number if the puzzle keeps exactly one solution. */
+  function tryHide(k, mayAddDouble) {
+    if (blanks.has(k) || blanks.size >= target) return;
+    const eqs = layout.equations.filter(eq => eq.keys.includes(k));
+    if (eqs.some(eq => hiddenIn(eq) >= cfg.perEquation)) return;
+    const added = eqs.filter(eq => hiddenIn(eq) === 1).length;
+    if (added && (!mayAddDouble || doubles() + added > quota)) return;
     blanks.add(k);
     if (countSolutions(layout, blanks) !== 1) blanks.delete(k);
   }
+  // first make some equations need two answers...
+  for (const eq of shuffle([...layout.equations])) {
+    if (doubles() >= quota) break;
+    for (const k of shuffle([...eq.keys])) if (hiddenIn(eq) < 2) tryHide(k, true);
+  }
+  // ...then spread the remaining empty boxes around
+  for (const k of numberKeys) tryHide(k, false);
   rng = Math.random;
   return { layout, blanks };
 }
@@ -681,10 +786,10 @@ function generatePuzzle(level, seed, cfg = LEVELS[level]) {
    Changing these recipes or the generator changes what the levels look like. */
 const LEVEL_COUNT = 500;
 const CHAPTERS = [
-  { level: 'easy',   from: 1,   to: 100, equations: [5, 8],   max: [10, 20],   hide: [0.45, 0.6] },
-  { level: 'medium', from: 101, to: 250, equations: [8, 11],  max: [30, 50],   hide: [0.5, 0.6] },
-  { level: 'hard',   from: 251, to: 400, equations: [10, 13], max: [60, 99],   hide: [0.55, 0.65] },
-  { level: 'expert', from: 401, to: 500, equations: [14, 18], max: [120, 200], hide: [0.62, 0.72] },
+  { level: 'easy',   from: 1,   to: 100, equations: [6, 9],   hide: [0.48, 0.62], doubles: [0.25, 0.5] },
+  { level: 'medium', from: 101, to: 250, equations: [8, 10],  hide: [0.55, 0.64], doubles: [0.4, 0.6],   long: [0.1, 0.25], longFrom: 176 },
+  { level: 'hard',   from: 251, to: 400, equations: [9, 11],  hide: [0.58, 0.66], doubles: [0.55, 0.75], long: [0.2, 0.35] },
+  { level: 'expert', from: 401, to: 500, equations: [11, 13], hide: [0.62, 0.7],  doubles: [0.65, 0.85], long: [0.4, 0.55] },
 ];
 const chapterOf = n => CHAPTERS.find(c => n <= c.to);
 
@@ -695,16 +800,23 @@ function generateLevel(n) {
   const cfg = {
     ...LEVELS[ch.level],
     equations: Math.round(mix(ch.equations)),
-    max: Math.round(mix(ch.max)),
     hide: mix(ch.hide),
+    doubles: mix(ch.doubles),
+    long: 0,
   };
-  return generatePuzzle(ch.level, 'level-v1-' + n, cfg);
+  const longFrom = ch.longFrom || ch.from;
+  if (ch.long && n >= longFrom) {
+    const [a, b] = ch.long;
+    cfg.long = a + (b - a) * (n - longFrom) / (ch.to - longFrom);
+  }
+  return generatePuzzle(ch.level, 'level-v3-' + n, cfg);
 }
 /* ENGINE-END */
 
 const $ = id => document.getElementById(id);
 const shown = v => v === '-' ? '−' : v;
 const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const MAX_MISTAKES = 3;
 const THEMES = { midnight: '#0b1020', ivory: '#f6f1e7', emerald: '#071a16', rose: '#fbf0ee' };
 let state = null, timer;
 
@@ -784,6 +896,8 @@ function restore(mode) {
       placed: new Map(d.placed.map(([k, p]) => [k, { ...p }])),
       history: [...d.history],
       selTile: null, selCell: null, since: null, over: false, reveal: false,
+      // puzzles saved before the limit existed still get one more chance
+      mistakes: Math.min(d.mistakes, MAX_MISTAKES - 1),
     };
     showGame('Welcome back! Your puzzle is just as you left it.');
   } catch {
@@ -1044,7 +1158,7 @@ const shownValue = k => {
 /* undefined = not full yet, otherwise whether the equation is true */
 function eqStatus(eq) {
   const v = eq.keys.map(shownValue);
-  return v.includes(undefined) ? undefined : compute(v[0], eq.op, v[1]) === v[2];
+  return v.includes(undefined) ? undefined : holds(eq, v);
 }
 const solvedCount = () => state.layout.equations.filter(e => eqStatus(e) === true).length;
 const allTrue = () => solvedCount() === state.layout.equations.length;
@@ -1056,12 +1170,15 @@ function cellMarks() {
   if (state.challenge && !state.reveal && !state.over) return marks;
   const { cells, equations } = state.layout;
   for (const eq of equations) {
+    // an equation with a pencil number in it gives no clue until the number is kept
+    if (!state.over && usesDraft(eq)) continue;
     const status = eqStatus(eq);
     if (status === undefined) continue;
     // include the operator and "=" cells between the numbers
-    const a = cells.get(eq.keys[0]), z = cells.get(eq.keys[2]);
-    for (let i = 0; i < 5; i++) {
-      const k = (a.r + (z.r - a.r) * i / 4) + ',' + (a.c + (z.c - a.c) * i / 4);
+    const a = cells.get(eq.keys[0]), z = cells.get(eq.keys[eq.keys.length - 1]);
+    const last = (eq.keys.length - 1) * 2;
+    for (let i = 0; i <= last; i++) {
+      const k = (a.r + (z.r - a.r) * i / last) + ',' + (a.c + (z.c - a.c) * i / last);
       if (!status) marks.set(k, 'bad');
       else if (!marks.has(k)) marks.set(k, 'good');
     }
@@ -1143,7 +1260,7 @@ function render() {
   $('clear').hidden = pencilView || picked;
   $('check').hidden = !state.challenge || state.over || pencilView;
   $('check').disabled = !isFull();
-  $('mistakes').textContent = state.mistakes;
+  $('mistakes').textContent = `${state.mistakes}/${MAX_MISTAKES}`;
   $('hints').textContent = state.hints;
   sizeBoard();
   persist();
@@ -1230,7 +1347,9 @@ function placeTile(id, k, from) {
   const p = state.placed.get(k);
   if (state.over || (p && p.locked) || (from === undefined && state.bank[id].used)) return;
   remember();
-  const before = solvedCount();
+  // only count equations free of pencil numbers, so the sound can't give answers away
+  const confirmed = () => state.layout.equations.filter(e => !usesDraft(e) && eqStatus(e) === true).length;
+  const before = confirmed();
   if (from !== undefined) removeTile(from);
   removeTile(k);
   const draft = !!state.pencil;
@@ -1242,11 +1361,11 @@ function placeTile(id, k, from) {
   const broken = !state.challenge && !draft &&
     state.layout.equations.some(e => e.keys.includes(k) && !usesDraft(e) && eqStatus(e) === false);
   if (broken) state.mistakes++;
-  say(broken ? 'That equation is not true. Tap the box to change it.' : '');
+  say(broken ? `Not true. ${chancesLeft()}` : '');
   render();
   if (broken) shake(k);
-  if (finishIfSolved()) return;
-  play(state.challenge ? 'place' : broken ? 'bad' : solvedCount() > before ? 'good' : 'place');
+  if (loseIfOut() || finishIfSolved()) return;
+  play(state.challenge || draft ? 'place' : broken ? 'bad' : confirmed() > before ? 'good' : 'place');
   nudge();
 }
 
@@ -1260,7 +1379,7 @@ function togglePencil() {
   if (state.over) return;
   state.pencil = !state.pencil;
   state.selTile = state.selCell = null;
-  say(state.pencil ? 'Pencil on. Try numbers freely: no mistakes are counted.' : 'Pencil off.');
+  say(state.pencil ? 'Pencil on. Free to try, with no colour clues.' : 'Pencil off.');
   render();
 }
 
@@ -1271,13 +1390,13 @@ function keepDrafts() {
   for (const [, p] of kept) p.draft = false;
   const wrong = state.challenge ? [] : state.layout.equations.filter(e =>
     eqStatus(e) === false && kept.some(([k]) => e.keys.includes(k)));
-  state.mistakes += wrong.length;
+  if (wrong.length) state.mistakes++; // one move costs at most one mistake
   state.pencil = false;
   state.selTile = state.selCell = null;
   state.reveal = false;
-  say(wrong.length ? `Kept, but ${wrong.length} equation(s) are not true.` : 'Pencil numbers kept.');
+  say(wrong.length ? `Kept, but ${wrong.length} equation(s) are not true. ${chancesLeft()}` : 'Pencil numbers kept.');
   render();
-  if (finishIfSolved()) return;
+  if (loseIfOut() || finishIfSolved()) return;
   play(wrong.length ? 'bad' : 'good');
   nudge();
 }
@@ -1354,9 +1473,52 @@ function checkAnswers() {
   const wrong = state.layout.equations.length - solvedCount();
   state.mistakes++;
   state.reveal = true;
-  say(`${wrong} equation(s) are wrong, shown in red. Colours hide again after your next move.`);
+  say(`${wrong} equation(s) are wrong, shown in red. ${chancesLeft()}`);
   play('bad');
   render();
+  loseIfOut();
+}
+
+function chancesLeft() {
+  const left = MAX_MISTAKES - state.mistakes;
+  return left === 1 ? 'Last chance!' : `${left} chances left.`;
+}
+
+function showResultCard(lost) {
+  $('overlay').querySelector('.medal use').setAttribute('href', lost ? '#i-alert' : '#i-trophy');
+  $('overlay').querySelector('.medal').classList.toggle('lost', lost);
+}
+
+function loseIfOut() {
+  if (state.over || state.mistakes < MAX_MISTAKES) return false;
+  state.elapsed = elapsed();
+  state.since = null;
+  state.over = state.failed = true;
+  clearInterval(timer);
+  dropSlot(state.mode); // a lost puzzle cannot be resumed
+  state.summary = 'Game over';
+  say('Game over.');
+  tick();
+  render();
+  showResultCard(true);
+  $('endTitle').textContent = 'Game over';
+  $('endStars').hidden = true;
+  $('endText').textContent = `You made ${MAX_MISTAKES} mistakes.\nTry the same puzzle again from the start.`;
+  $('again').textContent = $('doneNext').textContent = 'Try again';
+  $('overlay').hidden = false;
+  play('bad');
+  return true;
+}
+
+/* Same puzzle, everything back to zero. */
+function retry() {
+  for (const tile of state.bank) tile.used = false;
+  Object.assign(state, {
+    placed: new Map(), history: [], selTile: null, selCell: null, pencil: false,
+    mistakes: 0, hints: 0, elapsed: 0, since: null,
+    over: false, failed: false, reveal: false, summary: '',
+  });
+  showGame('Fresh start. You can do it!');
 }
 
 function win() {
@@ -1370,7 +1532,7 @@ function win() {
   let note = '';
   let stars = 0;
   if (state.mode === 'level') {
-    stars = !state.hints && !state.mistakes ? 3 : state.hints <= 1 && state.mistakes <= 3 ? 2 : 1;
+    stars = !state.hints && !state.mistakes ? 3 : state.hints <= 1 && state.mistakes <= 1 ? 2 : 1;
     const old = solved[state.number];
     solved[state.number] = {
       stars: Math.max(stars, old?.stars ?? 0),
@@ -1399,6 +1561,7 @@ function win() {
   say('Puzzle complete!');
   tick();
   render();
+  showResultCard(false);
   const tries = state.challenge ? `${state.mistakes} failed check(s)` : `${state.mistakes} mistake(s)`;
   $('endTitle').textContent = state.mode === 'level' ? `Level ${state.number} complete!` : 'Puzzle solved!';
   $('endStars').hidden = !stars;
@@ -1544,6 +1707,7 @@ $('newgame').addEventListener('click', () => {
 });
 $('again').addEventListener('click', () => {
   stopConfetti();
+  if (state.failed) return retry();
   if (state.mode !== 'level') return startPuzzle(state.mode, state.level);
   if (state.number < LEVEL_COUNT) return startLevel(state.number + 1);
   showMenu();
