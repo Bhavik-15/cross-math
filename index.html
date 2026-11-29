@@ -737,6 +737,47 @@
   :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"]) .awards li > .ic { background: var(--soft); box-shadow: inset 0 2px 5px color-mix(in srgb, var(--accent) 18%, transparent); }
   :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"]) .awards li.on > .ic { background: radial-gradient(circle at 35% 28%, #fff6bd, #ffc531 55%, #e08600); box-shadow: 0 4px 0 #b97c12; }
 
+  /* ---------- photo reveal ---------- */
+  .event-card.photo-card { background: linear-gradient(120deg, #ff6f91, #d6336c 55%, #8f1d5c); box-shadow: 0 6px 0 #5c0f3a, var(--shadow), inset 0 1px 0 rgba(255,255,255,.3); }
+  .event-card.photo-card small, .event-card.photo-card > .ic { color: #ffe3ee; }
+  .event-card.photo-card .event-badge .ic { fill: none; stroke-width: 2.2; }
+  #photoPanel { scroll-margin-top: 80px; }
+  #photoInfo { margin: 14px 0 12px; line-height: 1.6; }
+  #photoPanel > button { width: 100%; }
+  #photoPanel > button ~ button { margin-top: 12px; }
+  .photo-frame { position: relative; width: min(100%, calc(46vh * var(--ratio))); aspect-ratio: var(--ratio); margin: 0 auto; border-radius: 16px; overflow: hidden; background: var(--blank); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 75%, transparent), 0 12px 24px -10px rgba(0,0,0,.6); }
+  .photo-frame img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+  .photo-frame img:not([src]) { visibility: hidden; }
+  .photo-frame .pieces { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
+  .photo-frame.wide .pieces { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); }
+  .pieces i { position: relative; display: flex; align-items: center; justify-content: center; color: var(--muted); background: linear-gradient(145deg, var(--tile), var(--tile-2)); box-shadow: inset 0 0 0 1px var(--tile-line), inset 0 2px 0 rgba(255,255,255,.12); }
+  .pieces i .ic { width: 20px; height: 20px; opacity: .75; }
+  .pieces i.open { background: transparent; box-shadow: none; }
+  .pieces i.open .ic { display: none; }
+  .waiting .pieces i.open { background: color-mix(in srgb, var(--accent) 45%, var(--tile)); }
+  .complete:not(.waiting) .pieces { box-shadow: none; }
+  .photo-frame.fresh:not(.waiting) .pieces i.flip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(145deg, var(--accent), var(--accent-2)); animation: uncover 1s .45s cubic-bezier(.5, 0, .2, 1) both; backface-visibility: hidden; }
+  @keyframes uncover { from { transform: perspective(500px) rotateY(0); opacity: 1; } to { transform: perspective(500px) rotateY(100deg); opacity: 0; } }
+  .photo-frame.mini { width: 100%; aspect-ratio: 1; border-radius: 12px; box-shadow: none; }
+  .photo-empty { padding: 22px 14px; text-align: center; line-height: 1.6; color: var(--muted); border: 2px dashed var(--line); border-radius: 18px; }
+  #photoInfo { white-space: pre-line; text-align: center; overflow-wrap: anywhere; }
+  #photoPanel .note:empty { display: none; }
+  #photoRemove { color: var(--red); }
+  #album { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .album-item { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 5px; text-align: center; border-radius: 16px; background: var(--soft); border: 2px solid transparent; }
+  .album-item.on { border-color: var(--accent); }
+  .album-item small { font-size: .7rem; color: var(--muted); }
+  #endPhoto:not(:empty) { margin: 0 0 16px; }
+  #endPhoto .photo-frame { width: min(100%, calc(26vh * var(--ratio))); }
+  .modal .photo-caption { margin: 12px 0 0; color: var(--ink); font-style: italic; overflow-wrap: anywhere; }
+  .overlay.photo-box { z-index: 45; }
+  .photo-box .modal { padding: 20px 18px 18px; }
+  .photo-box h2 { margin: 0 0 12px; font-size: 1.3rem; }
+  #photoPreview { display: block; max-width: 100%; max-height: 34vh; margin: 0 auto 12px; border-radius: 14px; }
+  .photo-box input { width: 100%; padding: 12px 14px; font: inherit; color: var(--ink); background: var(--blank); border: 1px solid var(--line); border-radius: 14px; user-select: text; -webkit-user-select: text; }
+  .photo-box p { margin: 10px 0 14px; font-size: .8rem; line-height: 1.5; }
+  .photo-box .pair { margin: 0; }
+
   /* ---------- small and wide screens ---------- */
   @media (max-width: 360px) {
     .art i { width: 32px; height: 34px; font-size: 1rem; }
@@ -796,6 +837,7 @@
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7.500 4.500 4 4.800v13.700c3.500-.300 6 .200 8 1.700 2-1.500 4.500-2 8-1.700V4.800c-3.500-.300-6 .200-8 1.700zM12 6.500v13.700"/></symbol>
   <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500a2.100 2.100 0 0 1 3 0l.500.500a2.100 2.100 0 0 1 0 3L8.500 19z"/><path d="M14 6.500l3.500 3.500"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.800"/><path d="M4.500 17.500l5-5 3.500 3.500 2.500-2.500 4 4"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900-4.300-4.100 5.900-.800z"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
@@ -866,6 +908,7 @@
     <button id="resumeLevel" class="resume" hidden></button>
     <button id="resumeShared" class="resume" hidden></button>
     <button id="resumeEvent" class="resume" hidden></button>
+    <button id="resumePhoto" class="resume" hidden></button>
     <button id="resume" class="resume" hidden></button>
     <button id="resumeDaily" class="resume" hidden></button>
     <section class="adventure">
@@ -884,6 +927,16 @@
         <b class="event-name"></b>
         <span class="mini-track"><i id="eventTeaserBar"></i></span>
         <small id="eventTeaser"></small>
+      </span>
+      <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>
+    </button>
+    <button class="event-card photo-card" id="photoCard">
+      <span class="event-badge"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></span>
+      <span class="grow">
+        <small>Photo reveal</small>
+        <b id="photoCardTitle"></b>
+        <span class="mini-track"><i id="photoCardBar"></i></span>
+        <small id="photoCardText"></small>
       </span>
       <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>
     </button>
@@ -1037,7 +1090,21 @@
   </div>
 
   <div class="view" id="view-event" hidden>
-    <section class="panel event-hero">
+    <section class="panel" id="photoPanel">
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Photo reveal<span id="photoTotal"></span></h2>
+      <div id="photoMain"></div>
+      <p class="note" id="photoInfo"></p>
+      <button class="primary" id="photoPlay"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
+      <button class="secondary" id="photoAdd"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Add a photo</button>
+      <button class="secondary" id="photoRemove"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Remove this photo</button>
+      <input type="file" id="photoFile" accept="image/*" hidden>
+      <p class="note" id="photoStatus" aria-live="polite"></p>
+    </section>
+    <section class="panel" id="albumPanel" hidden>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Photo album</h2>
+      <div id="album"></div>
+    </section>
+    <section class="panel event-hero" id="weeklyHero">
       <span class="event-badge big"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
       <h2 class="event-name"></h2>
       <p class="chip"><span class="event-left"></span></p>
@@ -1080,6 +1147,8 @@
         <tr><td>Daily puzzle, once a day</td><td>20</td></tr>
         <tr><td>New event stage</td><td>15</td></tr>
         <tr><td>Event trophy</td><td>100</td></tr>
+        <tr><td>New photo piece</td><td>10</td></tr>
+        <tr><td>Whole photo unlocked</td><td>50</td></tr>
         <tr><td>Quick play, up to 10 a day</td><td>3</td></tr>
       </table>
     </section>
@@ -1149,12 +1218,26 @@
     <h2 id="endTitle"></h2>
     <div class="stars big" id="endStars"></div>
     <p id="endText"></p>
+    <div id="endPhoto"></div>
     <div id="endExtra"></div>
     <button class="primary" id="again">Play again</button>
     <button class="secondary share" id="share"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Share result</button>
     <div class="pair">
       <button class="secondary" id="viewBoard">View board</button>
       <button class="secondary" id="toMenu">Menu</button>
+    </div>
+  </div>
+</div>
+<div class="overlay photo-box" id="photoBox" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="photoBoxTitle">
+    <h2 id="photoBoxTitle">Add this photo?</h2>
+    <img id="photoPreview" alt="The photo you chose">
+    <input id="photoCaption" type="text" maxlength="80" placeholder="Message shown when unlocked (optional)" aria-label="Message shown when unlocked">
+    <p>It is saved online where only your two accounts can open it.</p>
+    <p class="note" id="photoBoxNote" aria-live="polite"></p>
+    <div class="pair">
+      <button class="secondary" id="photoCancel">Cancel</button>
+      <button class="primary" id="photoSave">Add photo</button>
     </div>
   </div>
 </div>
@@ -1595,8 +1678,9 @@ const best = load('best', {});
 let dailyLog = load('daily', { date: '', results: [] });
 const solved = load('campaign', {}); // level number -> { stars, ms }
 // In-memory copies keep Resume working even when storage is blocked.
-const slots = { random: load('save.random', null), daily: load('save.daily', null), level: load('save.level', null), shared: load('save.shared', null), event: load('save.event', null) };
+const slots = { random: load('save.random', null), daily: load('save.daily', null), level: load('save.level', null), shared: load('save.shared', null), event: load('save.event', null), photo: load('save.photo', null) };
 const eventLog = load('events', {}); // week -> { stage: { points, ms, stars } }
+const albums = load('albums', {});   // photo id -> { stage: { ms, stars } }
 
 const isOpen = n => n === 1 || !!solved[n] || !!solved[n - 1];
 function nextLevel() {
@@ -1696,6 +1780,7 @@ const hasProgress = d => !!d && (d.placed.length > 0 || d.hints > 0);
 function puzzleFrom(source) {
   if (source.kind === 'level') return generateLevel(source.number);
   if (source.kind === 'event') return generateEvent(source.week, source.stage);
+  if (source.kind === 'photo') return generatePuzzle(photoLevel(source.stage), `photo-v1-${source.photo}-${source.stage}`);
   return generatePuzzle(source.level, source.kind === 'daily' ? source.date + ' ' + source.level : source.seed);
 }
 const newSeed = () => 'q-' + Math.random().toString(36).slice(2, 10).padEnd(8, '0');
@@ -1769,7 +1854,7 @@ function showMap() {
 }
 
 /* ---------- home sections ---------- */
-const TABS = { home: 'Cross Math', levels: 'Levels', play: 'Play', scores: 'Scores', awards: 'Awards', profile: 'Profile', event: 'Weekly event', shop: 'Shop' };
+const TABS = { home: 'Cross Math', levels: 'Levels', play: 'Play', scores: 'Scores', awards: 'Awards', profile: 'Profile', event: 'Events', shop: 'Shop' };
 let tab = 'home', lastTab = 'home';
 
 function applyTab() {
@@ -1785,7 +1870,8 @@ function applyTab() {
 
 function showTab(name) {
   if (name !== 'profile' && name !== 'shop') lastTab = name;
-  if (name === 'event') renderEvent();
+  if (name === 'event') { renderEvent(); renderPhotos(); }
+  if (name === 'event' || name === 'home') loadPhotoList();
   if (name === 'levels' && tab !== 'levels') mapPage = Math.floor((nextLevel() - 1) / PER_PAGE);
   tab = name;
   applyTab();
@@ -1888,7 +1974,8 @@ function showGame(message) {
     state.mode === 'shared' ? 'Shared challenge' :
     state.mode === 'daily' ? `Daily puzzle · ${niceDate(state.date)}` :
       state.mode === 'level' ? (state.boss ? 'Boss · ' + BOSSES.find(b => b.id === state.boss).name : chapterName(chapterOf(state.number))) :
-      state.mode === 'event' ? themeOf(state.source.week).name : 'Cross Math',
+      state.mode === 'event' ? themeOf(state.source.week).name :
+      state.mode === 'photo' ? `Photo reveal · piece ${state.source.stage} of ${PHOTO_STAGES}` : 'Cross Math',
     state.challenge ? 'Challenge' : '',
   ].filter(Boolean).join(' · ');
   document.body.classList.add('playing');
@@ -1926,6 +2013,7 @@ function showLogin() {
   clearInterval(timer);
   stopConfetti();
   for (const id of ['overlay', 'game', 'setup']) $(id).hidden = true;
+  closePhotoBox();
   tab = lastTab = 'home'; // after signing in, start at Home
   $('login').hidden = false;
   document.body.classList.remove('playing');
@@ -1943,7 +2031,9 @@ function showPassword(visible) {
 
 function renderMenu() {
   if (slots.daily && slots.daily.date !== today()) dropSlot('daily');
-  for (const [id, mode, label] of [['resumeLevel', 'level', 'Resume level'], ['resumeShared', 'shared', 'Resume shared challenge'], ['resumeEvent', 'event', 'Resume event stage'], ['resume', 'random', 'Resume puzzle'], ['resumeDaily', 'daily', 'Resume daily puzzle']]) {
+  // a piece solved on your other device needs no second solve
+  if (slots.photo && albums[slots.photo.source?.photo]?.[slots.photo.source.stage]) dropSlot('photo');
+  for (const [id, mode, label] of [['resumeLevel', 'level', 'Resume level'], ['resumeShared', 'shared', 'Resume shared challenge'], ['resumeEvent', 'event', 'Resume event stage'], ['resumePhoto', 'photo', 'Resume photo puzzle'], ['resume', 'random', 'Resume puzzle'], ['resumeDaily', 'daily', 'Resume daily puzzle']]) {
     const d = slots[mode];
     $(id).hidden = !d;
     if (d) {
@@ -1968,6 +2058,7 @@ function renderMenu() {
   $('dailyLevel').textContent = `Today’s puzzle uses the difficulty chosen under Quick play: ${LEVELS[settings.level].name}.`;
   $('todayDate').textContent = niceDate(today());
   renderEvent();
+  renderPhotos();
   renderExtras();
   renderShop();
   const run = streaks();
@@ -2441,6 +2532,7 @@ function chancesLeft() {
 }
 
 function showResultCard(lost) {
+  $('endPhoto').textContent = '';
   $('endExtra').textContent = '';
   $('share').hidden = true;
   $('share').lastChild.textContent = 'Share result';
@@ -2528,6 +2620,15 @@ function win() {
       note = `+${points} event points · ${eventTotal(done).points} this week`;
       if (eventTotal(done).stages === EVENT_STAGES) note += '\nAll stages cleared. The trophy is yours!';
     } else note = 'This stage already counted.';
+  } else if (state.mode === 'photo') {
+    stars = rating;
+    const { photo, stage } = state.source;
+    const done = albums[photo] ??= {};
+    if (!done[stage]) {
+      done[stage] = { ms: Math.round(ms), stars: rating };
+      save('albums', albums);
+      note = nextPiece(photo) ? `Piece ${photoCount(photo)} of ${PHOTO_STAGES} revealed!` : 'The whole photo is unlocked!';
+    } else note = 'This piece was already revealed.';
   } else if (state.mode === 'shared') {
     stars = rating;
     note = 'Shared challenges don’t change your level progress.';
@@ -2562,7 +2663,7 @@ function win() {
   render();
   showResultCard(false);
   const tries = state.challenge ? `${state.mistakes} failed check(s)` : `${state.mistakes} mistake(s)`;
-  $('endTitle').textContent = state.boss && state.mode === 'level' ? 'Boss defeated!' :
+  $('endTitle').textContent = state.boss && state.mode === 'level' ? 'Boss defeated!' : state.mode === 'photo' ? (nextPiece(state.source.photo) ? 'Piece revealed!' : 'Photo unlocked!') :
     state.mode === 'level' ? `Level ${state.number} complete!` : 'Puzzle solved!';
   $('endStars').hidden = !stars;
   $('endStars').innerHTML = starRow(stars);
@@ -2572,9 +2673,11 @@ function win() {
   if (gained > 0) addExtra('coin', `+${gained} coins`, `You now have ${coinBalance()}.`);
   for (const award of earned) addExtra('medal', 'Achievement unlocked', award.name);
   if (surprise) addExtra('heart', 'A surprise note for you', surprise);
-  $('share').hidden = state.mode === 'event'; // event puzzles have no share link
+  $('share').hidden = state.mode === 'event' || state.mode === 'photo'; // these have no share link
+  if (state.mode === 'photo') showPhotoResult(state.source, true);
   $('again').textContent = $('doneNext').textContent = state.mode === 'daily' ? 'Play daily again' :
     state.mode === 'event' ? (eventTotal(eventLog[state.source.week]).stages < EVENT_STAGES && state.source.week === weekOf(new Date()) ? 'Next stage' : 'Back to event') :
+    state.mode === 'photo' ? (nextPiece(state.source.photo) ? 'Next piece' : 'See the photo') :
     state.mode === 'shared' ? 'Back to menu' : state.mode !== 'level' ? 'Next puzzle' : state.number < LEVEL_COUNT ? 'Next level' : 'All levels';
   $('overlay').hidden = false;
   play('win');
@@ -2710,6 +2813,10 @@ function coinsEarned() {
     const stages = Object.keys(done).length;
     coins += stages * 15 + (stages >= EVENT_STAGES ? 100 : 0);
   }
+  for (const done of Object.values(albums)) {
+    const pieces = Object.keys(done).length;
+    coins += pieces * 10 + (pieces >= PHOTO_STAGES ? 50 : 0);
+  }
   for (const count of Object.values(quickLog)) coins += Math.min(count, QUICK_PER_DAY) * QUICK_COIN;
   return coins;
 }
@@ -2781,6 +2888,7 @@ const AWARDS = [
   { id: 'boss10',    name: 'Boss hunter',      how: 'Beat 10 boss levels',              got: () => bossesBeaten(solved) >= 10 },
   { id: 'event1',    name: 'Event champion',   how: 'Finish all stages of a weekly event', got: () => trophies() >= 1 },
   { id: 'event5',    name: 'Trophy shelf',     how: 'Finish 5 weekly events',           got: () => trophies() >= 5 },
+  { id: 'photo1',    name: 'Picture perfect',  how: 'Unlock a whole photo',             got: () => photosUnlocked() >= 1 },
   { id: 'expert',    name: 'First Expert win', how: 'Solve an Expert puzzle',           got: () => tally.expert > 0 || !!best.expert || best.expert === 0 || best['expert-challenge'] !== undefined || Object.keys(solved).some(n => n > 400) },
   { id: 'challenge', name: 'No colours needed', how: 'Win in Challenge mode',           got: () => tally.challenge > 0 || Object.keys(best).some(k => k.endsWith('-challenge')) },
   { id: 'streak3',   name: 'Three in a row',   how: 'A 3-day daily streak',             got: () => streaks().longest >= 3 },
@@ -3005,7 +3113,7 @@ async function acceptInvite() {
 
 /* ---------- backup ---------- */
 function backupData() {
-  return { app: 'crossmath', format: 1, saved: today(), campaign: solved, best, days, daily: dailyLog, awards, tally, events: eventLog, owned, quick: quickLog, settings };
+  return { app: 'crossmath', format: 1, saved: today(), campaign: solved, best, days, daily: dailyLog, awards, tally, events: eventLog, photos: albums, owned, quick: quickLog, settings };
 }
 
 function saveBackup() {
@@ -3051,6 +3159,12 @@ function mergeBackup(data) {
       if (!mine || r.points > mine.points) eventLog[week][n] = r;
     }
   }
+  for (const [id, stages] of Object.entries(cleanAlbums(data.photos))) {
+    for (const [n, r] of Object.entries(stages)) {
+      const mine = (albums[id] ??= {})[n];
+      if (!mine || r.stars > mine.stars) albums[id][n] = r;
+    }
+  }
   for (const d of Array.isArray(data.days) ? data.days : []) if (isDay(d) && !days.includes(d)) days.push(d);
   for (const a of AWARDS) if (isDay(data.awards?.[a.id]) && !awards[a.id]) awards[a.id] = data.awards[a.id];
   for (const key of Object.keys(tally)) if (whole(data.tally?.[key], 0, 1e7)) tally[key] = Math.max(tally[key], data.tally[key]);
@@ -3074,7 +3188,7 @@ function mergeBackup(data) {
 
   const stored = [save('campaign', solved), save('best', best), save('days', days), save('awards', awards),
     save('tally', tally), save('daily', dailyLog), save('events', eventLog),
-    save('owned', owned), save('quick', quickLog)].every(Boolean);
+    save('owned', owned), save('quick', quickLog), save('albums', albums)].every(Boolean);
   applySettings();
   if (!$('setup').hidden) renderMenu();
   return stored;
@@ -3207,7 +3321,7 @@ function cloudData() {
   return {
     app: 'crossmath', format: 1,
     campaign: sorted(solved), best: sorted(best), days: [...days].sort(),
-    daily: dailyLog, awards: sorted(awards), tally, events: sorted(eventLog),
+    daily: dailyLog, awards: sorted(awards), tally, events: sorted(eventLog), photos: sorted(albums),
     owned: [...owned].sort(), quick: sorted(quickLog),
   };
 }
@@ -3281,6 +3395,7 @@ function sync() {
       save('lastSync', lastSync);
       syncNote = '';
       $('loginError').textContent = '';
+      loadPhotoList();
     } catch (err) {
       if (err.code === 'SIGNED_OUT') { forgetSession(); $('loginError').textContent = problem(err); if ($('game').hidden) showLogin(); }
       else syncNote = problem(err);
@@ -3296,6 +3411,7 @@ function forgetSession() {
   session = null; idToken = null; tokenUntil = 0; board = []; syncNote = '';
   save('session', null);
   save('board', null);
+  forgetPhotos();
   renderCloud();
 }
 
@@ -3304,13 +3420,13 @@ const hasLocalProgress = () => Object.keys(solved).length > 0 || Object.keys(bes
 /* Used when a different person signs in on this device. */
 function clearLocalProgress() {
   owned.length = 0;
-  for (const o of [solved, best, awards, eventLog, quickLog]) for (const k of Object.keys(o)) delete o[k];
+  for (const o of [solved, best, awards, eventLog, quickLog, albums]) for (const k of Object.keys(o)) delete o[k];
   days.length = 0;
   for (const k of Object.keys(tally)) tally[k] = 0;
   dailyLog = { date: '', results: [] };
   for (const mode of Object.keys(slots)) dropSlot(mode);
   state = null;
-  for (const [k, v] of [['campaign', solved], ['best', best], ['awards', awards], ['days', days], ['tally', tally], ['daily', dailyLog], ['events', eventLog], ['owned', owned], ['quick', quickLog]]) save(k, v);
+  for (const [k, v] of [['campaign', solved], ['best', best], ['awards', awards], ['days', days], ['tally', tally], ['daily', dailyLog], ['events', eventLog], ['owned', owned], ['quick', quickLog], ['albums', albums]]) save(k, v);
   applySettings();
 }
 
@@ -3440,6 +3556,360 @@ function renderCloud() {
   }
 }
 
+/* ---------- photo reveal: your own photos, uncovered one piece per solved puzzle ----------
+   The photos are kept in the database, which only your two accounts can read.
+   They are never part of the game's public code. */
+const PHOTO_STAGES = 12;
+const PHOTO_CACHE = 'photos-v1';      // not "crossmath-...": game updates clear those caches
+const PHOTO_LIMIT = 400000;           // longest picture text that is uploaded
+const PHOTOS = () => PLAYERS.replace(/players$/, 'photos');
+const photoId = id => typeof id === 'string' && /^p[a-z0-9]{8,24}$/.test(id);
+const photoLevel = stage => stage <= 4 ? 'easy' : stage <= 8 ? 'medium' : 'hard';
+const isPicture = text => typeof text === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(text);
+
+let photoList = load('photoList', []);   // details only, newest first
+let chosenPhoto = null, photoNote = '', listing = null, listedAt = 0;
+const pictures = new Map();              // id -> picture, for this visit
+const fetching = new Map();
+
+const photoCount = id => Object.keys(albums[id] || {}).length;
+const photosUnlocked = (all = albums) => Object.values(all).filter(done => Object.keys(done).length >= PHOTO_STAGES).length;
+function nextPiece(id) {
+  for (let n = 1; n <= PHOTO_STAGES; n++) if (!albums[id]?.[n]) return n;
+  return 0; // fully unlocked
+}
+
+/* progress from storage, a backup or the other device: keep only sensible entries */
+function cleanAlbums(data) {
+  const out = {};
+  for (const [id, stages] of Object.entries(data && typeof data === 'object' ? data : {}).slice(-200)) {
+    if (!photoId(id) || !stages || typeof stages !== 'object') continue;
+    for (let n = 1; n <= PHOTO_STAGES; n++) {
+      const r = stages[n];
+      if (r && [1, 2, 3].includes(r.stars) && Number.isFinite(r.ms) && r.ms >= 0) (out[id] ??= {})[n] = { ms: r.ms, stars: r.stars };
+    }
+  }
+  return out;
+}
+
+/* a copy of each picture stays on this device, so it also shows without internet */
+async function pictureStore() {
+  try { return 'caches' in window ? await caches.open(PHOTO_CACHE) : null; } catch { return null; }
+}
+
+function loadPicture(id) {
+  if (pictures.has(id)) return Promise.resolve(true);
+  if (!session) return Promise.resolve(false);
+  if (fetching.has(id)) return fetching.get(id);
+  const mine = session;
+  const job = (async () => {
+    const store = await pictureStore();
+    const key = '/__photo/' + id;
+    let text = await (await store?.match(key))?.text();
+    if (!isPicture(text)) {
+      const doc = await call(`${PHOTOS()}/${id}`, { headers: await auth() });
+      text = doc.fields?.image?.stringValue;
+      if (!isPicture(text) || session !== mine) return false;
+      await store?.put(key, new Response(text)).catch(() => {});
+    }
+    if (session !== mine) return false;
+    pictures.set(id, text);
+    return true;
+  })().catch(() => false).finally(() => fetching.delete(id));
+  fetching.set(id, job);
+  return job;
+}
+
+async function dropPicture(id) {
+  pictures.delete(id);
+  await (await pictureStore())?.delete('/__photo/' + id);
+}
+
+/* on sign-out, nothing of the photos stays behind */
+function forgetPhotos() {
+  photoList = []; chosenPhoto = null; photoNote = ''; listedAt = 0;
+  pictures.clear();
+  save('photoList', null);
+  if ('caches' in window) caches.delete(PHOTO_CACHE).catch(() => {});
+}
+
+const photoProblem = (err, doing) =>
+  err.code === 'PERMISSION_DENIED' ? 'Photos are not switched on yet. The new database rules need to be published.'
+  : err.code === 'OFFLINE' ? `No internet. ${doing}`
+  : err.code === 'SIGNED_OUT' ? 'Please sign in again.'
+  : 'That did not work just now. Please try again.';
+
+/* the list asks for details only; each picture is fetched when it is first shown */
+function loadPhotoList(force) {
+  if (!session || (!force && Date.now() - listedAt < 20000)) return Promise.resolve();
+  if (listing) return listing;
+  const mine = session;
+  listing = (async () => {
+    try {
+      const mask = ['by', 'name', 'caption', 'width', 'height', 'createdAt'].map(f => '&mask.fieldPaths=' + f).join('');
+      const list = await call(`${PHOTOS()}?pageSize=100${mask}`, { headers: await auth() });
+      if (session !== mine) return;
+      const found = (list.documents || []).map(doc => {
+        const f = doc.fields || {};
+        return {
+          id: doc.name.split('/').pop(),
+          by: String(f.by?.stringValue || ''),
+          name: String(f.name?.stringValue || 'Player').slice(0, 30),
+          caption: String(f.caption?.stringValue || '').slice(0, 80),
+          width: Number(f.width?.integerValue) || 3,
+          height: Number(f.height?.integerValue) || 4,
+          created: String(f.createdAt?.timestampValue || ''),
+        };
+      }).filter(p => photoId(p.id)).sort((a, b) => b.created.localeCompare(a.created));
+      for (const old of photoList) if (!found.some(p => p.id === old.id)) {
+        dropPicture(old.id);
+        if (slots.photo?.source?.photo === old.id) dropSlot('photo'); // it was removed
+      }
+      photoList = found;
+      save('photoList', found);
+      photoNote = '';
+      listedAt = Date.now();
+    } catch (err) {
+      if (session === mine) photoNote = photoProblem(err, 'Showing the photos saved on this device.');
+    } finally {
+      listing = null;
+      if (session === mine) renderPhotos();
+    }
+  })();
+  return listing;
+}
+
+/* the pieces open in a scattered order, the same on both devices */
+function pieceOrder(id) {
+  const next = seeded('pieces-' + id), order = Array.from({ length: PHOTO_STAGES }, (_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+/* The picture under a grid of covers. A cover opens when its stage has been solved. */
+function photoFrame(photo, { mini = false, fresh = 0 } = {}) {
+  const frame = document.createElement('div');
+  const wide = photo.width > photo.height;
+  const ratio = Math.min(16 / 9, Math.max(9 / 16, photo.width / photo.height));
+  const count = photoCount(photo.id);
+  frame.className = 'photo-frame' + (wide ? ' wide' : '') + (mini ? ' mini' : '') + (count >= PHOTO_STAGES ? ' complete' : '') + (fresh ? ' fresh' : '');
+  frame.style.setProperty('--ratio', ratio);
+  frame.setAttribute('role', 'img');
+  frame.setAttribute('aria-label', `Photo, ${count} of ${PHOTO_STAGES} pieces revealed`);
+  const picture = document.createElement('img');
+  picture.alt = '';
+  const grid = document.createElement('div');
+  grid.className = 'pieces';
+  const order = pieceOrder(photo.id);
+  const pieces = Array.from({ length: PHOTO_STAGES }, () => document.createElement('i'));
+  order.forEach((place, i) => {
+    if (albums[photo.id]?.[i + 1]) pieces[place].className = i + 1 === fresh ? 'open flip' : 'open';
+    if (!mini) pieces[place].innerHTML = icon('lock');
+  });
+  grid.append(...pieces);
+  frame.append(picture, grid);
+  // covers stay solid until the picture has really arrived
+  frame.classList.add('waiting');
+  const show = () => { picture.src = pictures.get(photo.id); frame.classList.remove('waiting'); };
+  // with no piece open there is nothing to show, so nothing is downloaded yet
+  if (count) {
+    if (pictures.has(photo.id)) show();
+    else loadPicture(photo.id).then(ok => { if (ok) show(); });
+  }
+  return frame;
+}
+
+const photoDate = p => p.created ? niceDate(dateText(new Date(p.created))) : '';
+const addedBy = p => (p.by === session?.uid ? 'Added by you' : `Added by ${p.name}`) + (photoDate(p) ? ` · ${photoDate(p)}` : '');
+
+/* the photo shown large: the one picked, or the newest one still covered */
+const currentPhoto = () => photoList.find(p => p.id === chosenPhoto) ||
+  photoList.find(p => nextPiece(p.id)) || photoList[0] || null;
+
+function renderPhotos() {
+  const photo = currentPhoto();
+  const count = photo ? photoCount(photo.id) : 0, stage = photo ? nextPiece(photo.id) : 0;
+
+  $('photoCardTitle').textContent = !photo ? 'Add your first photo' : stage ? 'Uncover the photo' : 'Photo unlocked';
+  $('photoCardText').textContent = photo ? `${count}/${PHOTO_STAGES} pieces revealed` : `Solve ${PHOTO_STAGES} puzzles to reveal it`;
+  $('photoCardBar').style.width = (100 * count / PHOTO_STAGES) + '%';
+
+  const main = $('photoMain');
+  // redraw only when something changed, so the flip and the picture do not flicker
+  const key = photo ? `${photo.id}:${Object.keys(albums[photo.id] || {}).join()}` : '';
+  if (main.dataset.key !== key || !main.firstChild) {
+    main.dataset.key = key;
+    if (photo) main.replaceChildren(photoFrame(photo));
+    else {
+      main.innerHTML = '<p class="photo-empty">Pick a favourite photo from your phone. It hides behind 12 pieces, and every puzzle you solve opens one.</p>';
+    }
+  }
+  const other = session && board.find(p => p.uid !== session.uid);
+  const theirs = photo && other ? Object.keys(cleanAlbums(other.data?.photos)[photo.id] || {}).length : null;
+  $('photoInfo').textContent = !photo ? '' : [
+    stage ? `${count} of ${PHOTO_STAGES} pieces revealed` : 'Fully unlocked',
+    !stage && photo.caption ? `“${photo.caption}”` : '',
+    addedBy(photo),
+    theirs === null ? '' : `${other.name}: ${theirs} of ${PHOTO_STAGES}`,
+  ].filter(Boolean).join('\n');
+  $('photoPlay').hidden = !stage;
+  $('photoPlay').querySelector('span').textContent =
+    slots.photo?.source?.photo === photo?.id && slots.photo?.source?.stage === stage ? `Resume puzzle ${stage}` : `Play puzzle ${stage} · ${LEVELS[photoLevel(stage || 1)].name}`;
+  $('photoRemove').hidden = !photo || photo.by !== session?.uid;
+  $('photoStatus').textContent = photoNote;
+  $('photoTotal').textContent = photosUnlocked() ? `Unlocked: ${photosUnlocked()}` : '';
+
+  $('albumPanel').hidden = photoList.length < 2;
+  const album = $('album');
+  const albumKey = photoList.map(p => `${p.id}:${photoCount(p.id)}:${p.id === photo?.id}`).join();
+  if (album.dataset.key !== albumKey) {
+    album.dataset.key = albumKey;
+    album.replaceChildren(...photoList.map(p => {
+      const btn = document.createElement('button');
+      btn.className = 'album-item' + (p.id === photo?.id ? ' on' : '');
+      const label = document.createElement('small');
+      label.textContent = nextPiece(p.id) ? `${photoCount(p.id)}/${PHOTO_STAGES}` : 'Unlocked';
+      btn.append(photoFrame(p, { mini: true }), label);
+      btn.addEventListener('click', () => {
+        chosenPhoto = p.id;
+        renderPhotos();
+        $('photoPanel').scrollIntoView({ block: 'start' });
+      });
+      return btn;
+    }));
+  }
+}
+
+async function startPhoto(id) {
+  const stage = photoId(id) ? nextPiece(id) : 0;
+  if (!stage) return;
+  const saved = slots.photo;
+  if (saved?.source?.photo === id && saved.source.stage === stage) return restore('photo');
+  if (saved && saved.source?.photo !== id && hasProgress(saved) &&
+      !await ask('You have an unfinished puzzle for another photo. Replace it?', 'Replace')) return;
+  startPuzzle('photo', photoLevel(stage), undefined, { source: { kind: 'photo', photo: id, stage }, challenge: false });
+}
+
+/* the result card shows the photo with the new piece flipping open */
+function showPhotoResult(source, animate) {
+  const photo = photoList.find(p => p.id === source.photo);
+  if (!photo) return;
+  $('endPhoto').replaceChildren(photoFrame(photo, { fresh: animate ? source.stage : 0 }));
+  if (!nextPiece(photo.id) && photo.caption) {
+    const line = document.createElement('p');
+    line.className = 'photo-caption';
+    line.textContent = `“${photo.caption}”`;
+    $('endPhoto').appendChild(line);
+  }
+}
+
+/* Redrawing a photo on a canvas makes it small enough to store, and leaves out
+   the hidden details a camera adds, such as where the picture was taken. */
+async function shrinkPhoto(file) {
+  const address = URL.createObjectURL(file);
+  try {
+    const picture = new Image();
+    picture.src = address;
+    await picture.decode();
+    // very long or tall pictures are trimmed at the edges
+    let w = picture.naturalWidth, h = picture.naturalHeight;
+    if (w / h > 16 / 9) w = Math.round(h * 16 / 9);
+    if (w / h < 9 / 16) h = Math.round(w * 16 / 9);
+    const left = (picture.naturalWidth - w) / 2, top = (picture.naturalHeight - h) / 2;
+    const canvas = document.createElement('canvas');
+    for (const [longest, quality] of [[1200, .82], [1200, .7], [1000, .7], [900, .6], [720, .6], [560, .55]]) {
+      const scale = Math.min(1, longest / Math.max(w, h));
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      const paint = canvas.getContext('2d');
+      paint.fillStyle = '#fff';
+      paint.fillRect(0, 0, canvas.width, canvas.height);
+      paint.drawImage(picture, left, top, w, h, 0, 0, canvas.width, canvas.height);
+      const data = canvas.toDataURL('image/jpeg', quality);
+      if (data.length <= PHOTO_LIMIT) return { data, width: canvas.width, height: canvas.height };
+    }
+    throw new Error('too large');
+  } finally { URL.revokeObjectURL(address); }
+}
+
+let pendingPhoto = null; // the picture waiting in the "add photo" box
+
+async function choosePhoto(file) {
+  if (!file || !session) return;
+  $('photoStatus').textContent = 'Preparing the photo…';
+  try {
+    pendingPhoto = await shrinkPhoto(file);
+  } catch {
+    $('photoStatus').textContent = 'That picture could not be opened. Try a JPG or PNG photo.';
+    return;
+  }
+  $('photoStatus').textContent = photoNote;
+  $('photoPreview').src = pendingPhoto.data;
+  $('photoCaption').value = '';
+  $('photoBoxNote').textContent = '';
+  $('photoSave').disabled = false;
+  $('photoBox').hidden = false;
+}
+
+function closePhotoBox() {
+  pendingPhoto = null;
+  $('photoBox').hidden = true;
+  $('photoPreview').removeAttribute('src');
+}
+
+async function uploadPhoto() {
+  if (!pendingPhoto || !session) return;
+  const mine = session, picture = pendingPhoto;
+  const id = 'p' + [...crypto.getRandomValues(new Uint8Array(12))].map(n => (n % 36).toString(36)).join('');
+  $('photoSave').disabled = true;
+  $('photoBoxNote').textContent = 'Saving…';
+  try {
+    await call(`${PHOTOS()}?documentId=${id}`, {
+      method: 'POST', headers: { ...await auth(), 'content-type': 'application/json' },
+      body: JSON.stringify({ fields: {
+        by: { stringValue: mine.uid },
+        name: { stringValue: mine.name },
+        caption: { stringValue: $('photoCaption').value.trim().slice(0, 80) },
+        image: { stringValue: picture.data },
+        width: { integerValue: String(picture.width) },
+        height: { integerValue: String(picture.height) },
+        createdAt: { timestampValue: new Date().toISOString() },
+      } }),
+    });
+    if (session !== mine) return;
+    pictures.set(id, picture.data);
+    await (await pictureStore())?.put('/__photo/' + id, new Response(picture.data)).catch(() => {});
+    closePhotoBox();
+    chosenPhoto = id;
+    play('good');
+    await listing; // a list already on its way may not include the new photo
+    await loadPhotoList(true);
+  } catch (err) {
+    if (session !== mine) return;
+    $('photoBoxNote').textContent = photoProblem(err, 'Connect to the internet to add a photo.');
+    $('photoSave').disabled = false;
+  }
+}
+
+async function removePhoto() {
+  const photo = currentPhoto();
+  if (!photo || photo.by !== session?.uid) return;
+  if (!await ask('Remove this photo for both of you? This cannot be undone.', 'Remove')) return;
+  const mine = session;
+  try {
+    await call(`${PHOTOS()}/${photo.id}`, { method: 'DELETE', headers: await auth() });
+    if (session !== mine) return;
+    chosenPhoto = null;
+    await listing;
+    await loadPhotoList(true);
+  } catch (err) {
+    if (session === mine) $('photoStatus').textContent = photoProblem(err, 'Connect to the internet to remove a photo.');
+  }
+}
+
 /* ---------- stay where you were after a refresh ----------
    Kept per browser tab: a refresh returns here, opening the game afresh starts at Home. */
 const PLACE = 'crossmath.place';
@@ -3516,6 +3986,7 @@ function showFinished({ puzzle, result: score, card }) {
   for (const [iconName, title, text] of card.extras) addExtra(String(iconName).replace(/[^a-z-]/g, ''), title, text);
   $('again').textContent = $('doneNext').textContent = card.again;
   $('share').hidden = !card.share;
+  if (puzzle.mode === 'photo' && !card.lost) showPhotoResult(puzzle.source, false);
   $('overlay').hidden = !card.open;
 }
 
@@ -3653,6 +4124,13 @@ $('again').addEventListener('click', () => {
   stopConfetti();
   if (state.failed) return retry();
   if (state.mode === 'shared') return showMenu();
+  if (state.mode === 'photo') {
+    const { photo } = state.source;
+    chosenPhoto = photo;
+    if (nextPiece(photo)) return startPhoto(photo);
+    showMenu();
+    return showTab('event');
+  }
   if (state.mode === 'event') {
     const more = $('again').textContent === 'Next stage';
     if (more) return startEvent();
@@ -3678,7 +4156,15 @@ $('nextPage').addEventListener('click', () => { mapPage++; renderMap(); });
 $('resumeLevel').addEventListener('click', () => restore('level'));
 $('resumeShared').addEventListener('click', () => restore('shared'));
 $('resumeEvent').addEventListener('click', () => restore('event'));
-$('eventCard').addEventListener('click', () => showTab('event'));
+$('eventCard').addEventListener('click', () => { showTab('event'); $('weeklyHero').scrollIntoView({ block: 'center' }); });
+$('photoCard').addEventListener('click', () => showTab('event'));
+$('resumePhoto').addEventListener('click', () => restore('photo'));
+$('photoPlay').addEventListener('click', () => startPhoto(currentPhoto()?.id));
+$('photoAdd').addEventListener('click', () => $('photoFile').click());
+$('photoFile').addEventListener('change', e => { choosePhoto(e.target.files[0]); e.target.value = ''; });
+$('photoCancel').addEventListener('click', closePhotoBox);
+$('photoSave').addEventListener('click', uploadPhoto);
+$('photoRemove').addEventListener('click', removePhoto);
 $('eventPlay').addEventListener('click', startEvent);
 $('pageLabel').addEventListener('click', () => { mapPage = Math.floor((nextLevel() - 1) / PER_PAGE); renderMap(); focusCurrentLevel(); });
 $('share').addEventListener('click', shareResult);
