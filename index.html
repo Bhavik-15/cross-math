@@ -940,6 +940,65 @@
   .volume input { flex: 1; min-width: 0; accent-color: var(--accent); }
   .shop-item .badge.tune { display: flex; padding: 9px; border-radius: 50%; color: #fff; background: linear-gradient(145deg, var(--sapphire), var(--sapphire-2)); }
 
+  /* ---------- profile and settings ---------- */
+  .set-menu, .set-detail { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .settings:not([data-open=""]) .set-menu, .settings[data-open=""] .set-detail { display: none; }
+  .profile-card .profile-head { padding: 0; }
+  .profile-card .who b { font-size: 1.05rem; }
+  #profileStats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  #profileStats div { display: flex; flex-direction: column-reverse; padding: 9px 3px; text-align: center; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
+  #profileStats dt { font-size: .66rem; color: var(--muted); }
+  #profileStats dd { font-family: var(--display); font-weight: 900; font-size: 1.08rem; font-variant-numeric: tabular-nums; }
+  #settingsRows { display: flex; flex-direction: column; gap: 16px; }
+  .set-group h3 { margin: 0 0 7px 8px; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .set-list { overflow: hidden; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); background: var(--panel); box-shadow: 0 4px 0 var(--lip), var(--shadow); }
+  .set-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 12px; text-align: left; }
+  .set-row + .set-row { border-top: 1px solid var(--line); }
+  .set-row:focus-visible { outline-offset: -3px; }
+  .set-row:active { background: var(--soft); }
+  .set-row .tint { display: flex; flex: none; padding: 8px; border-radius: 12px; color: #fff; background: linear-gradient(145deg, var(--c1), var(--c2)); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .set-row .grow { flex: 1; min-width: 0; line-height: 1.3; }
+  .set-row b, .set-row small { display: block; }
+  .set-row b { font-family: var(--display); font-size: .95rem; }
+  .set-row small { font-size: .74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .set-row > .ic { width: 17px; height: 17px; color: var(--muted); }
+  .set-row[aria-current="true"] { background: color-mix(in srgb, var(--accent) 16%, var(--panel)); box-shadow: inset 4px 0 0 var(--accent); }
+  #signOut { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 6px; padding: 13px; color: var(--red); border-color: color-mix(in srgb, var(--red) 55%, var(--line)); }
+
+  .set-page header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .set-page h3 { font-family: var(--display); font-size: 1.25rem; font-weight: 900; }
+  .set-page h4 { margin: 18px 0 9px; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .set-page header + h4 { margin-top: 0; }
+  .set-page .toggle { margin: 0 0 14px; }
+  .set-page .toggle .grow { flex: 1; min-width: 0; }
+  .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 9px; }
+  .choices .opt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 78px; padding: 10px 4px; font-size: .76rem; font-weight: 700; line-height: 1.2; text-align: center; }
+  .choices .opt .ic { color: var(--accent); }
+  .choices .opt small { font-weight: 600; color: var(--muted); }
+  .choices .sample { --s: 24px; }
+  .set-page > .to-shop { width: 100%; margin-top: 18px; padding: 12px; }
+  .set-page .note { margin-top: 10px; }
+  .set-page .pair { margin-top: 0; }
+  .set-page > .primary { width: 100%; margin-top: 14px; padding: 13px; }
+  .set-status { padding: 12px 14px; font-weight: 700; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
+  .topic { border-radius: 16px; background: var(--soft); border: 1px solid var(--line); }
+  .topic + .topic { margin-top: 9px; }
+  .set-page .topic summary { display: flex; justify-content: space-between; margin: 0; padding: 14px; font-size: .92rem; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  .topic summary::after { content: ""; align-self: center; flex: none; width: 7px; height: 7px; margin-left: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .2s; }
+  .topic[open] summary::after { transform: rotate(225deg); }
+  .topic ul { padding: 0 14px 14px 30px; }
+
+  /* room to spare: the list stays on the left, its settings open on the right */
+  @media (min-width: 880px) {
+    #setup.in-settings { max-width: 940px; }
+    .settings, .settings:not([data-open=""]) { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .settings:not([data-open=""]) .set-menu { display: flex; }
+    .settings[data-open=""] .set-detail { display: flex; }
+    .set-detail { position: sticky; top: 84px; max-height: calc(100vh - 200px); overflow-y: auto; padding-bottom: 8px; }
+    .set-page .set-back { display: none; }
+  }
+
+
   /* ---------- small and wide screens ---------- */
   @media (max-width: 360px) {
     .art i { width: 32px; height: 34px; font-size: 1rem; }
@@ -1203,70 +1262,136 @@
   </div>
 
   <div class="view" id="view-profile" hidden>
-    <section class="panel">
-        <div id="account" hidden>
+    <div class="settings" id="settings" data-open="">
+      <div class="set-menu">
+        <section class="panel profile-card" id="account" hidden>
           <div class="profile-head">
             <span class="avatar big" id="profileAvatar"></span>
             <p class="who"><b id="whoami"></b><small id="syncStatus" aria-live="polite"></small></p>
           </div>
+          <dl id="profileStats"></dl>
+        </section>
+        <div id="settingsRows"></div>
+        <button class="secondary" id="signOut"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</button>
+      </div>
+
+      <div class="set-detail">
+        <section class="panel set-page" data-page="appearance" hidden>
+          <header><button class="icon-btn set-back" aria-label="Back to settings"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h3>Appearance</h3></header>
+          <h4>Theme</h4>
+          <div class="choices" id="themes"></div>
+          <h4>Tile style</h4>
+          <div class="choices" id="ownedTiles"></div>
+          <button class="secondary to-shop" id="openShop"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg>Get more in the Shop</button>
+          <p class="note" id="moreLooks"></p>
+        </section>
+
+        <section class="panel set-page" data-page="sound" hidden>
+          <header><button class="icon-btn set-back" aria-label="Back to settings"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h3>Sound &amp; music</h3></header>
+          <label class="toggle">
+            <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></span>
+            <span class="grow"><b>Sounds and music</b><small>Turn this off to silence the whole game.</small></span>
+            <input type="checkbox" role="switch" id="sound">
+          </label>
+          <h4>Background music</h4>
+          <div class="choices" id="ownedMusic"></div>
+          <label class="volume">Music volume<input type="range" id="volume" min="5" max="100" step="5"></label>
+          <h4>Tile sounds</h4>
+          <div class="choices" id="ownedSfx"></div>
+          <button class="secondary to-shop"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg>Get more in the Shop</button>
+          <p class="note" id="moreSounds"></p>
+        </section>
+
+        <section class="panel set-page" data-page="game" hidden>
+          <header><button class="icon-btn set-back" aria-label="Back to settings"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h3>Game preferences</h3></header>
+          <label class="toggle">
+            <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span>
+            <span class="grow"><b>Challenge mode</b><small>No colour clues, in levels too. Check your answers at the end.</small></span>
+            <input type="checkbox" role="switch" id="prefChallenge">
+          </label>
+          <label class="toggle">
+            <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-sort"/></svg></span>
+            <span class="grow"><b>Auto-arrange numbers</b><small>Close the gaps left by used numbers.</small></span>
+            <input type="checkbox" role="switch" id="prefSort">
+          </label>
+          <h4>Quick play difficulty</h4>
+          <div class="choices" id="prefLevels"></div>
+          <p class="note">The daily puzzle uses this difficulty too. Changes apply to puzzles you start from now on.</p>
+        </section>
+
+        <section class="panel set-page" data-page="sync" hidden>
+          <header><button class="icon-btn set-back" aria-label="Back to settings"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h3>Sync</h3></header>
+          <p class="set-status" id="syncDetail" aria-live="polite"></p>
+          <p class="note">Your finished puzzles, stars, coins, medals and rewards sync by themselves when you are online. Settings and unfinished puzzles stay on this device.</p>
+          <button class="primary" id="syncNow"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Sync now</button>
+        </section>
+
+        <section class="panel set-page" data-page="backup" hidden>
+          <header><button class="icon-btn set-back" aria-label="Back to settings"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h3>Backup &amp; restore</h3></header>
           <div class="pair">
-            <button class="secondary" id="syncNow"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Sync now</button>
-            <button class="secondary" id="signOut"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</button>
+            <button id="backup" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Save backup</button>
+            <button id="restoreBackup" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Restore</button>
           </div>
-        </div>
-      </section>
-    <section class="panel">
-        <h2><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Appearance &amp; sound</h2>
-        <div class="themes" id="themes">
-          <button class="opt" data-v="midnight"><span class="swatch" style="--a:#21175a;--b:#ffcb3d"></span>Midnight</button>
-          <button class="opt" data-v="ivory"><span class="swatch" style="--a:#f6f1e7;--b:#8a6420"></span>Ivory</button>
-          <button class="opt" data-v="emerald"><span class="swatch" style="--a:#071a16;--b:#5fd3ac"></span>Emerald</button>
-          <button class="opt" data-v="rose"><span class="swatch" style="--a:#fbf0ee;--b:#a8475f"></span>Rose</button>
-        </div>
-        <button class="secondary" id="openShop"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg>Themes, tiles and music in the Shop</button>
-        <label class="toggle">
-          <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></span>
-          <span class="grow"><b>Sounds and music</b></span>
-          <input type="checkbox" role="switch" id="sound">
-        </label>
-      </section>
-    <section class="panel">
-        <h2><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>App &amp; backup</h2>
-        <button id="install" class="primary" hidden><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Install app</button>
-        <p class="note" id="appNote"></p>
-        <div class="pair">
-          <button id="backup" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Save backup</button>
-          <button id="restoreBackup" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Restore</button>
-        </div>
-        <input type="file" id="backupFile" accept=".json,application/json" hidden>
-        <p class="note" id="backupNote">A backup holds your stars, best times, streak, achievements and settings. Unfinished puzzles are not included.</p>
-      </section>
-    <details class="panel">
-        <summary><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>How to play</summary>
-        <ul>
-          <li>Read equations left to right, or top to bottom.</li>
-          <li>Harder puzzles have longer equations such as 12 + 5 × 3 = 27. First × and ÷, then + and −. For signs of equal priority, work left to right or top to bottom.</li>
-          <li>Tap a number, then tap an empty box, or drag it there. Each number is used once.</li>
-          <li>Full equations turn green or red, except in Challenge mode.</li>
-          <li>To change a number, tap its box, then press Remove or pick another number. Tapping the box twice also removes it.</li>
-          <li>Auto-sort closes the gaps left by used numbers. A number you take back returns to its place in order. Use the sort button at the top to turn it on or off.</li>
-          <li>You have 3 chances. The third mistake (or third failed check in Challenge mode) ends the game, and you try the same puzzle again from the start.</li>
-          <li>Pencil: try numbers freely with no mistakes counted. Equations with pencil numbers show no green or red. Press Keep to make them your answers, or Erase to clear them. Keeping a wrong equation costs a mistake, except in Challenge mode.</li>
-          <li>Levels: solve one to unlock the next. 3 stars means no hints and no mistakes; 2 stars means at most 1 hint and 1 mistake; any other win earns 1 star.</li>
-          <li>Share result sends your score with a link to the same puzzle. A shared level you haven't unlocked yet can be played, but it doesn't change your level progress.</li>
-          <li>Our scoreboard: your sign-in syncs finished levels, best times, streaks and achievements. Opening Scores fetches the latest synced scores. Unfinished puzzles and settings stay on each device.</li>
-          <li>Boss levels: every 10th level has a special rule: No Colour Clues, One Life, No Hints or Beat the Clock. Bosses you solved before this rule was added keep their stars.</li>
-          <li>Coins: earn them by winning, and spend them on themes and tile styles in the Shop (tap the coin counter). Coins come from your progress, including what you did before the Shop existed.</li>
-          <li>Daily streak: solve at least one Daily puzzle on each day to keep it going.</li>
-          <li>A surprise note unlocks every 25 levels up to 500, then every 100 levels.</li>
-          <li>Weekly event: a new theme each Monday with 10 stages, the same for both of you. Each stage scores once: 100 points, plus 40 per star, plus up to 100 for speed. A stage you fail can be tried again. Event puzzles don't change level progress.</li>
-          <li>Undo takes back your last move. Hints can't be undone.</li>
-          <li>The whole puzzle always fits on your screen. It may turn sideways to make the tiles bigger.</li>
-          <li>Your puzzle saves automatically if your browser allows it. The timer stops while you're away.</li>
-          <li>Daily puzzle: the same date and difficulty give the same puzzle on the same version of the game.</li>
-        </ul>
-      </details>
+          <input type="file" id="backupFile" accept=".json,application/json" hidden>
+          <p class="note" id="backupNote">A backup holds your game progress and settings. Unfinished puzzles and photos are not included.</p>
+        </section>
+
+        <section class="panel set-page" data-page="install" hidden>
+          <header><button class="icon-btn set-back" aria-label="Back to settings"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h3>Install app</h3></header>
+          <button id="install" class="primary" hidden><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Install app</button>
+          <p class="note" id="appNote"></p>
+        </section>
+
+        <section class="panel set-page" data-page="help" hidden>
+          <header><button class="icon-btn set-back" aria-label="Back to settings"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h3>How to play</h3></header>
+          <details class="topic" id="help-basics"><summary>The basics</summary><ul>
+            <li>Read equations left to right, or top to bottom.</li>
+            <li>Longer equations such as 12 + 5 × 3 = 27 do × and ÷ first, then + and −. Signs of equal priority work in reading order.</li>
+            <li>Tap a number, then tap an empty box, or drag it there. Each number is used once.</li>
+            <li>Full equations turn green or red, except in Challenge mode.</li>
+            <li>To change a number, tap its box, then press Remove or pick another number. Tapping the box twice also removes it.</li>
+            <li>The whole puzzle always fits on your screen. It may turn sideways to make the tiles bigger.</li>
+          </ul></details>
+          <details class="topic" id="help-tools"><summary>Chances and tools</summary><ul>
+            <li>You have 3 chances. The third mistake (or failed check in Challenge mode) ends the game, and you try the same puzzle again.</li>
+            <li>Pencil: try numbers freely with no mistakes counted. Press Keep to make them your answers, or Erase to clear them. Keeping a wrong equation costs a mistake, except in Challenge mode.</li>
+            <li>Undo takes back your last move. Hints can't be undone.</li>
+            <li>Auto-arrange closes the gaps left by used numbers. A number you take back returns to its place.</li>
+          </ul></details>
+          <details class="topic" id="help-power"><summary>Power-ups</summary><ul>
+            <li>Buy them in the Shop, or win them on the lucky wheel. Use them during a puzzle with the Boost button.</li>
+            <li>Extra life: one more mistake, up to 2 on a puzzle. After running out of mistakes it can let you carry on.</li>
+            <li>Time freeze: stops a countdown clock for 45 seconds.</li>
+            <li>Reveal a box: fills one box without costing a star, up to 3 on a puzzle. Tap an empty box first to choose it. Those solves don't count as best times.</li>
+            <li>Power-ups are off for daily puzzles and shared challenges. Special rules such as One Life or No Hints still apply.</li>
+          </ul></details>
+          <details class="topic" id="help-levels"><summary>Levels and bosses</summary><ul>
+            <li>Solve a level to unlock the next. 3 stars means no hints and no mistakes; 2 stars means at most 1 of each; any other win earns 1 star.</li>
+            <li>Every 10th level is a boss: No Colour Clues, One Life, No Hints or Beat the Clock. Bosses solved before this rule was added keep their stars.</li>
+            <li>A milestone chest waits after every 25th level. Some hold themes or tile styles the Shop does not sell.</li>
+          </ul></details>
+          <details class="topic" id="help-rewards"><summary>Coins and rewards</summary><ul>
+            <li>Earn coins by winning, and spend them in the Shop (tap the coin counter) on power-ups, themes, tiles, music and sounds.</li>
+            <li>Lucky wheel: solve any puzzle, then take one free spin that day. An unused spin does not carry over.</li>
+            <li>Tap a medal on the Awards page to see it in 3D, with the day it was unlocked.</li>
+            <li>A surprise note unlocks every 25 levels up to 500, then every 100 levels.</li>
+          </ul></details>
+          <details class="topic" id="help-events"><summary>Daily puzzle, events and photos</summary><ul>
+            <li>Daily puzzle: the same date and difficulty give the same puzzle. Solve at least one each day to keep your streak.</li>
+            <li>Weekly event: a new theme each Monday with 10 stages, the same for both of you. Each stage scores once: 100 points, plus 40 per star, plus up to 100 for speed. A failed stage can be tried again.</li>
+            <li>Photo reveal: each of the 12 puzzles uncovers one piece. You each have your own progress. Only the person who added a photo can remove it.</li>
+            <li>Event and photo puzzles don't change level progress.</li>
+          </ul></details>
+          <details class="topic" id="help-together"><summary>Playing together and saving</summary><ul>
+            <li>Share result sends your score with a link to the same puzzle. A shared level you haven't unlocked can be played, but doesn't change your level progress.</li>
+            <li>Our scoreboard shows synced levels, best times, streaks and achievements. Opening Scores fetches the latest.</li>
+            <li>Your puzzle saves by itself if your browser allows it. The timer stops while you're away.</li>
+          </ul></details>
+        </section>
+      </div>
+    </div>
   </div>
+
 
   <div class="view" id="view-event" hidden>
     <section class="panel" id="photoPanel">
@@ -1326,7 +1451,7 @@
     <section class="panel">
       <h2><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg>Background music</h2>
       <div class="shop-grid" id="shopMusic"></div>
-      <label class="volume">Music volume<input type="range" id="volume" min="5" max="100" step="5"></label>
+      <p class="note">Choose your track and volume any time in Profile → Sound &amp; music.</p>
     </section>
     <section class="panel">
       <h2><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg>Tile sounds</h2>
@@ -2135,9 +2260,12 @@ function applyTab() {
   $('profileButton').classList.toggle('on', tab === 'profile');
   $('pageTitle').textContent = TABS[tab];
   if (tab === 'levels') renderMap();
+  $('setup').classList.toggle('in-settings', tab === 'profile');
+  if (tab === 'profile') renderSettings();
 }
 
 function showTab(name) {
+  if (name === 'profile' && tab !== 'profile') section = ''; // always opens at the list
   if (name !== 'profile' && name !== 'shop') lastTab = name;
   if (name === 'event') { renderEvent(); renderPhotos(); }
   if (name === 'event' || name === 'home') loadPhotoList();
@@ -2344,7 +2472,9 @@ function renderMenu() {
   renderCloud();
   applyTab();
   document.querySelectorAll('#levels .opt').forEach(b => b.classList.toggle('on', b.dataset.v === settings.level));
-  document.querySelectorAll('#themes .opt').forEach(b => b.classList.toggle('on', b.dataset.v === settings.look));
+  $('prefChallenge').checked = settings.challenge;
+  $('prefSort').checked = settings.sort;
+  renderSettings();
   $('challenge').checked = settings.challenge;
   $('sound').checked = settings.sound;
 
@@ -4339,6 +4469,137 @@ async function restoreFrom(file) {
   }
 }
 
+/* ---------- profile and settings ---------- */
+const nameOf = (kind, id) => SHOP[kind].find(item => item.id === id)?.name || '';
+const SETTINGS = [
+  { id: 'appearance', group: 'Personalise', icon: 'sliders', colour: 'ruby', name: 'Appearance',
+    value: () => `${nameOf('look', settings.look)} theme · ${nameOf('tiles', settings.tiles)} tiles` },
+  { id: 'sound', group: 'Personalise', icon: 'music', colour: 'amethyst', name: 'Sound & music',
+    value: () => !settings.sound ? 'Muted' : settings.music === 'off' ? 'Sounds on · no music' : `Sounds on · ${nameOf('music', settings.music)}` },
+  { id: 'game', group: 'Gameplay', icon: 'target', colour: 'flame', name: 'Game preferences',
+    value: () => `${LEVELS[settings.level].name} · Challenge ${settings.challenge ? 'on' : 'off'}` },
+  { id: 'sync', group: 'Account & data', icon: 'refresh', colour: 'sapphire', name: 'Sync',
+    value: () => $('syncStatus').textContent },
+  { id: 'backup', group: 'Account & data', icon: 'download', colour: 'jade', name: 'Backup & restore',
+    value: () => 'Keep a copy of your progress' },
+  { id: 'install', group: 'Account & data', icon: 'phone', colour: 'sapphire', name: 'Install app',
+    value: () => standalone() ? 'Using the installed app' : offlineReady ? 'Ready to play offline' : 'Play like a phone app' },
+  { id: 'help', group: 'Help', icon: 'book', colour: 'jade', name: 'How to play',
+    value: () => 'Rules, power-ups and rewards' },
+];
+let section = ''; // the settings page that is open; '' is the list
+const wideScreen = matchMedia('(min-width: 880px)');
+const openTopics = () => [...document.querySelectorAll('.topic[open]')].map(topic => topic.id);
+
+/* the things you own, ready to pick; buying happens in the Shop */
+function renderChoices(box, kind) {
+  $(box).replaceChildren(...SHOP[kind].filter(item => has(kind, item)).map(item => {
+    const btn = document.createElement('button'), on = settings[kind] === item.id;
+    btn.className = 'opt' + (on ? ' on' : '');
+    btn.dataset.choose = kind;
+    btn.dataset.v = item.id;
+    btn.setAttribute('aria-pressed', on);
+    btn.innerHTML = (kind === 'look' ? `<span class="swatch" style="--a:${item.a};--b:${item.b}"></span>`
+      : kind === 'tiles' ? `<span class="sample" data-tiles="${item.id}"><i class="cell">7</i><i class="cell">+</i><i class="cell">5</i></span>`
+        : icon(item.id === 'off' ? 'mute' : kind === 'music' ? 'music' : 'sound')) + '<span></span>';
+    btn.lastChild.textContent = item.name;
+    return btn;
+  }));
+}
+
+function choose(kind, id) {
+  if (kind === 'level') {
+    if (!LEVELS[id]) return;
+  } else {
+    const item = SHOP[kind]?.find(x => x.id === id);
+    if (!item || !has(kind, item)) return;
+  }
+  settings[kind] = id;
+  applySettings();
+  renderMenu();
+  // the lists were just redrawn: keep the keyboard on the same button
+  document.querySelector(`#view-profile [data-choose="${kind}"][data-v="${id}"]`)?.focus({ preventScroll: true });
+  if (kind === 'sfx') play('good');
+}
+
+function renderSettings() {
+  const open = section || (wideScreen.matches ? SETTINGS[0].id : '');
+  $('settings').dataset.open = section;
+
+  const done = Object.values(solved);
+  const totals = [
+    ['Levels', done.length], ['Stars', done.reduce((sum, r) => sum + r.stars, 0)],
+    ['Medals', `${AWARDS.filter(a => awards[a.id]).length}/${AWARDS.length}`], ['Day streak', streaks().now],
+  ];
+  $('profileStats').replaceChildren(...totals.map(([label, value]) => {
+    const box = document.createElement('div');
+    box.innerHTML = '<dt></dt><dd></dd>';
+    box.firstChild.textContent = label;
+    box.lastChild.textContent = value.toLocaleString();
+    return box;
+  }));
+
+  const groups = [...new Set(SETTINGS.map(s => s.group))];
+  $('settingsRows').replaceChildren(...groups.map(group => {
+    const nav = document.createElement('nav');
+    nav.className = 'set-group';
+    nav.innerHTML = '<h3></h3><div class="set-list"></div>';
+    nav.firstChild.textContent = group;
+    nav.lastChild.append(...SETTINGS.filter(s => s.group === group).map(s => {
+      const row = document.createElement('button');
+      row.className = 'set-row';
+      row.dataset.openSection = s.id;
+      if (wideScreen.matches && open === s.id) row.setAttribute('aria-current', 'true');
+      row.innerHTML = `<span class="tint" style="--c1:var(--${s.colour});--c2:var(--${s.colour}-2)">${icon(s.icon)}</span>` +
+        `<span class="grow"><b></b><small></small></span>${icon('next')}`;
+      row.querySelector('b').textContent = s.name;
+      row.querySelector('small').textContent = s.value();
+      return row;
+    }));
+    return nav;
+  }));
+
+  for (const page of document.querySelectorAll('.set-page')) page.hidden = page.dataset.page !== open;
+  renderChoices('themes', 'look');
+  renderChoices('ownedTiles', 'tiles');
+  renderChoices('ownedMusic', 'music');
+  renderChoices('ownedSfx', 'sfx');
+  $('prefLevels').replaceChildren(...Object.entries(LEVELS).map(([id, level]) => {
+    const btn = document.createElement('button'), on = settings.level === id;
+    btn.className = 'opt' + (on ? ' on' : '');
+    btn.dataset.choose = 'level';
+    btn.dataset.v = id;
+    btn.setAttribute('aria-pressed', on);
+    btn.textContent = level.name;
+    return btn;
+  }));
+  const more = (...kinds) => {
+    const count = kinds.reduce((sum, kind) => sum + SHOP[kind].filter(item => !has(kind, item)).length, 0);
+    return count ? `${count} more to unlock.` : 'You have unlocked them all.';
+  };
+  $('moreLooks').textContent = more('look', 'tiles');
+  $('moreSounds').textContent = more('music', 'sfx');
+}
+
+function openSection(id) {
+  if (!SETTINGS.some(s => s.id === id)) return;
+  section = id;
+  renderSettings();
+  window.scrollTo(0, 0);
+  const page = document.querySelector(`.set-page[data-page="${id}"]`);
+  if (!wideScreen.matches) page.querySelector('.set-back').focus({ preventScroll: true });
+  else document.querySelector(`[data-open-section="${id}"]`).focus({ preventScroll: true });
+}
+
+function closeSection() {
+  const from = section;
+  section = '';
+  renderSettings();
+  window.scrollTo(0, 0);
+  document.querySelector(`[data-open-section="${from}"]`)?.focus({ preventScroll: true });
+}
+
+
 /* ---------- install and offline ---------- */
 let installPrompt = null;
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -4642,6 +4903,7 @@ function renderCloud() {
   $('syncStatus').textContent = syncNote ||
     (lastSync ? 'Synced ' + new Date(lastSync).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Not synced yet.');
   $('boardStatus').textContent = $('syncStatus').textContent;
+  $('syncDetail').textContent = $('syncStatus').textContent;
   $('syncNow').disabled = $('boardSync').disabled = !!syncing;
 
   // your own column is always live; the other comes from the last sync
@@ -5078,7 +5340,7 @@ function rememberPlace() {
       };
     }
   } else if (session && !$('setup').hidden) {
-    place = { screen: 'tab', tab, lastTab, mapPage, scroll: window.scrollY, help: !!document.querySelector('#view-profile details')?.open };
+    place = { screen: 'tab', tab, lastTab, mapPage, scroll: window.scrollY, section, topics: openTopics() };
   }
   try { sessionStorage.setItem(PLACE, JSON.stringify(place)); } catch { /* not available: start at Home */ }
 }
@@ -5092,8 +5354,8 @@ function returnToPlace() {
     if (Object.hasOwn(TABS, place.tab)) tab = place.tab;
     if (place.screen === 'tab') {
       if (Number.isInteger(place.mapPage) && place.mapPage >= 0 && place.mapPage * PER_PAGE < LEVEL_COUNT) mapPage = place.mapPage;
-      const help = document.querySelector('#view-profile details');
-      if (help) help.open = !!place.help;
+      if (SETTINGS.some(s => s.id === place.section)) section = place.section;
+      for (const topic of document.querySelectorAll('.topic')) topic.open = Array.isArray(place.topics) && place.topics.includes(topic.id);
       applyTab();
       window.scrollTo(0, place.scroll || 0);
     } else if (place.screen === 'game' && slots[place.mode]) {
@@ -5231,14 +5493,18 @@ $('levels').addEventListener('click', e => {
   applySettings();
   renderMenu();
 });
-$('themes').addEventListener('click', e => {
-  const btn = e.target.closest('.opt');
-  if (!btn) return;
-  settings.look = btn.dataset.v;
-  applySettings();
-  renderMenu();
+$('view-profile').addEventListener('click', e => {
+  const choice = e.target.closest('[data-choose]');
+  if (choice) return choose(choice.dataset.choose, choice.dataset.v);
+  const row = e.target.closest('[data-open-section]');
+  if (row) return openSection(row.dataset.openSection);
+  if (e.target.closest('.set-back')) return closeSection();
+  if (e.target.closest('.to-shop')) showTab('shop');
 });
-$('challenge').addEventListener('change', e => { settings.challenge = e.target.checked; applySettings(); });
+$('prefChallenge').addEventListener('change', e => { settings.challenge = e.target.checked; applySettings(); renderMenu(); });
+$('prefSort').addEventListener('change', e => { settings.sort = e.target.checked; applySettings(); renderMenu(); });
+wideScreen.addEventListener('change', () => { if (tab === 'profile') renderSettings(); });
+$('challenge').addEventListener('change', e => { settings.challenge = e.target.checked; applySettings(); renderMenu(); });
 $('sound').addEventListener('change', e => { settings.sound = e.target.checked; applySettings(); play('good'); });
 $('sort').addEventListener('click', () => {
   settings.sort = !settings.sort;
@@ -5288,7 +5554,6 @@ for (const btn of document.querySelectorAll('[data-go]')) btn.addEventListener('
   if (btn.dataset.focus) $(btn.dataset.focus).closest('.panel').scrollIntoView({ block: 'center' });
 });
 $('coinButton').addEventListener('click', () => showTab(tab === 'shop' ? lastTab : 'shop'));
-$('openShop').addEventListener('click', () => showTab('shop'));
 $('profileButton').addEventListener('click', () => showTab(tab === 'profile' ? lastTab : 'profile'));
 $('prevPage').addEventListener('click', () => { mapPage--; renderMap(); });
 $('nextPage').addEventListener('click', () => { mapPage++; renderMap(); });
