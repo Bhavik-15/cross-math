@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Cross Math Puzzle</title>
+<style>
+  /* ---------- themes ---------- */
+  :root, :root[data-theme="midnight"] {
+    --bg: #0b1020; --glow: #1d2850; --panel: #131a2f; --soft: #1b2440; --line: #2a355a;
+    --ink: #f2f0ea; --muted: #99a3c0;
+    --accent: #e3bd6b; --accent-2: #c8973c; --on-accent: #1b1405;
+    --tile: #232d4c; --tile-2: #1c2541; --tile-line: #39477a; --tile-ink: #f2f0ea; --blank: #0e1427;
+    --user: #f4d58d; --green: #6ee7ae; --green-bg: #113b32; --red: #ff9b93; --red-bg: #47202a;
+    --shadow: 0 18px 40px -18px rgba(0,0,0,.7);
+    color-scheme: dark;
+  }
+  :root[data-theme="ivory"] {
+    --bg: #f6f1e7; --glow: #fffaf0; --panel: #fffdf8; --soft: #f3ecdd; --line: #e5dac3;
+    --ink: #2a241a; --muted: #756b58;
+    --accent: #8a6420; --accent-2: #6f4e14; --on-accent: #fffaf0;
+    --tile: #fbf4e3; --tile-2: #f1e6cc; --tile-line: #d3bf93; --tile-ink: #2a241a; --blank: #fffefb;
+    --user: #1d4f91; --green: #126b45; --green-bg: #d8eedd; --red: #a8342a; --red-bg: #f8dcd6;
+    --shadow: 0 18px 40px -22px rgba(90,70,30,.35);
+    color-scheme: light;
+  }
+  :root[data-theme="emerald"] {
+    --bg: #071a16; --glow: #10392f; --panel: #0e2721; --soft: #14332b; --line: #22493e;
+    --ink: #eef5ef; --muted: #93b3a7;
+    --accent: #5fd3ac; --accent-2: #2fa883; --on-accent: #042018;
+    --tile: #173d33; --tile-2: #12332a; --tile-line: #2f6354; --tile-ink: #eef5ef; --blank: #091f19;
+    --user: #ecd9a4; --green: #8ff0b8; --green-bg: #1a5238; --red: #ffa196; --red-bg: #4a2521;
+    --shadow: 0 18px 40px -18px rgba(0,0,0,.65);
+    color-scheme: dark;
+  }
+  :root[data-theme="rose"] {
+    --bg: #fbf0ee; --glow: #fff9f7; --panel: #fffbfa; --soft: #f8e9e6; --line: #eed3ce;
+    --ink: #3a1f27; --muted: #85606a;
+    --accent: #a8475f; --accent-2: #8b3149; --on-accent: #fff7f8;
+    --tile: #fdeeeb; --tile-2: #f7dfda; --tile-line: #dfb0a8; --tile-ink: #3a1f27; --blank: #fffdfc;
+    --user: #4c3fa8; --green: #12694a; --green-bg: #d7ecdf; --red: #b02a33; --red-bg: #f9d7d8;
+    --shadow: 0 18px 40px -22px rgba(130,50,70,.35);
+    color-scheme: light;
+  }
+
+  /* ---------- base ---------- */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, system-ui, sans-serif; color: var(--ink); min-height: 100vh; min-height: 100dvh; background: radial-gradient(ellipse 90% 55% at 50% -5%, var(--glow), transparent) fixed, var(--bg); -webkit-tap-highlight-color: transparent; }
+  body.playing { overflow: hidden; overscroll-behavior: none; }
+  button { font: inherit; color: var(--ink); cursor: pointer; border: 0; background: none; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  button:disabled { cursor: default; opacity: .35; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ic.solid { stroke: none; }
+  .grow { flex: 1; min-width: 0; text-align: left; }
+
+  .primary, .secondary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 10px 14px; border-radius: 14px; font-weight: 700; letter-spacing: .01em; transition: transform .12s, filter .12s; }
+  .primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--on-accent); box-shadow: 0 12px 24px -12px var(--accent-2), inset 0 1px 0 rgba(255,255,255,.28); }
+  .secondary { background: var(--soft); border: 1px solid var(--line); font-weight: 600; }
+  .primary:not(:disabled):active, .secondary:active { transform: scale(.98); }
+  .pair { display: flex; gap: 10px; margin-top: 10px; }
+  .pair > * { flex: 1; min-width: 0; }
+
+  /* ---------- menu ---------- */
+  #setup { max-width: 940px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .hero { text-align: center; margin-bottom: 22px; }
+  .logo { display: inline-flex; padding: 13px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--accent); }
+  .logo .ic { width: 38px; height: 38px; }
+  h1, .modal h2, .heading strong { font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-weight: 700; }
+  .hero h1 { font-size: clamp(2rem, 8vw, 2.7rem); margin-top: 10px; letter-spacing: .01em; }
+  .hero p { color: var(--muted); margin-top: 2px; }
+  .menu-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); max-width: 520px; margin: 0 auto; }
+  .column { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  @media (min-width: 880px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; align-items: start; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); }
+  .panel h2, summary { display: flex; align-items: center; gap: 8px; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .13em; color: var(--muted); margin-bottom: 12px; }
+  .panel h2 .ic, summary .ic { color: var(--accent); width: 18px; height: 18px; }
+  .panel h2 span { margin-left: auto; letter-spacing: .04em; }
+
+  .resume { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px; border-radius: 18px; background: var(--panel); border: 1px solid var(--accent); box-shadow: var(--shadow); }
+  .resume .ic { color: var(--accent); }
+  .resume b, .resume small { display: block; }
+  .resume small { color: var(--muted); }
+
+  .opt { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; transition: border-color .15s, background .15s; }
+  .opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, var(--panel)); box-shadow: inset 0 0 0 1px var(--accent); }
+  .levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .levels .opt { text-align: left; padding: 12px 14px; }
+  .levels b { display: block; }
+  .levels small { color: var(--muted); font-size: .8rem; letter-spacing: .06em; }
+  .pips { display: flex; gap: 3px; margin-bottom: 7px; }
+  .pips i { width: 14px; height: 4px; border-radius: 2px; background: var(--line); }
+  .pips i.on { background: var(--accent); }
+
+  .toggle { display: flex; align-items: center; gap: 12px; margin: 14px 0; cursor: pointer; }
+  .toggle b, .toggle small { display: block; }
+  .toggle small { color: var(--muted); font-size: .8rem; line-height: 1.35; }
+  .badge { display: flex; padding: 9px; border-radius: 12px; background: var(--soft); color: var(--accent); }
+  .toggle input { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px; border-radius: 20px; background: var(--soft); border: 1px solid var(--line); position: relative; cursor: pointer; transition: background .2s; }
+  .toggle input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
+  .toggle input:checked { background: var(--accent); border-color: var(--accent); }
+  .toggle input:checked::after { transform: translateX(20px); background: var(--on-accent); }
+
+  .themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .themes .opt { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 2px; font-size: .76rem; }
+  .swatch { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); border: 2px solid var(--line); }
+  .themes + .toggle { margin-bottom: 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+  th { font-size: .74rem; color: var(--muted); font-weight: 600; }
+  th, td { padding: 8px 4px; text-align: center; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  .note { font-size: .82rem; color: var(--muted); line-height: 1.6; }
+  table + .note { margin-top: 10px; }
+  details summary { cursor: pointer; margin: 0; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details ul { padding: 12px 0 0 18px; color: var(--muted); font-size: .88rem; line-height: 1.6; }
+
+  /* ---------- game: one screen, the puzzle gets all the room that is left ---------- */
+  #game { position: fixed; inset: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 5px; max-width: 1180px; margin: 0 auto; padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+  .bar { position: relative; flex: none; display: flex; align-items: center; gap: 5px; }
+  .icon-btn { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; border-radius: 11px; background: var(--panel); border: 1px solid var(--line); }
+  .icon-btn .ic { width: 18px; height: 18px; }
+  .heading { display: none; }
+  .stats { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-evenly; height: 36px; border-radius: 11px; background: var(--panel); border: 1px solid var(--line); }
+  .stats > div { display: flex; align-items: center; gap: 4px; }
+  .stats .ic { width: 14px; height: 14px; color: var(--accent); }
+  .stats small { display: none; }
+  .stats b { font-size: .82rem; font-variant-numeric: tabular-nums; }
+  /* messages pop up over the top row for a moment, so they take no space */
+  #msg { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 10px; border-radius: 11px; background: var(--soft); border: 1px solid var(--accent); font-size: .76rem; font-weight: 600; line-height: 1.2; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .2s, transform .2s, visibility .2s; }
+  #msg.show { opacity: 1; visibility: visible; transform: none; }
+  .track { height: 3px; flex: none; border-radius: 3px; background: var(--soft); overflow: hidden; }
+  #progress { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width .3s; }
+
+  .arena { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
+  .stage { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .boardwrap { flex: 1; min-height: 0; position: relative; }
+  #boardbox { position: absolute; inset: 0; display: flex; overflow: hidden; }
+  #board { display: grid; margin: auto; flex: none; }
+  .cell { width: var(--s); height: var(--s); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: calc(var(--s) * .52); font-variant-numeric: tabular-nums; letter-spacing: -.03em; border-radius: 22%; background: linear-gradient(160deg, var(--tile), var(--tile-2)); border: 1px solid var(--tile-line); color: var(--tile-ink); user-select: none; -webkit-user-select: none; padding: 0; line-height: 1; overflow: hidden; }
+  .cell.long { font-size: calc(var(--s) * .43); letter-spacing: -.06em; }
+  .cell.blank { background: var(--blank); border: 1.5px dashed color-mix(in srgb, var(--accent) 70%, transparent); cursor: pointer; touch-action: none; color: var(--user); }
+  .cell.filled { border-style: solid; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--blank)); }
+  .cell.locked { border: 1.5px solid var(--green); color: var(--green); background: var(--green-bg); }
+  .cell.good { background: var(--green-bg); border-color: var(--green); }
+  .cell.bad { background: var(--red-bg); border-color: var(--red); }
+  .cell.sel { outline: 2.5px solid var(--accent); outline-offset: 0; background: color-mix(in srgb, var(--accent) 38%, var(--blank)); }
+  .cell.over { outline: 2.5px solid var(--accent); outline-offset: 0; }
+  .cell.shake { animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+  #dock { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px; }
+  .dock-head { display: none; }
+  #bank { display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); gap: 4px; }
+  .num, .slot { height: 36px; border-radius: 9px; }
+  .num { background: linear-gradient(170deg, var(--soft), var(--tile-2)); border: 1px solid var(--tile-line); border-bottom-width: 3px; font-weight: 800; font-size: .98rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; touch-action: none; padding: 0; }
+  .num.sel { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--on-accent); border-color: var(--accent); }
+  .slot { border: 1px dashed var(--line); opacity: .5; }
+  .actions { display: flex; gap: 5px; margin-top: 5px; }
+  .actions button { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; width: auto; min-height: 34px; padding: 4px; border-radius: 10px; font-size: .78rem; font-weight: 600; }
+  .actions button:not(.primary) { background: var(--soft); border: 1px solid var(--line); }
+  .actions .ic { width: 15px; height: 15px; }
+  .done-tools { display: none; }
+  #dock.done .playing-tools { display: none; }
+  #dock.done .done-tools { display: block; }
+  .done-title { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: .88rem; font-weight: 700; margin-bottom: 6px; }
+  .done-title .ic { color: var(--accent); }
+  .done-tools .pair { margin: 0; gap: 5px; }
+  .done-tools .primary, .done-tools .secondary { min-height: 40px; padding: 6px; font-size: .82rem; }
+  .ghost { position: fixed; pointer-events: none; z-index: 20; width: 46px; display: flex; align-items: center; justify-content: center; transform: translate(-50%, -50%); box-shadow: var(--shadow); }
+  .ghost.touch { transform: translate(-50%, -150%) scale(1.2); }
+
+  /* phones held sideways and wide screens: numbers move beside the board */
+  @media (min-width: 880px), (orientation: landscape) and (max-height: 560px) {
+    .arena { flex-direction: row; }
+    #dock { width: clamp(236px, 30vw, 340px); overflow-y: auto; align-self: stretch; }
+    #bank { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); }
+    .done-tools .pair { flex-direction: column; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .num, .slot { height: 31px; }
+    .actions button { min-height: 32px; }
+    #bank { gap: 3px; }
+  }
+  /* computers have room to spare, so show the title and bigger controls */
+  @media (min-width: 880px) and (min-height: 561px) {
+    #game { padding: 14px; gap: 8px; }
+    .icon-btn { width: 44px; height: 44px; }
+    .heading { display: block; width: 190px; line-height: 1.2; padding-left: 6px; }
+    .heading strong { display: block; font-size: 1.2rem; }
+    .heading span { display: block; font-size: .74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stats { height: 44px; }
+    .stats small { display: inline; margin-right: 5px; font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+    .stats b { font-size: 1rem; }
+    #msg { font-size: .95rem; }
+    .arena { gap: 10px; }
+    #dock { align-self: flex-start; padding: 14px; max-height: 100%; }
+    .num, .slot { height: 46px; }
+    .actions button { min-height: 42px; font-size: .86rem; }
+  }
+
+  /* ---------- result dialog ---------- */
+  .overlay { position: fixed; inset: 0; z-index: 30; display: flex; overflow: auto; padding: 20px; background: rgba(5,8,18,.68); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .modal { margin: auto; width: 100%; max-width: 380px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 26px; padding: 26px 22px 20px; box-shadow: 0 30px 70px -20px rgba(0,0,0,.65); animation: rise .35s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+  .medal { display: inline-flex; padding: 18px; border-radius: 50%; color: var(--on-accent); background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .medal .ic { width: 38px; height: 38px; }
+  .modal h2 { font-size: 1.8rem; margin-top: 18px; }
+  .modal p { color: var(--muted); margin: 8px 0 20px; line-height: 1.7; white-space: pre-line; }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+
+  /* ---------- printing: only the worksheet is printed ---------- */
+  #sheet { display: none; }
+  @media print {
+    html, body { background: #fff; color: #000; }
+    body > *:not(#sheet) { display: none !important; }
+    #sheet { display: block; }
+    .page { text-align: center; break-inside: avoid; }
+    .page + .page { break-before: page; }
+    .page h1 { margin-bottom: 4mm; }
+    .pgrid { display: grid; justify-content: center; margin: 8mm auto; }
+    .pcell { display: flex; align-items: center; justify-content: center; border: .35mm solid #000; margin: 0 -.35mm -.35mm 0; font-size: 12pt; }
+    .pcell.answer { font-weight: 800; border-width: .8mm; }
+    .pbank { font-size: 13pt; line-height: 2; }
+    .pbank span { display: inline-block; border: .35mm solid #000; border-radius: 2mm; min-width: 11mm; padding: 0 2mm; margin: 1mm; }
+  }
+  @page { margin: 12mm; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-logo" viewBox="0 0 48 48"><g fill="currentColor"><rect x="18" y="3" width="12" height="12" rx="3.5" opacity=".55"/><rect x="3" y="18" width="12" height="12" rx="3.5" opacity=".55"/><rect x="18" y="18" width="12" height="12" rx="3.5"/><rect x="33" y="18" width="12" height="12" rx="3.5" opacity=".55"/><rect x="18" y="33" width="12" height="12" rx="3.5" opacity=".55"/></g></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5.2v13.6L18.5 12z" fill="currentColor"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.2-4.6L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.200 4.600l1.800-2.100"/><path d="M20 20v-4.500h-4.500"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5L6.500 9H3v6h3.500L11 19z"/><path d="M15 9a4.500 4.500 0 0 1 0 6"/><path d="M17.800 6.200a8.500 8.500 0 0 1 0 11.600"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5L6.500 9H3v6h3.500L11 19z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4.200l2.800 1.800M9.500 2.500h5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M8.500 15.500C7 14.300 6 12.500 6 10.500a6 6 0 0 1 12 0c0 2-1 3.800-2.500 5-.600.500-.900 1.100-.900 1.800H9.400c0-.700-.300-1.300-.900-1.800z"/><path d="M9.500 20.500h5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M8.500 20l-4.800-4.800a2 2 0 0 1 0-2.800l8.700-8.700a2 2 0 0 1 2.800 0l5.100 5.100a2 2 0 0 1 0 2.800L12 20z"/><path d="M8 9l7.500 7.500M8.500 20H21"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5L19.500 7"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 2.500V6.500M16 2.500V6.500"/><path d="M8 14.500h2M14 14.500h2"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3.500h10V9"/><path d="M7 17.500H5a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4.500a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="6.500" rx="1"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.500 4h9v5.500a4.500 4.500 0 0 1-9 0z"/><path d="M7.500 6H4v1.500A3.500 3.500 0 0 0 7.800 11M16.500 6H20v1.500a3.500 3.500 0 0 1-3.800 3.500"/><path d="M12 14v3.500M8 20.500h8M9.500 20.500c0-2 1-3 2.500-3s2.500 1 2.500 3"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7.500 4.500 4 4.800v13.700c3.500-.300 6 .200 8 1.700 2-1.500 4.500-2 8-1.700V4.800c-3.500-.300-6 .200-8 1.700zM12 6.500v13.700"/></symbol>
+</svg>
+
+<main id="setup">
+  <header class="hero">
+    <span class="logo"><svg class="ic solid" aria-hidden="true"><use href="#i-logo"/></svg></span>
+    <h1>Cross Math</h1>
+    <p>Fill the empty boxes so every equation is true.</p>
+  </header>
+
+  <div class="menu-grid">
+    <div class="column">
+      <button id="resume" class="resume" hidden></button>
+      <button id="resumeDaily" class="resume" hidden></button>
+
+      <section class="panel">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Difficulty</h2>
+        <div class="levels" id="levels">
+          <button class="opt" data-v="easy"><span class="pips"><i class="on"></i><i></i><i></i><i></i></span><b>Easy</b><small>+ −</small></button>
+          <button class="opt" data-v="medium"><span class="pips"><i class="on"></i><i class="on"></i><i></i><i></i></span><b>Medium</b><small>+ − ×</small></button>
+          <button class="opt" data-v="hard"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><b>Hard</b><small>+ − × ÷</small></button>
+          <button class="opt" data-v="expert"><span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><b>Expert</b><small>Bigger grid</small></button>
+        </div>
+
+        <label class="toggle">
+          <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span>
+          <span class="grow"><b>Challenge mode</b><small>No colour clues. Check your answers at the end.</small></span>
+          <input type="checkbox" role="switch" id="challenge">
+        </label>
+
+        <button id="start" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>New puzzle</button>
+        <div class="pair">
+          <button id="daily" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Daily puzzle</button>
+          <button id="print" class="secondary" title="Prints a new puzzle and its answer sheet"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg>Print new</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="column">
+      <section class="panel">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Daily times<span id="todayDate"></span></h2>
+        <div id="dailyTimes" class="note"></div>
+      </section>
+
+      <section class="panel">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Best times</h2>
+        <table id="best"></table>
+        <p class="note">New puzzles solved without hints. Daily times are listed above.</p>
+      </section>
+
+      <section class="panel">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Appearance &amp; sound</h2>
+        <div class="themes" id="themes">
+          <button class="opt" data-v="midnight"><span class="swatch" style="--a:#0b1020;--b:#e3bd6b"></span>Midnight</button>
+          <button class="opt" data-v="ivory"><span class="swatch" style="--a:#f6f1e7;--b:#8a6420"></span>Ivory</button>
+          <button class="opt" data-v="emerald"><span class="swatch" style="--a:#071a16;--b:#5fd3ac"></span>Emerald</button>
+          <button class="opt" data-v="rose"><span class="swatch" style="--a:#fbf0ee;--b:#a8475f"></span>Rose</button>
+        </div>
+        <label class="toggle">
+          <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></span>
+          <span class="grow"><b>Sounds</b></span>
+          <input type="checkbox" role="switch" id="sound">
+        </label>
+      </section>
+
+      <details class="panel">
+        <summary><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>How to play</summary>
+        <ul>
+          <li>Read equations left to right, or top to bottom.</li>
+          <li>Tap a number, then tap an empty box, or drag it there. Each number is used once.</li>
+          <li>Full equations turn green or red, except in Challenge mode. Tap a filled box to take its number back.</li>
+          <li>Undo takes back your last move. Hints can't be undone.</li>
+          <li>The whole puzzle always fits on your screen. It may turn sideways to make the tiles bigger.</li>
+          <li>Your puzzle saves automatically if your browser allows it. The timer stops while you're away.</li>
+          <li>Daily puzzle: the same date and difficulty give the same puzzle on the same version of the game.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</main>
+
+<section id="game" hidden>
+  <header class="bar">
+    <button class="icon-btn" id="menu" aria-label="Back to menu"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <div class="heading"><strong id="title"></strong><span id="subtitle"></span></div>
+    <div class="stats">
+      <div title="Time"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span><small>Time</small><b id="time">0:00</b></span></div>
+      <div title="Mistakes"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span><small id="mistakeLabel">Mistakes</small><b id="mistakes">0</b></span></div>
+      <div title="Hints"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><span><small>Hints</small><b id="hints">0</b></span></div>
+    </div>
+    <button class="icon-btn" id="mute" aria-label="Turn sounds on or off"></button>
+    <button class="icon-btn" id="newgame" aria-label="New puzzle"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+    <div id="msg" aria-live="polite"></div>
+  </header>
+
+  <div class="track"><div id="progress"></div></div>
+
+  <div class="arena">
+    <div class="stage">
+      <div class="boardwrap"><div id="boardbox"><div id="board"></div></div></div>
+    </div>
+
+    <div id="dock">
+      <div class="playing-tools">
+        <div class="dock-head"><span>Numbers</span><span id="left"></span></div>
+        <div id="bank"></div>
+        <div class="actions">
+          <button id="undo"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
+          <button id="hint"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>Hint</button>
+          <button id="clear"><svg class="ic" aria-hidden="true"><use href="#i-eraser"/></svg>Clear</button>
+          <button class="primary" id="check"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Check</button>
+        </div>
+      </div>
+      <div class="done-tools">
+        <p class="done-title"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg><span id="doneText"></span></p>
+        <div class="pair">
+          <button class="primary" id="doneNext">Next puzzle</button>
+          <button class="secondary" id="showResult">See result</button>
+          <button class="secondary" id="doneMenu">Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <span class="medal"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></span>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <button class="primary" id="again">Play again</button>
+    <div class="pair">
+      <button class="secondary" id="viewBoard">View board</button>
+      <button class="secondary" id="toMenu">Menu</button>
+    </div>
+  </div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="sheet"></div>
+
+<script>
+/* ENGINE-START */
+const LEVELS = {
+  easy:   { name: 'Easy',   ops: ['+', '-'],           max: 20,  factor: 0,  equations: 8,  cols: 9,  rows: 11, hide: 0.6 },
+  medium: { name: 'Medium', ops: ['+', '-', '×'],      max: 50,  factor: 10, equations: 11, cols: 11, rows: 13, hide: 0.6 },
+  hard:   { name: 'Hard',   ops: ['+', '-', '×', '÷'], max: 99,  factor: 12, equations: 13, cols: 13, rows: 15, hide: 0.65 },
+  expert: { name: 'Expert', ops: ['+', '-', '×', '÷'], max: 200, factor: 20, equations: 18, cols: 13, rows: 17, hide: 0.72 },
+};
+
+let rng = Math.random;
+const rand = n => Math.floor(rng() * n);
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* Repeatable random numbers from a text seed, used by the daily puzzle. */
+function seeded(text) {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return () => {
+    h = (h + 0x6D2B79F5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function compute(a, op, b) {
+  return op === '+' ? a + b : op === '-' ? a - b : op === '×' ? a * b : a / b;
+}
+
+/* Every legal "a op b = c" for a level, grouped by operator. */
+function buildTriples(cfg) {
+  const out = {};
+  for (const op of cfg.ops) {
+    const list = out[op] = [];
+    if (op === '+' || op === '-') {
+      for (let a = 1; a <= cfg.max; a++) for (let b = 1; b <= cfg.max; b++) {
+        const c = compute(a, op, b);
+        if (c >= 1 && c <= cfg.max) list.push([a, b, c]);
+      }
+    } else {
+      // Factors start at 2: "x × 1" is too easy to be fun.
+      for (let x = 2; x <= cfg.factor; x++) for (let y = 2; y <= cfg.factor; y++) {
+        if (x * y > cfg.max) continue;
+        list.push(op === '×' ? [x, y, x * y] : [x * y, x, y]);
+      }
+    }
+  }
+  return out;
+}
+
+/* Lay out equations crossword-style. Each is 5 cells: number op number = number. */
+function buildLayout(cfg, triples) {
+  const cells = new Map();
+  const equations = [];
+  const key = (r, c) => r + ',' + c;
+  let box = { r0: 0, r1: 0, c0: 0, c1: 0 };
+
+  function tryPlace(r, c, dir) {
+    const dr = dir === 'v' ? 1 : 0, dc = 1 - dr;
+    const end = { r: r + 4 * dr, c: c + 4 * dc };
+    const nb = {
+      r0: Math.min(box.r0, r), r1: Math.max(box.r1, end.r),
+      c0: Math.min(box.c0, c), c1: Math.max(box.c1, end.c),
+    };
+    if (nb.r1 - nb.r0 >= cfg.rows || nb.c1 - nb.c0 >= cfg.cols) return false;
+    if (cells.has(key(r - dr, c - dc)) || cells.has(key(end.r + dr, end.c + dc))) return false;
+
+    const keys = [], fixed = [];
+    let crossings = 0;
+    for (let i = 0; i < 5; i++) {
+      const y = r + i * dr, x = c + i * dc, k = key(y, x);
+      const old = cells.get(k);
+      keys.push(k);
+      if (old) {
+        // Only numbers may be shared, and only between perpendicular equations.
+        if (i % 2 || old.type !== 'num' || old.dirs.includes(dir)) return false;
+        fixed[i / 2] = old.value;
+        crossings++;
+      } else if (cells.has(key(y + dc, x + dr)) || cells.has(key(y - dc, x - dr))) {
+        return false; // would touch a neighbouring equation
+      }
+    }
+    if (equations.length && !crossings) return false;
+
+    let op, pick;
+    for (const o of shuffle([...cfg.ops])) {
+      const fits = triples[o].filter(t => t.every((v, j) => fixed[j] === undefined || fixed[j] === v));
+      if (fits.length) { op = o; pick = fits[rand(fits.length)]; break; }
+    }
+    if (!pick) return false;
+
+    const values = [pick[0], op, pick[1], '=', pick[2]];
+    keys.forEach((k, i) => {
+      if (!cells.has(k)) {
+        cells.set(k, { r: r + i * dr, c: c + i * dc, type: i % 2 ? 'sym' : 'num', value: values[i], dirs: [] });
+      }
+      cells.get(k).dirs.push(dir);
+    });
+    equations.push({ op, keys: [keys[0], keys[2], keys[4]] });
+    box = nb;
+    return true;
+  }
+
+  tryPlace(0, 0, 'h');
+  for (let attempt = 0; attempt < 3000 && equations.length < cfg.equations; attempt++) {
+    const nums = [...cells.values()].filter(x => x.type === 'num' && x.dirs.length === 1);
+    if (!nums.length) break;
+    const at = nums[rand(nums.length)];
+    const dir = at.dirs[0] === 'h' ? 'v' : 'h';
+    const off = 2 * rand(3);
+    tryPlace(at.r - (dir === 'v' ? off : 0), at.c - (dir === 'h' ? off : 0), dir);
+  }
+
+  return {
+    cells, equations,
+    rows: box.r1 - box.r0 + 1, cols: box.c1 - box.c0 + 1,
+    minR: box.r0, minC: box.c0,
+  };
+}
+
+/* Count the ways (up to 2) to fill the blanks from the bank so all equations hold. */
+function countSolutions(layout, blanks, budget = 20000) {
+  const assigned = new Map();
+  const bank = new Map();
+  for (const k of blanks) {
+    const v = layout.cells.get(k).value;
+    bank.set(v, (bank.get(v) || 0) + 1);
+  }
+  let found = 0, steps = 0;
+
+  const valueOf = k => blanks.has(k) ? assigned.get(k) : layout.cells.get(k).value;
+  const take = v => bank.set(v, bank.get(v) - 1);
+  const give = v => bank.set(v, bank.get(v) + 1);
+  const available = () => [...bank.keys()].filter(v => bank.get(v) > 0);
+
+  // Can this equation still be satisfied with what is left in the bank?
+  function possible(eq) {
+    const vals = eq.keys.map(valueOf);
+    const i = vals.findIndex(v => v === undefined);
+    if (i < 0) return compute(vals[0], eq.op, vals[1]) === vals[2];
+    for (const v of available()) {
+      take(v);
+      assigned.set(eq.keys[i], v);
+      const ok = possible(eq);
+      assigned.delete(eq.keys[i]);
+      give(v);
+      if (ok) return true;
+    }
+    return false;
+  }
+
+  function search() {
+    if (found > 1 || steps > budget) return;
+    if (assigned.size === blanks.size) { found++; return; }
+    let bestKey, bestOptions;
+    for (const k of blanks) {
+      if (assigned.has(k)) continue;
+      const eqs = layout.equations.filter(e => e.keys.includes(k));
+      const options = available().filter(v => {
+        take(v); assigned.set(k, v);
+        const ok = eqs.every(possible);
+        assigned.delete(k); give(v);
+        return ok;
+      });
+      if (!bestOptions || options.length < bestOptions.length) { bestKey = k; bestOptions = options; }
+      if (options.length <= 1) break;
+    }
+    for (const v of bestOptions) {
+      steps++;
+      take(v); assigned.set(bestKey, v);
+      search();
+      assigned.delete(bestKey); give(v);
+    }
+  }
+
+  search();
+  return steps > budget ? 2 : found; // too hard to prove: treat as not unique
+}
+
+/* Build a puzzle that has exactly one solution. The same seed gives the same puzzle. */
+function generatePuzzle(level, seed) {
+  const cfg = LEVELS[level];
+  rng = seed === undefined ? Math.random : seeded(seed);
+  const triples = buildTriples(cfg);
+  let layout;
+  for (let i = 0; i < 150; i++) {
+    const next = buildLayout(cfg, triples);
+    if (!layout || next.equations.length > layout.equations.length) layout = next;
+    if (layout.equations.length >= cfg.equations) break;
+  }
+  const numberKeys = shuffle([...layout.cells.keys()].filter(k => layout.cells.get(k).type === 'num'));
+  const target = Math.round(numberKeys.length * cfg.hide);
+  const blanks = new Set();
+  for (const k of numberKeys) {
+    if (blanks.size >= target) break;
+    blanks.add(k);
+    if (countSolutions(layout, blanks) !== 1) blanks.delete(k);
+  }
+  rng = Math.random;
+  return { layout, blanks };
+}
+/* ENGINE-END */
+
+const $ = id => document.getElementById(id);
+const shown = v => v === '-' ? '−' : v;
+const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const THEMES = { midnight: '#0b1020', ivory: '#f6f1e7', emerald: '#071a16', rose: '#fbf0ee' };
+let state = null, timer;
+
+/* ---------- storage ---------- */
+function load(k, fallback) {
+  try { return JSON.parse(localStorage.getItem('crossmath.' + k)) ?? fallback; } catch { return fallback; }
+}
+function save(k, v) {
+  try {
+    if (v === null) localStorage.removeItem('crossmath.' + k);
+    else localStorage.setItem('crossmath.' + k, JSON.stringify(v));
+    return true;
+  } catch { return false; /* storage blocked: play without saving */ }
+}
+
+const settings = Object.assign({ level: 'easy', challenge: false, look: 'midnight', sound: true }, load('settings', {}));
+const best = load('best', {});
+let dailyLog = load('daily', { date: '', results: [] });
+// In-memory copies keep Resume working even when storage is blocked.
+const slots = { random: load('save.random', null), daily: load('save.daily', null) };
+
+function today() {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+}
+const formatTime = ms => {
+  const s = Math.floor(ms / 1000);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+
+/* ---------- timer (only runs while the puzzle is on screen) ---------- */
+const elapsed = () => state.elapsed + (state.since ? Date.now() - state.since : 0);
+function pauseClock() {
+  if (state && state.since) { state.elapsed = elapsed(); state.since = null; }
+}
+function runClock() {
+  if (state && !state.over && !state.since && !$('game').hidden && !document.hidden) state.since = Date.now();
+}
+function tick() { if (state) $('time').textContent = formatTime(elapsed()); }
+
+/* ---------- save and resume ---------- */
+function persist() {
+  if (!state || state.over) return;
+  const { layout } = state;
+  const data = {
+    level: state.level, mode: state.mode, date: state.date, challenge: state.challenge,
+    layout: { ...layout, cells: [...layout.cells] },
+    blanks: [...state.blanks], bank: state.bank, placed: [...state.placed], history: state.history,
+    mistakes: state.mistakes, hints: state.hints, elapsed: elapsed(),
+  };
+  slots[state.mode] = data;
+  save('save.' + state.mode, data);
+}
+
+function dropSlot(mode) {
+  slots[mode] = null;
+  save('save.' + mode, null);
+}
+
+function restore(mode) {
+  const d = slots[mode];
+  try {
+    if (!LEVELS[d.level]) throw new Error('unknown level');
+    state = {
+      ...d,
+      layout: { ...d.layout, cells: new Map(d.layout.cells) },
+      blanks: new Set(d.blanks),
+      bank: d.bank.map(t => ({ ...t })),
+      placed: new Map(d.placed.map(([k, p]) => [k, { ...p }])),
+      history: [...d.history],
+      selTile: null, selCell: null, since: null, over: false, reveal: false,
+    };
+    showGame('Welcome back! Your puzzle is just as you left it.');
+  } catch {
+    state = null;
+    dropSlot(mode);
+    showMenu();
+    alert('That saved puzzle could not be opened, so it was removed.');
+  }
+}
+
+/* A saved puzzle is worth a warning only if something was done in it. */
+const hasProgress = d => !!d && (d.placed.length > 0 || d.hints > 0);
+
+/* ---------- screens ---------- */
+function startPuzzle(mode, level) {
+  const date = today();
+  const { layout, blanks } = generatePuzzle(level, mode === 'daily' ? date + ' ' + level : undefined);
+  const bank = [...blanks].map(k => layout.cells.get(k).value).sort((a, b) => a - b)
+    .map((value, id) => ({ id, value, used: false }));
+  state = {
+    level, mode, date, challenge: settings.challenge, layout, blanks, bank,
+    placed: new Map(),   // cell key -> { tile, locked }
+    history: [],         // earlier unlocked placements, for undo
+    selTile: null, selCell: null,
+    mistakes: 0, hints: 0, elapsed: 0, since: null, over: false, reveal: false,
+  };
+  showGame(state.challenge ? 'Fill every box, then check your answers.' : 'Fill every empty box.');
+}
+
+function newRandom() {
+  if (hasProgress(slots.random) && !confirm('You have an unfinished puzzle. Replace it with a new one?')) return;
+  startPuzzle('random', settings.level);
+}
+
+function startDaily() {
+  const d = slots.daily;
+  if (d && d.date === today() && d.level === settings.level) return restore('daily');
+  if (d && d.date === today() && hasProgress(d) &&
+      !confirm(`You have an unfinished ${LEVELS[d.level].name} daily puzzle. Replace it?`)) return;
+  startPuzzle('daily', settings.level);
+}
+
+function showGame(message) {
+  $('overlay').hidden = true;
+  $('setup').hidden = true;
+  $('game').hidden = false;
+  $('title').textContent = LEVELS[state.level].name;
+  $('subtitle').textContent = [
+    state.mode === 'daily' ? `Daily puzzle · ${niceDate(state.date)}` : 'Cross Math',
+    state.challenge ? 'Challenge' : '',
+  ].filter(Boolean).join(' · ');
+  document.body.classList.add('playing');
+  $('newgame').hidden = state.mode === 'daily';
+  $('mistakeLabel').textContent = state.challenge ? 'Failed' : 'Mistakes';
+  clearInterval(timer);
+  timer = setInterval(tick, 500);
+  runClock();
+  tick();
+  say(message);
+  render();
+  window.scrollTo(0, 0);
+}
+
+function showMenu() {
+  pauseClock();
+  persist();
+  clearInterval(timer);
+  $('overlay').hidden = true;
+  $('game').hidden = true;
+  $('setup').hidden = false;
+  document.body.classList.remove('playing');
+  renderMenu();
+  window.scrollTo(0, 0);
+}
+
+function renderMenu() {
+  if (slots.daily && slots.daily.date !== today()) dropSlot('daily');
+  for (const [id, mode, label] of [['resume', 'random', 'Resume puzzle'], ['resumeDaily', 'daily', 'Resume daily puzzle']]) {
+    const d = slots[mode];
+    $(id).hidden = !d;
+    if (d) {
+      $(id).innerHTML = icon('play') + '<span class="grow"><b></b><small></small></span>' + icon('next');
+      $(id).querySelector('b').textContent = label;
+      $(id).querySelector('small').textContent = `${LEVELS[d.level]?.name} · ${formatTime(d.elapsed)} played`;
+    }
+  }
+  $('todayDate').textContent = niceDate(today());
+  document.querySelectorAll('#levels .opt').forEach(b => b.classList.toggle('on', b.dataset.v === settings.level));
+  document.querySelectorAll('#themes .opt').forEach(b => b.classList.toggle('on', b.dataset.v === settings.look));
+  $('challenge').checked = settings.challenge;
+  $('sound').checked = settings.sound;
+
+  const results = dailyLog.date === today() ? dailyLog.results : [];
+  $('dailyTimes').textContent = '';
+  if (!results.length) $('dailyTimes').textContent = 'No daily solves yet today. Be the first.';
+  results.forEach((r, i) => {
+    const line = document.createElement('div');
+    line.textContent = `Solve ${i + 1}: ${LEVELS[r.level].name} · ${formatTime(r.ms)} · ${r.hints} hint(s)` +
+      (r.challenge ? ' · Challenge' : ` · ${r.mistakes} mistake(s)`);
+    $('dailyTimes').appendChild(line);
+  });
+
+  const cell = key => best[key] === undefined ? '–' : formatTime(best[key]);
+  $('best').innerHTML = '<tr><th>Level</th><th>Normal</th><th>Challenge</th></tr>' +
+    Object.entries(LEVELS).map(([id, l]) =>
+      `<tr><td>${l.name}</td><td>${cell(id)}</td><td>${cell(id + '-challenge')}</td></tr>`).join('');
+}
+
+function applySettings() {
+  if (!THEMES[settings.look]) settings.look = 'midnight';
+  document.documentElement.dataset.theme = settings.look;
+  document.querySelector('meta[name="theme-color"]').content = THEMES[settings.look];
+  $('mute').innerHTML = icon(settings.sound ? 'sound' : 'mute');
+  save('settings', settings);
+}
+
+function niceDate(text) {
+  const [y, m, d] = text.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
+let msgTimer;
+function say(text) {
+  const el = $('msg');
+  el.textContent = text;
+  el.classList.toggle('show', !!text);
+  clearTimeout(msgTimer);
+  if (text) msgTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ---------- sounds and confetti ---------- */
+let audio;
+function play(kind) {
+  if (!settings.sound) return;
+  const tunes = {
+    place: [[330, 0, .06]],
+    good: [[660, 0, .1], [880, .09, .16]],
+    bad: [[200, 0, .12], [150, .11, .2]],
+    win: [[523, 0, .14], [659, .13, .14], [784, .26, .14], [1047, .39, .45]],
+  };
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    for (const [freq, start, length] of tunes[kind]) {
+      const osc = audio.createOscillator(), gain = audio.createGain(), at = audio.currentTime + start;
+      osc.type = kind === 'bad' ? 'triangle' : 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(.15, at);
+      gain.gain.exponentialRampToValueAtTime(.001, at + length);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(at);
+      osc.stop(at + length);
+    }
+  } catch { /* no audio available */ }
+}
+
+let confettiRun = 0;
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = $('confetti'), ctx = canvas.getContext('2d'), run = ++confettiRun;
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+  const colors = ['#f43f5e', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#facc15'];
+  const bits = Array.from({ length: 160 }, (_, i) => ({
+    x: Math.random() * canvas.width, y: -Math.random() * canvas.height,
+    vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3,
+    size: 6 + Math.random() * 6, angle: Math.random() * 6, color: colors[i % colors.length],
+  }));
+  const started = performance.now();
+  (function frame(now) {
+    if (run !== confettiRun) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (now - started > 4000) return;
+    for (const b of bits) {
+      b.x += b.vx; b.y += b.vy; b.angle += .1;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.angle);
+      ctx.fillStyle = b.color;
+      ctx.fillRect(-b.size / 2, -b.size / 4, b.size, b.size / 2);
+      ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  })(started);
+}
+function stopConfetti() {
+  confettiRun++;
+  $('confetti').getContext('2d').clearRect(0, 0, $('confetti').width, $('confetti').height);
+}
+
+/* ---------- board ---------- */
+const shownValue = k => {
+  if (!state.blanks.has(k)) return state.layout.cells.get(k).value;
+  const p = state.placed.get(k);
+  return p ? state.bank[p.tile].value : undefined;
+};
+/* undefined = not full yet, otherwise whether the equation is true */
+function eqStatus(eq) {
+  const v = eq.keys.map(shownValue);
+  return v.includes(undefined) ? undefined : compute(v[0], eq.op, v[1]) === v[2];
+}
+const solvedCount = () => state.layout.equations.filter(e => eqStatus(e) === true).length;
+const allTrue = () => solvedCount() === state.layout.equations.length;
+const isFull = () => state.placed.size === state.blanks.size;
+
+function cellMarks() {
+  const marks = new Map();
+  // Challenge mode hides colours until the answers are checked.
+  if (state.challenge && !state.reveal && !state.over) return marks;
+  const { cells, equations } = state.layout;
+  for (const eq of equations) {
+    const status = eqStatus(eq);
+    if (status === undefined) continue;
+    // include the operator and "=" cells between the numbers
+    const a = cells.get(eq.keys[0]), z = cells.get(eq.keys[2]);
+    for (let i = 0; i < 5; i++) {
+      const k = (a.r + (z.r - a.r) * i / 4) + ',' + (a.c + (z.c - a.c) * i / 4);
+      if (!status) marks.set(k, 'bad');
+      else if (!marks.has(k)) marks.set(k, 'good');
+    }
+  }
+  return marks;
+}
+
+function render() {
+  const { layout } = state;
+  const board = $('board');
+  board.textContent = '';
+  const marks = cellMarks();
+
+  for (const [k, cell] of layout.cells) {
+    const isBlank = state.blanks.has(k);
+    const el = document.createElement(isBlank ? 'button' : 'div');
+    el.className = 'cell';
+    el.dataset.r = cell.r - layout.minR + 1;
+    el.dataset.c = cell.c - layout.minC + 1;
+    const p = state.placed.get(k);
+    el.textContent = isBlank ? (p ? state.bank[p.tile].value : '') : shown(cell.value);
+    if (isBlank) {
+      el.dataset.key = k;
+      el.setAttribute('aria-label', p ? `Box with ${el.textContent}` : 'Empty box');
+      el.classList.add('blank');
+      if (p) el.classList.add('filled');
+      if (p && p.locked) el.classList.add('locked');
+      if (state.selCell === k) el.classList.add('sel');
+      el.addEventListener('pointerdown', e => startDrag(e, { cell: k }));
+      el.addEventListener('click', e => { if (e.detail === 0) clickCell(k); }); // keyboard
+    }
+    if (el.textContent.length > 2) el.classList.add('long');
+    if (marks.has(k)) el.classList.add(marks.get(k));
+    board.appendChild(el);
+  }
+
+  const bankEl = $('bank');
+  bankEl.textContent = '';
+  // never more than three rows of numbers on a phone
+  bankEl.style.setProperty('--n', Math.max(7, Math.ceil(state.bank.length / 3)));
+  for (const tile of state.bank) {
+    // used numbers leave an empty slot, so nothing jumps around while playing
+    const el = document.createElement(tile.used ? 'span' : 'button');
+    el.className = tile.used ? 'slot' : 'num' + (state.selTile === tile.id ? ' sel' : '');
+    if (!tile.used) {
+      el.textContent = tile.value;
+      el.addEventListener('pointerdown', e => startDrag(e, { tile: tile.id }));
+      el.addEventListener('click', e => { if (e.detail === 0) clickTile(tile.id); });
+    }
+    bankEl.appendChild(el);
+  }
+
+  $('dock').classList.toggle('done', state.over);
+  $('doneText').textContent = state.summary || '';
+  $('progress').style.width = (100 * state.placed.size / state.blanks.size) + '%';
+  const open = state.blanks.size - state.placed.size;
+  $('left').textContent = open === 1 ? '1 box left' : open + ' boxes left';
+
+  $('undo').disabled = state.over || !state.history.length;
+  $('hint').disabled = state.over;
+  $('clear').disabled = state.over || ![...state.placed.values()].some(p => !p.locked);
+  $('check').hidden = !state.challenge || state.over;
+  $('check').disabled = !isFull();
+  $('mistakes').textContent = state.mistakes;
+  $('hints').textContent = state.hints;
+  sizeBoard();
+  persist();
+}
+
+/* The whole puzzle always fits its box: tiles shrink or grow to match. */
+function sizeBoard() {
+  if (!state || $('game').hidden) return;
+  const { layout } = state;
+  const box = $('boardbox'), board = $('board');
+  if (!box.clientWidth || !box.clientHeight) return;
+  const gap = Math.min(box.clientWidth, box.clientHeight) < 520 ? 2 : 3;
+  const fit = (cols, rows) => Math.min(
+    (box.clientWidth - 6 - (cols - 1) * gap) / cols,
+    (box.clientHeight - 6 - (rows - 1) * gap) / rows,
+  );
+  // Swapping rows and columns keeps every equation reading correctly,
+  // so use whichever way round gives bigger tiles.
+  const flip = fit(layout.rows, layout.cols) > fit(layout.cols, layout.rows) * 1.04;
+  const cols = flip ? layout.rows : layout.cols, rows = flip ? layout.cols : layout.rows;
+  const size = Math.max(8, Math.min(58, Math.floor(fit(cols, rows) * 2) / 2));
+  board.style.setProperty('--s', size + 'px');
+  board.style.gap = gap + 'px';
+  board.style.gridTemplateColumns = `repeat(${cols}, ${size}px)`;
+  board.style.gridTemplateRows = `repeat(${rows}, ${size}px)`;
+  for (const el of board.children) {
+    el.style.gridRow = flip ? el.dataset.c : el.dataset.r;
+    el.style.gridColumn = flip ? el.dataset.r : el.dataset.c;
+  }
+}
+
+/* ---------- moves ---------- */
+function clickTile(id) {
+  if (state.over) return;
+  if (state.selCell) return placeTile(id, state.selCell);
+  state.selTile = state.selTile === id ? null : id;
+  render();
+}
+
+function clickCell(k) {
+  if (state.over) return;
+  const p = state.placed.get(k);
+  if (p && p.locked) return;
+  if (state.selTile !== null) return placeTile(state.selTile, k);
+  if (p) return takeBack(k);
+  state.selCell = state.selCell === k ? null : k;
+  render();
+}
+
+/* Unlocked placements as [cell, tile] pairs: one entry in the undo history. */
+const snapshot = () => [...state.placed].filter(([, p]) => !p.locked).map(([k, p]) => [k, p.tile]);
+function remember() {
+  state.history.push(snapshot());
+  if (state.history.length > 300) state.history.shift();
+}
+
+function removeTile(k) {
+  const p = state.placed.get(k);
+  if (!p || p.locked) return;
+  state.bank[p.tile].used = false;
+  state.placed.delete(k);
+}
+
+function putTile(id, k, locked = false) {
+  state.bank[id].used = true;
+  state.placed.set(k, { tile: id, locked });
+}
+
+function takeBack(k) {
+  remember();
+  removeTile(k);
+  state.selCell = null;
+  state.reveal = false;
+  say('');
+  render();
+}
+
+/* Put a number in a box. "from" is set when it is dragged out of another box. */
+function placeTile(id, k, from) {
+  const p = state.placed.get(k);
+  if (state.over || (p && p.locked) || (from === undefined && state.bank[id].used)) return;
+  remember();
+  const before = solvedCount();
+  if (from !== undefined) removeTile(from);
+  removeTile(k);
+  putTile(id, k);
+  state.selTile = state.selCell = null;
+  state.reveal = false;
+
+  const broken = !state.challenge &&
+    state.layout.equations.some(e => e.keys.includes(k) && eqStatus(e) === false);
+  if (broken) state.mistakes++;
+  say(broken ? 'That equation is not true. Tap the box to take the number back.' : '');
+  render();
+  if (broken) shake(k);
+  if (finishIfSolved()) return;
+  play(state.challenge ? 'place' : broken ? 'bad' : solvedCount() > before ? 'good' : 'place');
+  nudge();
+}
+
+function nudge() {
+  if (!isFull()) return;
+  say(state.challenge ? 'All boxes are full. Press “Check answers”.' : 'Almost! Some equations are red. Swap those numbers.');
+}
+
+function shake(k) {
+  const el = document.querySelector(`[data-key="${k}"]`);
+  if (el) el.classList.add('shake');
+}
+
+function undo() {
+  if (!state || state.over || !state.history.length) return;
+  const previous = state.history.pop();
+  [...state.placed.keys()].forEach(removeTile);
+  for (const [k, id] of previous) {
+    // boxes and numbers taken by a later hint stay with the hint
+    if (!state.placed.has(k) && !state.bank[id].used) putTile(id, k);
+  }
+  state.selTile = state.selCell = null;
+  state.reveal = false;
+  say('Last move undone.');
+  render();
+}
+
+function giveHint() {
+  if (state.over) return;
+  const answer = k => state.layout.cells.get(k).value;
+  const wrong = k => {
+    const p = state.placed.get(k);
+    return !p || (!p.locked && state.bank[p.tile].value !== answer(k));
+  };
+  const open = [...state.blanks].filter(wrong);
+  if (!open.length) return;
+  const k = state.selCell && open.includes(state.selCell) ? state.selCell : open[rand(open.length)];
+  const value = answer(k);
+  removeTile(k);
+  let tile = state.bank.find(t => t.value === value && !t.used);
+  if (!tile) { // every copy is on the board, so one of them is in the wrong box: move it
+    const from = [...state.placed.keys()].find(x => {
+      const p = state.placed.get(x);
+      return !p.locked && state.bank[p.tile].value === value && answer(x) !== value;
+    });
+    tile = state.bank[state.placed.get(from).tile];
+    removeTile(from);
+  }
+  putTile(tile.id, k, true);
+  state.hints++;
+  state.selTile = state.selCell = null;
+  state.reveal = false;
+  say('One box filled for you.');
+  render();
+  if (!finishIfSolved()) { play('good'); nudge(); }
+}
+
+/* Normal puzzles finish by themselves; Challenge waits for "Check answers". */
+function finishIfSolved() {
+  if (state.challenge || !allTrue()) return false;
+  win();
+  return true;
+}
+
+function checkAnswers() {
+  if (state.over || !isFull()) return;
+  if (allTrue()) return win();
+  const wrong = state.layout.equations.length - solvedCount();
+  state.mistakes++;
+  state.reveal = true;
+  say(`${wrong} equation(s) are wrong, shown in red. Colours hide again after your next move.`);
+  play('bad');
+  render();
+}
+
+function win() {
+  const ms = elapsed();
+  state.elapsed = ms;
+  state.since = null;
+  state.over = true;
+  clearInterval(timer);
+  dropSlot(state.mode);
+
+  let note = '';
+  if (state.mode === 'daily') {
+    if (dailyLog.date !== state.date) dailyLog = { date: state.date, results: [] };
+    dailyLog.results.push({ level: state.level, ms, hints: state.hints, mistakes: state.mistakes, challenge: state.challenge });
+    save('daily', dailyLog);
+    note = `That is daily solve number ${dailyLog.results.length}. Compare times on the menu.`;
+  } else if (state.hints) {
+    note = 'Solves with hints don’t count for best times.';
+  } else {
+    const key = state.level + (state.challenge ? '-challenge' : '');
+    if (best[key] === undefined || ms < best[key]) {
+      note = best[key] === undefined ? 'First best time saved!' : `New best time! Previous: ${formatTime(best[key])}`;
+      best[key] = ms;
+      save('best', best);
+    } else note = `Best time: ${formatTime(best[key])}`;
+  }
+
+  state.summary = `Solved in ${formatTime(ms)}`;
+  say('Puzzle complete!');
+  tick();
+  render();
+  const tries = state.challenge ? `${state.mistakes} failed check(s)` : `${state.mistakes} mistake(s)`;
+  $('endTitle').textContent = 'Puzzle solved!';
+  $('endText').textContent = `Time ${formatTime(ms)} · ${tries} · ${state.hints} hint(s)\n${note}`;
+  $('again').textContent = $('doneNext').textContent = state.mode === 'daily' ? 'Play daily again' : 'Next puzzle';
+  $('overlay').hidden = false;
+  play('win');
+  confetti();
+}
+
+/* ---------- tap and drag (mouse + touch) ---------- */
+function startDrag(e, source) {
+  if (state.over || e.button !== 0) return;
+  const x0 = e.clientX, y0 = e.clientY;
+  const placed = source.cell !== undefined ? state.placed.get(source.cell) : null;
+  const tileId = source.tile ?? (placed && !placed.locked ? placed.tile : undefined);
+  let ghost = null, over = null;
+  const cellAt = ev => document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.cell.blank');
+
+  function move(ev) {
+    if (tileId === undefined) return;
+    if (!ghost) {
+      if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+      ghost = document.createElement('div');
+      ghost.className = 'num sel ghost' + (e.pointerType === 'touch' ? ' touch' : '');
+      ghost.textContent = state.bank[tileId].value;
+      document.body.appendChild(ghost);
+    }
+    ghost.style.left = ev.clientX + 'px';
+    ghost.style.top = ev.clientY + 'px';
+    over?.classList.remove('over');
+    over = cellAt(ev);
+    over?.classList.add('over');
+  }
+  function finish(ev) {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', finish);
+    window.removeEventListener('pointercancel', finish);
+    const dragged = !!ghost;
+    ghost?.remove();
+    over?.classList.remove('over');
+    if (ev.type === 'pointercancel') return;
+    if (!dragged) {
+      return source.tile !== undefined ? clickTile(source.tile) : clickCell(source.cell);
+    }
+    const target = cellAt(ev)?.dataset.key;
+    if (target && target !== source.cell) {
+      placeTile(tileId, target, source.cell);
+    } else if (!target && source.cell !== undefined) { // dragged off the board
+      takeBack(source.cell);
+    }
+  }
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', finish);
+  window.addEventListener('pointercancel', finish);
+}
+
+/* ---------- printing ---------- */
+function printPage(puzzle, heading, withAnswers) {
+  const { layout, blanks } = puzzle;
+  const page = document.createElement('div');
+  page.className = 'page';
+  const title = document.createElement('h1');
+  title.textContent = heading;
+  const grid = document.createElement('div');
+  grid.className = 'pgrid';
+  const size = Math.min(11, Math.floor(1750 / layout.cols) / 10); // millimetres, fits A4 and Letter
+  grid.style.gridTemplateColumns = `repeat(${layout.cols}, ${size}mm)`;
+  grid.style.gridTemplateRows = `repeat(${layout.rows}, ${size}mm)`;
+  for (const [k, cell] of layout.cells) {
+    const el = document.createElement('div');
+    const hidden = blanks.has(k);
+    el.className = 'pcell' + (hidden && withAnswers ? ' answer' : '');
+    el.style.gridRow = cell.r - layout.minR + 1;
+    el.style.gridColumn = cell.c - layout.minC + 1;
+    el.textContent = hidden && !withAnswers ? '' : shown(cell.value);
+    grid.appendChild(el);
+  }
+  page.append(title, grid);
+  const info = document.createElement('div');
+  info.className = 'pbank';
+  if (withAnswers) {
+    info.textContent = 'Thick boxes show the answers.';
+  } else {
+    info.append('Use each number once:', document.createElement('br'));
+    for (const v of [...blanks].map(k => layout.cells.get(k).value).sort((a, b) => a - b)) {
+      const chip = document.createElement('span');
+      chip.textContent = v;
+      info.appendChild(chip);
+    }
+  }
+  page.appendChild(info);
+  return page;
+}
+
+function buildSheet() {
+  const puzzle = generatePuzzle(settings.level);
+  const name = LEVELS[settings.level].name;
+  $('sheet').replaceChildren(
+    printPage(puzzle, `Cross Math · ${name}`, false),
+    printPage(puzzle, `Answer sheet · ${name}`, true),
+  );
+}
+
+/* ---------- buttons ---------- */
+$('levels').addEventListener('click', e => {
+  const btn = e.target.closest('.opt');
+  if (!btn) return;
+  settings.level = btn.dataset.v;
+  applySettings();
+  renderMenu();
+});
+$('themes').addEventListener('click', e => {
+  const btn = e.target.closest('.opt');
+  if (!btn) return;
+  settings.look = btn.dataset.v;
+  applySettings();
+  renderMenu();
+});
+$('challenge').addEventListener('change', e => { settings.challenge = e.target.checked; applySettings(); });
+$('sound').addEventListener('change', e => { settings.sound = e.target.checked; applySettings(); play('good'); });
+$('mute').addEventListener('click', () => { settings.sound = !settings.sound; applySettings(); play('good'); });
+$('start').addEventListener('click', newRandom);
+$('daily').addEventListener('click', startDaily);
+$('print').addEventListener('click', () => { buildSheet(); window.print(); });
+$('resume').addEventListener('click', () => restore('random'));
+$('resumeDaily').addEventListener('click', () => restore('daily'));
+$('menu').addEventListener('click', () => { stopConfetti(); showMenu(); });
+$('toMenu').addEventListener('click', () => { stopConfetti(); showMenu(); });
+$('newgame').addEventListener('click', () => {
+  if (!state.over && hasProgress(slots.random) && !confirm('Start a new puzzle? This one will be lost.')) return;
+  stopConfetti();
+  startPuzzle('random', state.level);
+});
+$('again').addEventListener('click', () => { stopConfetti(); startPuzzle(state.mode, state.level); });
+$('viewBoard').addEventListener('click', () => {
+  stopConfetti();
+  $('overlay').hidden = true;
+  say('Here is your solved board.');
+});
+$('showResult').addEventListener('click', () => { $('overlay').hidden = false; });
+$('doneNext').addEventListener('click', () => $('again').click());
+$('doneMenu').addEventListener('click', () => $('toMenu').click());
+$('undo').addEventListener('click', undo);
+$('hint').addEventListener('click', giveHint);
+$('check').addEventListener('click', checkAnswers);
+$('clear').addEventListener('click', () => {
+  remember();
+  [...state.placed.keys()].forEach(removeTile);
+  state.selTile = state.selCell = null;
+  state.reveal = false;
+  say('Board cleared. Press Undo to bring it back.');
+  render();
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !$('game').hidden) {
+    e.preventDefault();
+    undo();
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { pauseClock(); persist(); } else runClock();
+});
+window.addEventListener('pagehide', () => { if (!$('game').hidden) persist(); });
+new ResizeObserver(() => sizeBoard()).observe($('boardbox'));
+
+if (!LEVELS[settings.level]) settings.level = 'easy';
+applySettings();
+renderMenu();
+</script>
+</body>
+</html>
