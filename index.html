@@ -162,6 +162,8 @@
   .num { background: linear-gradient(170deg, var(--soft), var(--tile-2)); border: 1px solid var(--tile-line); border-bottom-width: 3px; font-weight: 800; font-size: .98rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; touch-action: none; padding: 0; }
   .num.sel { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--on-accent); border-color: var(--accent); }
   .slot { border: 1px dashed var(--line); opacity: .5; }
+  .slot.gone { visibility: hidden; }
+  #sort[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
   .actions { display: flex; gap: 5px; margin-top: 5px; }
   .actions button { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; width: auto; min-height: 34px; padding: 4px; border-radius: 10px; font-size: .78rem; font-weight: 600; }
   .actions button:not(.primary) { background: var(--soft); border: 1px solid var(--line); }
@@ -298,6 +300,7 @@
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900-4.300-4.100 5.900-.800z"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4.500v15M3.500 16l3.500 3.500 3.500-3.500"/><path d="M13.500 6.500h3.500M13.500 12h5M13.500 17.500h7"/></symbol>
 </svg>
 
 <main id="setup">
@@ -378,6 +381,7 @@
           <li>Tap a number, then tap an empty box, or drag it there. Each number is used once.</li>
           <li>Full equations turn green or red, except in Challenge mode.</li>
           <li>To change a number, tap its box, then press Remove or pick another number. Tapping the box twice also removes it.</li>
+          <li>Auto-sort closes the gaps left by used numbers. A number you take back returns to its place in order. Use the sort button at the top to turn it on or off.</li>
           <li>Pencil: try numbers freely with no mistakes counted. Press Keep to make them your answers, or Erase to clear them. Mistakes are counted when you keep them.</li>
           <li>Levels: solve one to unlock the next. 3 stars means no hints and no mistakes; 2 stars means at most 1 hint and 3 mistakes.</li>
           <li>Undo takes back your last move. Hints can't be undone.</li>
@@ -414,6 +418,7 @@
       <div title="Mistakes"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span><small id="mistakeLabel">Mistakes</small><b id="mistakes">0</b></span></div>
       <div title="Hints"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><span><small>Hints</small><b id="hints">0</b></span></div>
     </div>
+    <button class="icon-btn" id="sort" aria-label="Auto-arrange numbers" title="Auto-arrange numbers"><svg class="ic" aria-hidden="true"><use href="#i-sort"/></svg></button>
     <button class="icon-btn" id="mute" aria-label="Turn sounds on or off"></button>
     <button class="icon-btn" id="newgame" aria-label="New puzzle"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
     <div id="msg" aria-live="polite"></div>
@@ -715,7 +720,7 @@ function save(k, v) {
   } catch { return false; /* storage blocked: play without saving */ }
 }
 
-const settings = Object.assign({ level: 'easy', challenge: false, look: 'midnight', sound: true }, load('settings', {}));
+const settings = Object.assign({ level: 'easy', challenge: false, look: 'midnight', sound: true, sort: true }, load('settings', {}));
 const best = load('best', {});
 let dailyLog = load('daily', { date: '', results: [] });
 const solved = load('campaign', {}); // level number -> { stars, ms }
@@ -952,6 +957,7 @@ function applySettings() {
   document.documentElement.dataset.theme = settings.look;
   document.querySelector('meta[name="theme-color"]').content = THEMES[settings.look];
   $('mute').innerHTML = icon(settings.sound ? 'sound' : 'mute');
+  $('sort').setAttribute('aria-pressed', settings.sort);
   save('settings', settings);
 }
 
@@ -1097,10 +1103,13 @@ function render() {
   bankEl.textContent = '';
   // never more than three rows of numbers on a phone
   bankEl.style.setProperty('--n', Math.max(7, Math.ceil(state.bank.length / 3)));
-  for (const tile of state.bank) {
-    // used numbers leave an empty slot, so nothing jumps around while playing
+  // The bank is stored smallest first. With auto-sort on, used numbers move out of
+  // the way, so the rest close up and a returned number goes back in order.
+  const order = settings.sort ? [...state.bank].sort((a, b) => a.used - b.used) : state.bank;
+  for (const tile of order) {
+    // a used number still takes up room (hidden when sorted) so the board never jumps
     const el = document.createElement(tile.used ? 'span' : 'button');
-    el.className = tile.used ? 'slot' : 'num' + (state.selTile === tile.id ? ' sel' : '');
+    el.className = tile.used ? (settings.sort ? 'slot gone' : 'slot') : 'num' + (state.selTile === tile.id ? ' sel' : '');
     if (!tile.used) {
       el.textContent = tile.value;
       el.addEventListener('pointerdown', e => startDrag(e, { tile: tile.id }));
@@ -1514,6 +1523,12 @@ $('themes').addEventListener('click', e => {
 });
 $('challenge').addEventListener('change', e => { settings.challenge = e.target.checked; applySettings(); });
 $('sound').addEventListener('change', e => { settings.sound = e.target.checked; applySettings(); play('good'); });
+$('sort').addEventListener('click', () => {
+  settings.sort = !settings.sort;
+  applySettings();
+  say(settings.sort ? 'Auto-sort on: numbers close up in order.' : 'Auto-sort off: numbers keep their places.');
+  render();
+});
 $('mute').addEventListener('click', () => { settings.sound = !settings.sound; applySettings(); play('good'); });
 $('start').addEventListener('click', newRandom);
 $('daily').addEventListener('click', startDaily);
