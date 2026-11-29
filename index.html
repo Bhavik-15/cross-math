@@ -72,16 +72,12 @@
   .pair > * { flex: 1; min-width: 0; }
 
   /* ---------- menu ---------- */
-  #setup { max-width: 940px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
   .hero { text-align: center; margin-bottom: 22px; }
   .logo { display: inline-flex; padding: 13px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--accent); }
   .logo .ic { width: 38px; height: 38px; }
   h1, .modal h2, .heading strong { font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-weight: 700; }
   .hero h1 { font-size: clamp(2rem, 8vw, 2.7rem); margin-top: 10px; letter-spacing: .01em; }
   .hero p { color: var(--muted); margin-top: 2px; }
-  .menu-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); max-width: 520px; margin: 0 auto; }
-  .column { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  @media (min-width: 880px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; align-items: start; } }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); }
   .panel h2, summary { display: flex; align-items: center; gap: 8px; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .13em; color: var(--muted); margin-bottom: 12px; }
   .panel h2 .ic, summary .ic { color: var(--accent); width: 18px; height: 18px; }
@@ -232,10 +228,6 @@
   #setup .track { height: 6px; }
   .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
   #starTotal { margin: 8px 0 12px; }
-  #map { max-width: 520px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-  .map-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .map-head h1 { flex: 1; font-size: 1.6rem; }
-  .map-head .spacer { width: 36px; }
   .chapters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
   .chapters .opt { padding: 7px 2px; font-size: .8rem; font-weight: 700; }
   .chapters small { display: block; font-size: .66rem; font-weight: 400; color: var(--muted); }
@@ -303,6 +295,41 @@
   #scoreboard th { overflow: hidden; text-overflow: ellipsis; }
   #scoreboard td.lead { color: var(--accent); font-weight: 700; }
   #scoreboard .group td { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); padding-top: 14px; }
+
+  /* ---------- home: top bar, one section at a time, floating bottom bar ---------- */
+  #setup { max-width: 560px; margin: 0 auto; padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+  .topbar { position: sticky; top: 0; z-index: 8; display: flex; align-items: center; gap: 12px; margin: -6px -4px 12px; padding: 10px 6px; background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .topbar .grow { min-width: 0; line-height: 1.25; }
+  .topbar h1 { text-align: left; font-size: 1.45rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar p { color: var(--muted); font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .logo.small { padding: 8px; border-radius: 14px; box-shadow: none; }
+  .logo.small .ic { width: 26px; height: 26px; }
+  .avatar { display: flex; align-items: center; justify-content: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--on-accent); font-weight: 800; font-size: 1.15rem; box-shadow: 0 0 0 3px var(--panel), 0 0 0 4px var(--line); }
+  .avatar.on { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent); }
+  .avatar.big { width: 58px; height: 58px; font-size: 1.5rem; }
+  .profile-head { display: flex; align-items: center; gap: 16px; padding: 2px 4px; }
+  .profile-head .who { margin: 0; }
+  .view { display: flex; flex-direction: column; gap: 14px; }
+  #view-home .resume { padding: 9px 16px; border-radius: 15px; line-height: 1.3; }
+  #view-home .resume small { font-size: .76rem; }
+  .view h2 .count, .view h2 span { margin-left: auto; letter-spacing: .04em; }
+
+  .tabbar { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 12; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; width: min(520px, calc(100% - 20px)); padding: 6px; border-radius: 24px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 92%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 16px 36px -10px rgba(0,0,0,.55); }
+  .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; border-radius: 18px; color: var(--muted); font-size: .68rem; font-weight: 600; transition: background .18s, color .18s; }
+  .tabbar .ic { width: 22px; height: 22px; }
+  .tabbar button[aria-current="page"] { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--on-accent); }
+
+  .hero-card { background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 13%, var(--panel)), var(--panel) 62%); }
+  .big-number { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 14px; }
+  .big-number small { color: var(--muted); font-size: .8rem; }
+  .big-number b { font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: 2.6rem; line-height: 1; color: var(--accent); }
+  .big-number span { margin-left: auto; padding: 3px 12px; border-radius: 20px; border: 1px solid var(--line); background: var(--soft); font-size: .76rem; font-weight: 700; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; padding: 14px; text-align: left; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); transition: transform .12s; }
+  .tile:active { transform: scale(.97); }
+  .tile .badge { margin-bottom: 8px; }
+  .tile small { color: var(--muted); font-size: .78rem; line-height: 1.35; }
+  #dailyLevel { margin: 10px 0 4px; text-align: center; }
 
   /* ---------- result dialog ---------- */
   .overlay { position: fixed; inset: 0; z-index: 30; display: flex; overflow: auto; padding: 20px; background: rgba(5,8,18,.68); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -372,6 +399,9 @@
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c0-4 3.300-6.500 7.500-6.500s7.500 2.500 7.500 6.500"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M10 5.700c.600-.100 1.300-.200 2-.200 6 0 9.500 6.500 9.500 6.500a17 17 0 0 1-2.700 3.500M6.400 7.300C3.900 9.100 2.500 12 2.500 12S6 18.500 12 18.500c1.600 0 3-.500 4.200-1.100M9.900 9.900a3 3 0 0 0 4.200 4.200"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.500 11L12 4l8.500 7"/><path d="M5.500 9.500V20h5v-5.500h3V20h5V9.500"/></symbol>
+  <symbol id="i-play-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.800"/><path d="M10 8.500v7l5.500-3.500z" fill="currentColor"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4.500H5.500v15H10M15 8l4 4-4 4M19 12H9.500"/></symbol>
 </svg>
 
 <main id="login" hidden>
@@ -401,34 +431,65 @@
 </main>
 
 <main id="setup" hidden>
-  <header class="hero">
-    <span class="logo"><svg class="ic solid" aria-hidden="true"><use href="#i-logo"/></svg></span>
-    <h1>Cross Math</h1>
-    <p id="greeting">Fill the empty boxes so every equation is true.</p>
+  <header class="topbar">
+    <span class="logo small"><svg class="ic solid" aria-hidden="true"><use href="#i-logo"/></svg></span>
+    <div class="grow">
+      <h1 id="pageTitle">Cross Math</h1>
+      <p id="greeting"></p>
+    </div>
+    <button id="profileButton" class="avatar" aria-label="Profile and settings"></button>
   </header>
 
-  <div class="menu-grid">
-    <div class="column">
-      <section class="panel invite" id="invite" hidden>
+  <div class="view" id="view-home">
+    <section class="panel invite" id="invite" hidden>
         <h2><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Shared challenge</h2>
         <p id="inviteText"></p>
         <button id="inviteAccept" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Play this puzzle</button>
         <div class="pair"><button id="inviteDismiss" class="secondary">Not now</button></div>
       </section>
-      <button id="resumeLevel" class="resume" hidden></button>
-      <button id="resumeShared" class="resume" hidden></button>
-      <button id="resume" class="resume" hidden></button>
-      <button id="resumeDaily" class="resume" hidden></button>
-
-      <section class="panel">
+    <button id="resumeLevel" class="resume" hidden></button>
+    <button id="resumeShared" class="resume" hidden></button>
+    <button id="resume" class="resume" hidden></button>
+    <button id="resumeDaily" class="resume" hidden></button>
+    <section class="panel hero-card">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>500 levels<span id="levelCount"></span></h2>
+        <p class="big-number"><small>Up next</small><b id="nextNumber"></b><span id="nextKind"></span></p>
         <div class="track"><div id="levelProgress" class="fill"></div></div>
         <p class="note" id="starTotal"></p>
         <button id="playLevel" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
-        <div class="pair"><button id="openMap" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>All levels</button></div>
       </section>
+    <div class="tiles">
+      <button class="tile" data-go="play">
+        <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg></span><b>Daily puzzle</b><small id="homeStreak"></small>
+      </button>
+      <button class="tile" data-go="play" data-focus="levels">
+        <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><b>Quick play</b><small>Pick a difficulty</small>
+      </button>
+    </div>
+  </div>
 
-      <section class="panel">
+  <div class="view" id="map" hidden>
+    <div class="chapters" id="chapters"></div>
+    <div id="levelGrid"></div>
+    <div class="pager">
+      <button class="icon-btn" id="prevPage" aria-label="Earlier levels"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <span id="pageLabel"></span>
+      <button class="icon-btn" id="nextPage" aria-label="Later levels"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+  </div>
+
+  <div class="view" id="view-play" hidden>
+    <section class="panel">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Daily puzzle<span id="todayDate"></span></h2>
+        <div class="streak">
+          <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg></span>
+          <span class="grow"><b id="streakNow"></b><small id="streakBest"></small></span>
+        </div>
+        <button id="daily" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>Play today’s puzzle</span></button>
+        <p class="note" id="dailyLevel"></p>
+        <div id="dailyTimes" class="note"></div>
+      </section>
+    <section class="panel">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Quick play</h2>
         <div class="levels" id="levels">
           <button class="opt" data-v="easy"><span class="pips"><i class="on"></i><i></i><i></i><i></i></span><b>Easy</b><small>+ −</small></button>
@@ -445,52 +506,55 @@
 
         <button id="start" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>New puzzle</button>
         <div class="pair">
-          <button id="daily" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Daily puzzle</button>
           <button id="print" class="secondary" title="Prints a new puzzle and its answer sheet"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg>Print new</button>
         </div>
       </section>
-    </div>
+  </div>
 
-    <div class="column">
-      <section class="panel">
+  <div class="view" id="view-scores" hidden>
+    <section class="panel">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Our scoreboard</h2>
-        <div id="account" hidden>
-          <p class="who"><b id="whoami"></b><small id="syncStatus" aria-live="polite"></small></p>
+        <div id="boardBox">
+          <p class="note" id="boardStatus" aria-live="polite"></p>
           <table id="scoreboard"></table>
           <div class="pair">
-            <button class="secondary" id="syncNow"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Sync now</button>
-            <button class="secondary" id="signOut">Sign out</button>
+            <button class="secondary" id="boardSync"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Sync now</button>
           </div>
         </div>
       </section>
-
-      <section class="panel">
-        <h2><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Daily times<span id="todayDate"></span></h2>
-        <div class="streak">
-          <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg></span>
-          <span class="grow"><b id="streakNow"></b><small id="streakBest"></small></span>
-        </div>
-        <div id="dailyTimes" class="note"></div>
-      </section>
-
-      <details class="panel">
-        <summary><svg class="ic" aria-hidden="true"><use href="#i-medal"/></svg>Achievements<span class="count" id="awardCount"></span></summary>
-        <ul class="awards" id="awards"></ul>
-      </details>
-
-      <details class="panel">
-        <summary><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Surprise notes<span class="count" id="noteCount"></span></summary>
-        <p class="note" id="noteHint"></p>
-        <ol class="notes" id="notes" reversed></ol>
-      </details>
-
-      <section class="panel">
+    <section class="panel">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Best times</h2>
         <table id="best"></table>
-        <p class="note">New puzzles solved without hints. Daily times are listed above.</p>
+        <p class="note">New puzzles solved without hints. Daily times are on the Play tab.</p>
       </section>
+  </div>
 
-      <section class="panel">
+  <div class="view" id="view-awards" hidden>
+    <section class="panel">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-medal"/></svg>Achievements<span class="count" id="awardCount"></span></h2>
+        <ul class="awards" id="awards"></ul>
+      </section>
+    <section class="panel">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Surprise notes<span class="count" id="noteCount"></span></h2>
+        <p class="note" id="noteHint"></p>
+        <ol class="notes" id="notes" reversed></ol>
+      </section>
+  </div>
+
+  <div class="view" id="view-profile" hidden>
+    <section class="panel">
+        <div id="account" hidden>
+          <div class="profile-head">
+            <span class="avatar big" id="profileAvatar"></span>
+            <p class="who"><b id="whoami"></b><small id="syncStatus" aria-live="polite"></small></p>
+          </div>
+          <div class="pair">
+            <button class="secondary" id="syncNow"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Sync now</button>
+            <button class="secondary" id="signOut"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</button>
+          </div>
+        </div>
+      </section>
+    <section class="panel">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Appearance &amp; sound</h2>
         <div class="themes" id="themes">
           <button class="opt" data-v="midnight"><span class="swatch" style="--a:#0b1020;--b:#e3bd6b"></span>Midnight</button>
@@ -504,8 +568,7 @@
           <input type="checkbox" role="switch" id="sound">
         </label>
       </section>
-
-      <section class="panel">
+    <section class="panel">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>App &amp; backup</h2>
         <button id="install" class="primary" hidden><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Install app</button>
         <p class="note" id="appNote"></p>
@@ -516,8 +579,7 @@
         <input type="file" id="backupFile" accept=".json,application/json" hidden>
         <p class="note" id="backupNote">A backup holds your stars, best times, streak, achievements and settings. Unfinished puzzles are not included.</p>
       </section>
-
-      <details class="panel">
+    <details class="panel">
         <summary><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>How to play</summary>
         <ul>
           <li>Read equations left to right, or top to bottom.</li>
@@ -539,24 +601,16 @@
           <li>Daily puzzle: the same date and difficulty give the same puzzle on the same version of the game.</li>
         </ul>
       </details>
-    </div>
   </div>
-</main>
 
-<section id="map" hidden>
-  <header class="map-head">
-    <button class="icon-btn" id="mapBack" aria-label="Back to menu"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
-    <h1>Levels</h1>
-    <span class="spacer"></span>
-  </header>
-  <div class="chapters" id="chapters"></div>
-  <div id="levelGrid"></div>
-  <div class="pager">
-    <button class="icon-btn" id="prevPage" aria-label="Earlier levels"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
-    <span id="pageLabel"></span>
-    <button class="icon-btn" id="nextPage" aria-label="Later levels"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
-  </div>
-</section>
+  <nav class="tabbar" aria-label="Sections">
+    <button data-tab="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button data-tab="levels"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span>Levels</span></button>
+    <button data-tab="play"><svg class="ic" aria-hidden="true"><use href="#i-play-circle"/></svg><span>Play</span></button>
+    <button data-tab="scores"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Scores</span></button>
+    <button data-tab="awards"><svg class="ic" aria-hidden="true"><use href="#i-medal"/></svg><span>Awards</span></button>
+  </nav>
+</main>
 
 <section id="game" hidden>
   <header class="bar">
@@ -1113,9 +1167,29 @@ const starRow = count => [1, 2, 3].map(i =>
 
 function showMap() {
   mapPage = Math.floor((nextLevel() - 1) / PER_PAGE);
-  $('setup').hidden = true;
-  $('map').hidden = false;
-  renderMap();
+  showTab('levels');
+}
+
+/* ---------- home sections ---------- */
+const TABS = { home: 'Cross Math', levels: 'Levels', play: 'Play', scores: 'Scores', awards: 'Awards', profile: 'Profile' };
+let tab = 'home', lastTab = 'home';
+
+function applyTab() {
+  for (const name of Object.keys(TABS)) $(name === 'levels' ? 'map' : 'view-' + name).hidden = name !== tab;
+  for (const btn of document.querySelectorAll('.tabbar button')) {
+    if (btn.dataset.tab === tab) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  }
+  $('profileButton').classList.toggle('on', tab === 'profile');
+  $('pageTitle').textContent = TABS[tab];
+  if (tab === 'levels') renderMap();
+}
+
+function showTab(name) {
+  if (name !== 'profile') lastTab = name;
+  if (name === 'levels' && tab !== 'levels') mapPage = Math.floor((nextLevel() - 1) / PER_PAGE);
+  tab = name;
+  applyTab();
   window.scrollTo(0, 0);
 }
 
@@ -1150,7 +1224,6 @@ function renderMap() {
 
 function showGame(message) {
   $('login').hidden = true;
-  $('map').hidden = true;
   $('overlay').hidden = true;
   $('setup').hidden = true;
   $('game').hidden = false;
@@ -1180,7 +1253,6 @@ function showMenu() {
   clearInterval(timer);
   $('overlay').hidden = true;
   $('game').hidden = true;
-  $('map').hidden = true;
   $('login').hidden = true;
   $('setup').hidden = false;
   document.body.classList.remove('playing');
@@ -1196,7 +1268,8 @@ function showLogin() {
   persist();
   clearInterval(timer);
   stopConfetti();
-  for (const id of ['overlay', 'game', 'map', 'setup']) $(id).hidden = true;
+  for (const id of ['overlay', 'game', 'setup']) $(id).hidden = true;
+  tab = lastTab = 'home'; // after signing in, start at Home
   $('login').hidden = false;
   document.body.classList.remove('playing');
   $('loginPass').value = '';
@@ -1227,9 +1300,16 @@ function renderMenu() {
   $('levelProgress').style.width = (100 * done.length / LEVEL_COUNT) + '%';
   $('starTotal').textContent = `${done.reduce((sum, r) => sum + r.stars, 0)} of ${LEVEL_COUNT * 3} stars earned`;
   $('playLevel').querySelector('span').textContent = `Play level ${nextLevel()}`;
+  const upNext = nextLevel();
+  $('nextNumber').textContent = upNext;
+  $('nextKind').textContent = LEVELS[chapterOf(upNext).level].name;
+  $('dailyLevel').textContent = `Today’s puzzle uses the difficulty chosen under Quick play: ${LEVELS[settings.level].name}.`;
   $('todayDate').textContent = niceDate(today());
   renderExtras();
+  const run = streaks();
+  $('homeStreak').textContent = run.playedToday ? `Done today · ${run.now}-day streak` : run.now ? `Keep your ${run.now}-day streak` : 'New one every day';
   renderCloud();
+  applyTab();
   document.querySelectorAll('#levels .opt').forEach(b => b.classList.toggle('on', b.dataset.v === settings.level));
   document.querySelectorAll('#themes .opt').forEach(b => b.classList.toggle('on', b.dataset.v === settings.look));
   $('challenge').checked = settings.challenge;
@@ -1738,7 +1818,7 @@ function win() {
     dailyLog.results.push({ level: state.level, ms, hints: state.hints, mistakes: state.mistakes, challenge: state.challenge });
     save('daily', dailyLog);
     if (!days.includes(state.date)) { days.push(state.date); save('days', days); }
-    note = `That is daily solve number ${dailyLog.results.length}. Compare times on the menu.`;
+    note = `That is daily solve number ${dailyLog.results.length}. Compare times on the Play tab.`;
   } else if (state.mode === 'shared') {
     stars = rating;
     note = 'Shared challenges don’t change your level progress.';
@@ -2385,13 +2465,16 @@ function playerStats(data) {
 }
 
 function renderCloud() {
-  $('greeting').textContent = session ? `Welcome, ${session.name}. Ready to puzzle?` : 'Fill the empty boxes so every equation is true.';
+  $('greeting').textContent = session ? `Welcome, ${session.name}` : '';
+  const initial = session ? session.name.charAt(0).toUpperCase() : '';
+  $('profileButton').textContent = $('profileAvatar').textContent = initial;
   $('account').hidden = !session;
   if (!session) return;
   $('whoami').textContent = 'Signed in as ' + session.name;
   $('syncStatus').textContent = syncNote ||
     (lastSync ? 'Synced ' + new Date(lastSync).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Not synced yet.');
-  $('syncNow').disabled = !!syncing;
+  $('boardStatus').textContent = $('syncStatus').textContent;
+  $('syncNow').disabled = $('boardSync').disabled = !!syncing;
 
   // your own column is always live; the other comes from the last sync
   const others = board.filter(p => p.uid !== session.uid).slice(0, 1);
@@ -2579,8 +2662,12 @@ $('again').addEventListener('click', () => {
   showMap();
 });
 $('playLevel').addEventListener('click', () => startLevel(nextLevel()));
-$('openMap').addEventListener('click', showMap);
-$('mapBack').addEventListener('click', showMenu);
+for (const btn of document.querySelectorAll('.tabbar button')) btn.addEventListener('click', () => showTab(btn.dataset.tab));
+for (const btn of document.querySelectorAll('[data-go]')) btn.addEventListener('click', () => {
+  showTab(btn.dataset.go);
+  if (btn.dataset.focus) $(btn.dataset.focus).closest('.panel').scrollIntoView({ block: 'center' });
+});
+$('profileButton').addEventListener('click', () => showTab(tab === 'profile' ? lastTab : 'profile'));
 $('prevPage').addEventListener('click', () => { mapPage--; renderMap(); });
 $('nextPage').addEventListener('click', () => { mapPage++; renderMap(); });
 $('resumeLevel').addEventListener('click', () => restore('level'));
@@ -2635,6 +2722,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('online', () => sync());
 $('loginForm').addEventListener('submit', signIn);
 $('syncNow').addEventListener('click', () => sync());
+$('boardSync').addEventListener('click', () => sync());
 $('signOut').addEventListener('click', signOut);
 $('showPass').addEventListener('click', () => showPassword($('loginPass').type === 'password'));
 window.addEventListener('pagehide', () => { if (!$('game').hidden) persist(); });
@@ -2645,7 +2733,7 @@ applySettings();
 renderMenu();
 renderInvite();
 renderApp();
-if (session) $('setup').hidden = false; else showLogin();
+if (session) { $('setup').hidden = false; applyTab(); } else showLogin();
 sync();
 </script>
 </body>
