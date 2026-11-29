@@ -206,6 +206,43 @@
     .actions button { min-height: 42px; font-size: .86rem; }
   }
 
+  /* ---------- pencil mode ---------- */
+  .cell.draft { border: 1.5px dashed var(--user); font-style: italic; background: color-mix(in srgb, var(--user) 20%, var(--blank)); }
+  .cell.draft.good { background: var(--green-bg); }
+  .cell.draft.bad { background: var(--red-bg); }
+  .actions button { flex-direction: column; gap: 1px; min-height: 40px; font-size: .7rem; line-height: 1.15; }
+  .actions button#pencil.on { background: color-mix(in srgb, var(--user) 24%, var(--panel)); border: 1.5px dashed var(--user); }
+  .actions button#remove { border-color: var(--red); color: var(--red); }
+  #game.penciling .stage { border: 1.5px dashed var(--user); }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .actions button { min-height: 36px; font-size: .66rem; }
+  }
+  @media (min-width: 880px) and (min-height: 561px) { .actions button { min-height: 52px; font-size: .78rem; } }
+
+  /* ---------- levels ---------- */
+  #setup .track { height: 6px; }
+  .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+  #starTotal { margin: 8px 0 12px; }
+  #map { max-width: 520px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .map-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .map-head h1 { flex: 1; font-size: 1.6rem; }
+  .map-head .spacer { width: 36px; }
+  .chapters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+  .chapters .opt { padding: 7px 2px; font-size: .8rem; font-weight: 700; }
+  .chapters small { display: block; font-size: .66rem; font-weight: 400; color: var(--muted); }
+  #levelGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .lvl { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .lvl.next { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
+  .lvl:disabled { opacity: .45; }
+  .lvl .ic { width: 14px; height: 14px; }
+  .stars { display: flex; justify-content: center; gap: 1px; }
+  .stars .ic { width: 11px; height: 11px; color: var(--muted); opacity: .5; }
+  .stars .ic.on { color: var(--accent); fill: var(--accent); opacity: 1; }
+  .stars.big { margin-top: 8px; gap: 6px; }
+  .stars.big .ic { width: 32px; height: 32px; }
+  .pager { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
   /* ---------- result dialog ---------- */
   .overlay { position: fixed; inset: 0; z-index: 30; display: flex; overflow: auto; padding: 20px; background: rgba(5,8,18,.68); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .modal { margin: auto; width: 100%; max-width: 380px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 26px; padding: 26px 22px 20px; box-shadow: 0 30px 70px -20px rgba(0,0,0,.65); animation: rise .35s ease-out; }
@@ -256,6 +293,11 @@
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7.500 4.500 4 4.800v13.700c3.500-.300 6 .200 8 1.700 2-1.500 4.500-2 8-1.700V4.800c-3.500-.300-6 .200-8 1.700zM12 6.500v13.700"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500a2.100 2.100 0 0 1 3 0l.500.500a2.100 2.100 0 0 1 0 3L8.500 19z"/><path d="M14 6.500l3.500 3.500"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900-4.300-4.100 5.900-.800z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
 </svg>
 
 <main id="setup">
@@ -267,11 +309,20 @@
 
   <div class="menu-grid">
     <div class="column">
+      <button id="resumeLevel" class="resume" hidden></button>
       <button id="resume" class="resume" hidden></button>
       <button id="resumeDaily" class="resume" hidden></button>
 
       <section class="panel">
-        <h2><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Difficulty</h2>
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>500 levels<span id="levelCount"></span></h2>
+        <div class="track"><div id="levelProgress" class="fill"></div></div>
+        <p class="note" id="starTotal"></p>
+        <button id="playLevel" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
+        <div class="pair"><button id="openMap" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>All levels</button></div>
+      </section>
+
+      <section class="panel">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Quick play</h2>
         <div class="levels" id="levels">
           <button class="opt" data-v="easy"><span class="pips"><i class="on"></i><i></i><i></i><i></i></span><b>Easy</b><small>+ −</small></button>
           <button class="opt" data-v="medium"><span class="pips"><i class="on"></i><i class="on"></i><i></i><i></i></span><b>Medium</b><small>+ − ×</small></button>
@@ -281,7 +332,7 @@
 
         <label class="toggle">
           <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span>
-          <span class="grow"><b>Challenge mode</b><small>No colour clues. Check your answers at the end.</small></span>
+          <span class="grow"><b>Challenge mode</b><small>No colour clues, in levels too. Check at the end.</small></span>
           <input type="checkbox" role="switch" id="challenge">
         </label>
 
@@ -325,7 +376,10 @@
         <ul>
           <li>Read equations left to right, or top to bottom.</li>
           <li>Tap a number, then tap an empty box, or drag it there. Each number is used once.</li>
-          <li>Full equations turn green or red, except in Challenge mode. Tap a filled box to take its number back.</li>
+          <li>Full equations turn green or red, except in Challenge mode.</li>
+          <li>To change a number, tap its box, then press Remove or pick another number. Tapping the box twice also removes it.</li>
+          <li>Pencil: try numbers freely with no mistakes counted. Press Keep to make them your answers, or Erase to clear them. Mistakes are counted when you keep them.</li>
+          <li>Levels: solve one to unlock the next. 3 stars means no hints and no mistakes; 2 stars means at most 1 hint and 3 mistakes.</li>
           <li>Undo takes back your last move. Hints can't be undone.</li>
           <li>The whole puzzle always fits on your screen. It may turn sideways to make the tiles bigger.</li>
           <li>Your puzzle saves automatically if your browser allows it. The timer stops while you're away.</li>
@@ -335,6 +389,21 @@
     </div>
   </div>
 </main>
+
+<section id="map" hidden>
+  <header class="map-head">
+    <button class="icon-btn" id="mapBack" aria-label="Back to menu"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <h1>Levels</h1>
+    <span class="spacer"></span>
+  </header>
+  <div class="chapters" id="chapters"></div>
+  <div id="levelGrid"></div>
+  <div class="pager">
+    <button class="icon-btn" id="prevPage" aria-label="Earlier levels"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <span id="pageLabel"></span>
+    <button class="icon-btn" id="nextPage" aria-label="Later levels"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+</section>
 
 <section id="game" hidden>
   <header class="bar">
@@ -364,6 +433,10 @@
         <div class="actions">
           <button id="undo"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
           <button id="hint"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>Hint</button>
+          <button id="pencil" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Pencil</button>
+          <button id="keep"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Keep</button>
+          <button id="erase"><svg class="ic" aria-hidden="true"><use href="#i-eraser"/></svg>Erase</button>
+          <button id="remove"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Remove</button>
           <button id="clear"><svg class="ic" aria-hidden="true"><use href="#i-eraser"/></svg>Clear</button>
           <button class="primary" id="check"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Check</button>
         </div>
@@ -384,6 +457,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
     <span class="medal"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></span>
     <h2 id="endTitle"></h2>
+    <div class="stars big" id="endStars"></div>
     <p id="endText"></p>
     <button class="primary" id="again">Play again</button>
     <div class="pair">
@@ -578,8 +652,7 @@ function countSolutions(layout, blanks, budget = 20000) {
 }
 
 /* Build a puzzle that has exactly one solution. The same seed gives the same puzzle. */
-function generatePuzzle(level, seed) {
-  const cfg = LEVELS[level];
+function generatePuzzle(level, seed, cfg = LEVELS[level]) {
   rng = seed === undefined ? Math.random : seeded(seed);
   const triples = buildTriples(cfg);
   let layout;
@@ -598,6 +671,29 @@ function generatePuzzle(level, seed) {
   }
   rng = Math.random;
   return { layout, blanks };
+}
+/* 500 numbered levels. Each is built from its number, so nothing has to be stored.
+   Changing these recipes or the generator changes what the levels look like. */
+const LEVEL_COUNT = 500;
+const CHAPTERS = [
+  { level: 'easy',   from: 1,   to: 100, equations: [5, 8],   max: [10, 20],   hide: [0.45, 0.6] },
+  { level: 'medium', from: 101, to: 250, equations: [8, 11],  max: [30, 50],   hide: [0.5, 0.6] },
+  { level: 'hard',   from: 251, to: 400, equations: [10, 13], max: [60, 99],   hide: [0.55, 0.65] },
+  { level: 'expert', from: 401, to: 500, equations: [14, 18], max: [120, 200], hide: [0.62, 0.72] },
+];
+const chapterOf = n => CHAPTERS.find(c => n <= c.to);
+
+function generateLevel(n) {
+  const ch = chapterOf(n);
+  const t = (n - ch.from) / (ch.to - ch.from); // gets harder through the chapter
+  const mix = ([a, b]) => a + (b - a) * t;
+  const cfg = {
+    ...LEVELS[ch.level],
+    equations: Math.round(mix(ch.equations)),
+    max: Math.round(mix(ch.max)),
+    hide: mix(ch.hide),
+  };
+  return generatePuzzle(ch.level, 'level-v1-' + n, cfg);
 }
 /* ENGINE-END */
 
@@ -622,8 +718,15 @@ function save(k, v) {
 const settings = Object.assign({ level: 'easy', challenge: false, look: 'midnight', sound: true }, load('settings', {}));
 const best = load('best', {});
 let dailyLog = load('daily', { date: '', results: [] });
+const solved = load('campaign', {}); // level number -> { stars, ms }
 // In-memory copies keep Resume working even when storage is blocked.
-const slots = { random: load('save.random', null), daily: load('save.daily', null) };
+const slots = { random: load('save.random', null), daily: load('save.daily', null), level: load('save.level', null) };
+
+const isOpen = n => n === 1 || !!solved[n] || !!solved[n - 1];
+function nextLevel() {
+  for (let n = 1; n < LEVEL_COUNT; n++) if (!solved[n]) return n;
+  return LEVEL_COUNT;
+}
 
 function today() {
   const d = new Date();
@@ -650,6 +753,7 @@ function persist() {
   const { layout } = state;
   const data = {
     level: state.level, mode: state.mode, date: state.date, challenge: state.challenge,
+    number: state.number, pencil: state.pencil,
     layout: { ...layout, cells: [...layout.cells] },
     blanks: [...state.blanks], bank: state.bank, placed: [...state.placed], history: state.history,
     mistakes: state.mistakes, hints: state.hints, elapsed: elapsed(),
@@ -689,13 +793,15 @@ function restore(mode) {
 const hasProgress = d => !!d && (d.placed.length > 0 || d.hints > 0);
 
 /* ---------- screens ---------- */
-function startPuzzle(mode, level) {
+function startPuzzle(mode, level, number) {
   const date = today();
-  const { layout, blanks } = generatePuzzle(level, mode === 'daily' ? date + ' ' + level : undefined);
+  const { layout, blanks } = mode === 'level'
+    ? generateLevel(number)
+    : generatePuzzle(level, mode === 'daily' ? date + ' ' + level : undefined);
   const bank = [...blanks].map(k => layout.cells.get(k).value).sort((a, b) => a - b)
     .map((value, id) => ({ id, value, used: false }));
   state = {
-    level, mode, date, challenge: settings.challenge, layout, blanks, bank,
+    level, mode, date, number, pencil: false, challenge: settings.challenge, layout, blanks, bank,
     placed: new Map(),   // cell key -> { tile, locked }
     history: [],         // earlier unlocked placements, for undo
     selTile: null, selCell: null,
@@ -717,23 +823,75 @@ function startDaily() {
   startPuzzle('daily', settings.level);
 }
 
+function startLevel(n) {
+  const d = slots.level;
+  if (d && d.number === n) return restore('level');
+  if (hasProgress(d) && !confirm(`Level ${d.number} is unfinished. Start level ${n} instead?`)) return;
+  startPuzzle('level', chapterOf(n).level, n);
+}
+
+/* ---------- level map ---------- */
+const PER_PAGE = 25;
+let mapPage = 0;
+const starRow = count => [1, 2, 3].map(i =>
+  `<svg class="ic${i <= count ? ' on' : ''}" aria-hidden="true"><use href="#i-star"/></svg>`).join('');
+
+function showMap() {
+  mapPage = Math.floor((nextLevel() - 1) / PER_PAGE);
+  $('setup').hidden = true;
+  $('map').hidden = false;
+  renderMap();
+  window.scrollTo(0, 0);
+}
+
+function renderMap() {
+  const first = mapPage * PER_PAGE + 1, last = first + PER_PAGE - 1;
+  $('pageLabel').textContent = `${first} – ${last}`;
+  $('prevPage').disabled = mapPage === 0;
+  $('nextPage').disabled = last >= LEVEL_COUNT;
+
+  $('chapters').replaceChildren(...CHAPTERS.map(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'opt' + (chapterOf(first) === ch ? ' on' : '');
+    btn.innerHTML = `${LEVELS[ch.level].name}<small>${ch.from}–${ch.to}</small>`;
+    btn.addEventListener('click', () => { mapPage = (ch.from - 1) / PER_PAGE; renderMap(); });
+    return btn;
+  }));
+
+  const upNext = nextLevel();
+  const tiles = [];
+  for (let n = first; n <= last; n++) {
+    const btn = document.createElement('button');
+    const done = solved[n], open = isOpen(n);
+    btn.className = 'lvl' + (n === upNext && !done ? ' next' : '');
+    btn.disabled = !open;
+    btn.setAttribute('aria-label', `Level ${n}` + (done ? `, ${done.stars} stars` : open ? '' : ', locked'));
+    btn.innerHTML = `<span>${n}</span>` + (open ? `<span class="stars">${starRow(done ? done.stars : 0)}</span>` : icon('lock'));
+    btn.addEventListener('click', () => startLevel(n));
+    tiles.push(btn);
+  }
+  $('levelGrid').replaceChildren(...tiles);
+}
+
 function showGame(message) {
+  $('map').hidden = true;
   $('overlay').hidden = true;
   $('setup').hidden = true;
   $('game').hidden = false;
-  $('title').textContent = LEVELS[state.level].name;
+  $('title').textContent = state.mode === 'level' ? `Level ${state.number}` : LEVELS[state.level].name;
   $('subtitle').textContent = [
-    state.mode === 'daily' ? `Daily puzzle · ${niceDate(state.date)}` : 'Cross Math',
+    state.mode === 'daily' ? `Daily puzzle · ${niceDate(state.date)}` :
+      state.mode === 'level' ? LEVELS[state.level].name : 'Cross Math',
     state.challenge ? 'Challenge' : '',
   ].filter(Boolean).join(' · ');
   document.body.classList.add('playing');
-  $('newgame').hidden = state.mode === 'daily';
+  $('newgame').hidden = state.mode !== 'random';
   $('mistakeLabel').textContent = state.challenge ? 'Failed' : 'Mistakes';
   clearInterval(timer);
   timer = setInterval(tick, 500);
   runClock();
   tick();
-  say(message);
+  say(state.mode === 'level' ? `Level ${state.number}. ${message}` : message);
   render();
   window.scrollTo(0, 0);
 }
@@ -744,6 +902,7 @@ function showMenu() {
   clearInterval(timer);
   $('overlay').hidden = true;
   $('game').hidden = true;
+  $('map').hidden = true;
   $('setup').hidden = false;
   document.body.classList.remove('playing');
   renderMenu();
@@ -752,15 +911,20 @@ function showMenu() {
 
 function renderMenu() {
   if (slots.daily && slots.daily.date !== today()) dropSlot('daily');
-  for (const [id, mode, label] of [['resume', 'random', 'Resume puzzle'], ['resumeDaily', 'daily', 'Resume daily puzzle']]) {
+  for (const [id, mode, label] of [['resumeLevel', 'level', 'Resume level'], ['resume', 'random', 'Resume puzzle'], ['resumeDaily', 'daily', 'Resume daily puzzle']]) {
     const d = slots[mode];
     $(id).hidden = !d;
     if (d) {
       $(id).innerHTML = icon('play') + '<span class="grow"><b></b><small></small></span>' + icon('next');
-      $(id).querySelector('b').textContent = label;
+      $(id).querySelector('b').textContent = mode === 'level' ? `Resume level ${d.number}` : label;
       $(id).querySelector('small').textContent = `${LEVELS[d.level]?.name} · ${formatTime(d.elapsed)} played`;
     }
   }
+  const done = Object.values(solved);
+  $('levelCount').textContent = `${done.length} / ${LEVEL_COUNT}`;
+  $('levelProgress').style.width = (100 * done.length / LEVEL_COUNT) + '%';
+  $('starTotal').textContent = `${done.reduce((sum, r) => sum + r.stars, 0)} of ${LEVEL_COUNT * 3} stars earned`;
+  $('playLevel').querySelector('span').textContent = `Play level ${nextLevel()}`;
   $('todayDate').textContent = niceDate(today());
   document.querySelectorAll('#levels .opt').forEach(b => b.classList.toggle('on', b.dataset.v === settings.level));
   document.querySelectorAll('#themes .opt').forEach(b => b.classList.toggle('on', b.dataset.v === settings.look));
@@ -919,6 +1083,7 @@ function render() {
       el.classList.add('blank');
       if (p) el.classList.add('filled');
       if (p && p.locked) el.classList.add('locked');
+      if (p && p.draft) el.classList.add('draft');
       if (state.selCell === k) el.classList.add('sel');
       el.addEventListener('pointerdown', e => startDrag(e, { cell: k }));
       el.addEventListener('click', e => { if (e.detail === 0) clickCell(k); }); // keyboard
@@ -953,7 +1118,21 @@ function render() {
   $('undo').disabled = state.over || !state.history.length;
   $('hint').disabled = state.over;
   $('clear').disabled = state.over || ![...state.placed.values()].some(p => !p.locked);
-  $('check').hidden = !state.challenge || state.over;
+  // the action bar shows only what makes sense right now
+  const drafts = hasDrafts();
+  const pencilView = state.pencil || drafts;
+  const picked = state.selCell !== null && state.placed.has(state.selCell);
+  $('pencil').disabled = state.over;
+  $('pencil').classList.toggle('on', !!state.pencil);
+  $('pencil').setAttribute('aria-pressed', !!state.pencil);
+  $('game').classList.toggle('penciling', !!state.pencil && !state.over);
+  $('hint').hidden = pencilView;
+  $('keep').hidden = !pencilView;
+  $('erase').hidden = !pencilView || picked;
+  $('keep').disabled = $('erase').disabled = !drafts;
+  $('remove').hidden = !picked;
+  $('clear').hidden = pencilView || picked;
+  $('check').hidden = !state.challenge || state.over || pencilView;
   $('check').disabled = !isFull();
   $('mistakes').textContent = state.mistakes;
   $('hints').textContent = state.hints;
@@ -1000,13 +1179,14 @@ function clickCell(k) {
   const p = state.placed.get(k);
   if (p && p.locked) return;
   if (state.selTile !== null) return placeTile(state.selTile, k);
-  if (p) return takeBack(k);
+  if (p && state.selCell === k) return takeBack(k); // second tap removes
   state.selCell = state.selCell === k ? null : k;
+  if (p && state.selCell) say('Press Remove, or pick another number to swap.');
   render();
 }
 
 /* Unlocked placements as [cell, tile] pairs: one entry in the undo history. */
-const snapshot = () => [...state.placed].filter(([, p]) => !p.locked).map(([k, p]) => [k, p.tile]);
+const snapshot = () => [...state.placed].filter(([, p]) => !p.locked).map(([k, p]) => [k, p.tile, !!p.draft]);
 function remember() {
   state.history.push(snapshot());
   if (state.history.length > 300) state.history.shift();
@@ -1019,10 +1199,13 @@ function removeTile(k) {
   state.placed.delete(k);
 }
 
-function putTile(id, k, locked = false) {
+function putTile(id, k, locked = false, draft = false) {
   state.bank[id].used = true;
-  state.placed.set(k, { tile: id, locked });
+  state.placed.set(k, { tile: id, locked, draft });
 }
+
+const hasDrafts = () => [...state.placed.values()].some(p => p.draft);
+const usesDraft = eq => eq.keys.some(k => state.placed.get(k)?.draft);
 
 function takeBack(k) {
   remember();
@@ -1041,14 +1224,16 @@ function placeTile(id, k, from) {
   const before = solvedCount();
   if (from !== undefined) removeTile(from);
   removeTile(k);
-  putTile(id, k);
+  const draft = !!state.pencil;
+  putTile(id, k, false, draft);
   state.selTile = state.selCell = null;
   state.reveal = false;
 
-  const broken = !state.challenge &&
-    state.layout.equations.some(e => e.keys.includes(k) && eqStatus(e) === false);
+  // pencil numbers, and equations that still contain one, never count as mistakes
+  const broken = !state.challenge && !draft &&
+    state.layout.equations.some(e => e.keys.includes(k) && !usesDraft(e) && eqStatus(e) === false);
   if (broken) state.mistakes++;
-  say(broken ? 'That equation is not true. Tap the box to take the number back.' : '');
+  say(broken ? 'That equation is not true. Tap the box to change it.' : '');
   render();
   if (broken) shake(k);
   if (finishIfSolved()) return;
@@ -1058,7 +1243,44 @@ function placeTile(id, k, from) {
 
 function nudge() {
   if (!isFull()) return;
+  if (hasDrafts()) return say('All boxes are full. Press Keep to confirm your pencil numbers.');
   say(state.challenge ? 'All boxes are full. Press “Check answers”.' : 'Almost! Some equations are red. Swap those numbers.');
+}
+
+function togglePencil() {
+  if (state.over) return;
+  state.pencil = !state.pencil;
+  state.selTile = state.selCell = null;
+  say(state.pencil ? 'Pencil on. Try numbers freely: no mistakes are counted.' : 'Pencil off.');
+  render();
+}
+
+function keepDrafts() {
+  if (state.over || !hasDrafts()) return;
+  remember();
+  const kept = [...state.placed].filter(([, p]) => p.draft);
+  for (const [, p] of kept) p.draft = false;
+  const wrong = state.challenge ? [] : state.layout.equations.filter(e =>
+    eqStatus(e) === false && kept.some(([k]) => e.keys.includes(k)));
+  state.mistakes += wrong.length;
+  state.pencil = false;
+  state.selTile = state.selCell = null;
+  state.reveal = false;
+  say(wrong.length ? `Kept, but ${wrong.length} equation(s) are not true.` : 'Pencil numbers kept.');
+  render();
+  if (finishIfSolved()) return;
+  play(wrong.length ? 'bad' : 'good');
+  nudge();
+}
+
+function erasePencil() {
+  if (state.over || !hasDrafts()) return;
+  remember();
+  for (const [k, p] of [...state.placed]) if (p.draft) removeTile(k);
+  state.selTile = state.selCell = null;
+  state.reveal = false;
+  say('Pencil numbers erased.');
+  render();
 }
 
 function shake(k) {
@@ -1070,9 +1292,9 @@ function undo() {
   if (!state || state.over || !state.history.length) return;
   const previous = state.history.pop();
   [...state.placed.keys()].forEach(removeTile);
-  for (const [k, id] of previous) {
+  for (const [k, id, draft] of previous) {
     // boxes and numbers taken by a later hint stay with the hint
-    if (!state.placed.has(k) && !state.bank[id].used) putTile(id, k);
+    if (!state.placed.has(k) && !state.bank[id].used) putTile(id, k, false, !!draft);
   }
   state.selTile = state.selCell = null;
   state.reveal = false;
@@ -1112,13 +1334,13 @@ function giveHint() {
 
 /* Normal puzzles finish by themselves; Challenge waits for "Check answers". */
 function finishIfSolved() {
-  if (state.challenge || !allTrue()) return false;
+  if (state.challenge || hasDrafts() || !allTrue()) return false;
   win();
   return true;
 }
 
 function checkAnswers() {
-  if (state.over || !isFull()) return;
+  if (state.over || !isFull() || hasDrafts()) return;
   if (allTrue()) return win();
   const wrong = state.layout.equations.length - solvedCount();
   state.mistakes++;
@@ -1137,7 +1359,18 @@ function win() {
   dropSlot(state.mode);
 
   let note = '';
-  if (state.mode === 'daily') {
+  let stars = 0;
+  if (state.mode === 'level') {
+    stars = !state.hints && !state.mistakes ? 3 : state.hints <= 1 && state.mistakes <= 3 ? 2 : 1;
+    const old = solved[state.number];
+    solved[state.number] = {
+      stars: Math.max(stars, old?.stars ?? 0),
+      ms: Math.min(ms, old?.ms ?? Infinity),
+    };
+    save('campaign', solved);
+    note = old ? `Best for this level: ${formatTime(solved[state.number].ms)}`
+      : state.number < LEVEL_COUNT ? `Level ${state.number + 1} unlocked!` : 'You finished the last level!';
+  } else if (state.mode === 'daily') {
     if (dailyLog.date !== state.date) dailyLog = { date: state.date, results: [] };
     dailyLog.results.push({ level: state.level, ms, hints: state.hints, mistakes: state.mistakes, challenge: state.challenge });
     save('daily', dailyLog);
@@ -1158,9 +1391,13 @@ function win() {
   tick();
   render();
   const tries = state.challenge ? `${state.mistakes} failed check(s)` : `${state.mistakes} mistake(s)`;
-  $('endTitle').textContent = 'Puzzle solved!';
+  $('endTitle').textContent = state.mode === 'level' ? `Level ${state.number} complete!` : 'Puzzle solved!';
+  $('endStars').hidden = !stars;
+  $('endStars').innerHTML = starRow(stars);
+  $('endStars').setAttribute('aria-label', `${stars} of 3 stars`);
   $('endText').textContent = `Time ${formatTime(ms)} · ${tries} · ${state.hints} hint(s)\n${note}`;
-  $('again').textContent = $('doneNext').textContent = state.mode === 'daily' ? 'Play daily again' : 'Next puzzle';
+  $('again').textContent = $('doneNext').textContent = state.mode === 'daily' ? 'Play daily again' :
+    state.mode !== 'level' ? 'Next puzzle' : state.number < LEVEL_COUNT ? 'Next level' : 'All levels';
   $('overlay').hidden = false;
   play('win');
   confetti();
@@ -1290,7 +1527,23 @@ $('newgame').addEventListener('click', () => {
   stopConfetti();
   startPuzzle('random', state.level);
 });
-$('again').addEventListener('click', () => { stopConfetti(); startPuzzle(state.mode, state.level); });
+$('again').addEventListener('click', () => {
+  stopConfetti();
+  if (state.mode !== 'level') return startPuzzle(state.mode, state.level);
+  if (state.number < LEVEL_COUNT) return startLevel(state.number + 1);
+  showMenu();
+  showMap();
+});
+$('playLevel').addEventListener('click', () => startLevel(nextLevel()));
+$('openMap').addEventListener('click', showMap);
+$('mapBack').addEventListener('click', showMenu);
+$('prevPage').addEventListener('click', () => { mapPage--; renderMap(); });
+$('nextPage').addEventListener('click', () => { mapPage++; renderMap(); });
+$('resumeLevel').addEventListener('click', () => restore('level'));
+$('pencil').addEventListener('click', togglePencil);
+$('keep').addEventListener('click', keepDrafts);
+$('erase').addEventListener('click', erasePencil);
+$('remove').addEventListener('click', () => { if (state.selCell) takeBack(state.selCell); });
 $('viewBoard').addEventListener('click', () => {
   stopConfetti();
   $('overlay').hidden = true;
