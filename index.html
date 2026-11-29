@@ -909,6 +909,14 @@
   #rescue .ic { color: var(--red); }
   #time.frozen { color: #7fdcff; text-shadow: 0 0 8px rgba(127,220,255,.9); }
 
+  #powerSteps { list-style: none; display: grid; gap: 7px; margin: 0 0 14px; padding: 0; font-size: .82rem; line-height: 1.35; }
+  #powerSteps li { display: flex; align-items: center; gap: 9px; }
+  #powerSteps b { display: flex; align-items: center; justify-content: center; flex: none; width: 22px; height: 22px; border-radius: 50%; font-size: .74rem; color: var(--on-accent); background: var(--accent); }
+  .shop-grid.three .cost { margin-top: auto; padding: 4px 10px; border-radius: 14px; font-weight: 800; color: var(--on-accent); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  .shop-grid.three .cost .ic { color: inherit; }
+  #board .cell.revealed { position: relative; z-index: 2; animation: spot 1s ease-in-out 4; }
+  @keyframes spot { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,214,60,0); transform: scale(1); } 50% { box-shadow: 0 0 0 4px #ffd23c, 0 0 18px 8px rgba(255,214,60,.85); transform: scale(1.18); } }
+
   /* ---------- lucky wheel ---------- */
   .event-card.wheel-card { background: linear-gradient(120deg, #22b8cf, #0b7285 55%, #07485a); box-shadow: 0 6px 0 #043340, var(--shadow), inset 0 1px 0 rgba(255,255,255,.3); }
   .event-card.wheel-card small, .event-card.wheel-card > .ic { color: #d6f8ff; }
@@ -1303,8 +1311,9 @@
     </section>
     <section class="panel">
       <h2><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>Power-ups</h2>
+      <ol id="powerSteps"><li><b>1</b>Buy it here. It goes into your bag.</li><li><b>2</b>Open a level or Quick play puzzle.</li><li><b>3</b><span>Tap <strong>Boost</strong>, then <strong>Use</strong>.</span></li></ol>
       <div class="shop-grid three" id="shopPowers"></div>
-      <p class="note">Use them with the Boost button while playing. They are switched off for daily puzzles and shared challenges, so your comparisons stay fair.</p>
+      <p class="note">Boost is switched off for daily puzzles and shared challenges, so your comparisons stay fair.</p>
     </section>
     <section class="panel">
       <h2><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Themes</h2>
@@ -2749,14 +2758,19 @@ function fillBox() {
   putTile(tile.id, k, true);
   state.selTile = state.selCell = null;
   state.reveal = false;
-  return true;
+  return k;
 }
 
+const spotlight = k => document.querySelector(`#board [data-key="${k}"]`)?.classList.add('revealed');
+
 function giveHint() {
-  if (state.over || state.noHints || !fillBox()) return;
+  if (state.over || state.noHints) return;
+  const k = fillBox();
+  if (!k) return;
   state.hints++;
   say('One box filled for you.');
   render();
+  spotlight(k);
   if (!finishIfSolved()) { play('good'); nudge(); }
 }
 
@@ -3256,7 +3270,7 @@ function showChest() {
 const POWERS = {
   life:   { name: 'Extra life',   icon: 'heart',    price: 80, how: 'Allows one more mistake on this puzzle.' },
   freeze: { name: 'Time freeze',  icon: 'snow',     price: 60, how: 'Stops a countdown clock for 45 seconds.' },
-  reveal: { name: 'Reveal a box', icon: 'wand',     price: 50, how: 'Fills one box. It does not cost you a star.' },
+  reveal: { name: 'Reveal a box', icon: 'wand',     price: 50, how: 'Puts the right number in one empty box. No star lost. Tap a box first to choose it.' },
 };
 const FREEZE_MS = 45000, MAX_LIVES = 2, MAX_REVEALS = 3;
 const STARTER = 1; // everyone begins with one of each, to try them
@@ -3294,13 +3308,16 @@ function powerBlock(id) {
 async function buyPower(id) {
   const power = POWERS[id];
   if (coinBalance() < power.price) return;
-  if (!await ask(`Buy 1 ${power.name} for ${power.price} coins?`, 'Buy')) return;
+  if (!await ask(`Buy 1 ${power.name} for ${power.price} coins?\n\n${power.how}\nIt goes into your bag. You use it later, during a puzzle, with the Boost button.`, 'Buy')) return;
   if (coinBalance() < power.price) return;
   powerLog.bought[id] = counter(powerLog.bought, id) + 1;
   save('powers', powerLog);
   play('good');
-  if ($('game').hidden) renderMenu(); else renderBoost();
   setTimeout(sync, 0);
+  if (!$('game').hidden) return renderBoost(); // the Use button is right there
+  renderMenu();
+  const level = nextLevel();
+  if (await ask(`Added to your bag. You now have ${stock(id)} × ${power.name}.\n\nTo use it: open a puzzle, tap Boost, then Use.`, `Play level ${level}`, 'Stay in Shop')) startLevel(level);
 }
 
 const spendPower = id => {
@@ -3312,6 +3329,7 @@ const spendPower = id => {
 function usePower(id) {
   if (!stock(id) || powerBlock(id)) return;
   closeBoost();
+  if (id === 'reveal' && ![...state.blanks].some(k => !state.placed.get(k)?.locked)) return;
   spendPower(id);
   if (id === 'life') {
     state.lives = (state.lives || 0) + 1;
@@ -3329,10 +3347,12 @@ function usePower(id) {
     tick();
     render();
   } else {
+    const k = fillBox();
+    if (!k) return;
     state.reveals = (state.reveals || 0) + 1;
-    fillBox();
-    say('One box revealed. Your stars are safe.');
+    say(`Revealed ${state.layout.cells.get(k).value} in the glowing box. Your stars are safe.`);
     render();
+    spotlight(k);
     if (!finishIfSolved()) { play('good'); nudge(); }
   }
 }
@@ -3395,9 +3415,10 @@ function renderPowerShop() {
     const btn = document.createElement('button');
     btn.className = 'shop-item';
     btn.disabled = coinBalance() < power.price;
-    btn.innerHTML = `<span class="badge">${icon(power.icon)}</span><b></b><small class="have"></small><small class="cost">${icon('coin')}<span>${power.price}</span></small>`;
+    btn.innerHTML = `<span class="badge">${icon(power.icon)}</span><b></b><small class="have"></small><small class="cost"><span>Buy</span>${icon('coin')}<span>${power.price}</span></small>`;
     btn.querySelector('b').textContent = power.name;
-    btn.querySelector('.have').textContent = `You have ${stock(id)}`;
+    btn.querySelector('.have').textContent = `In your bag: ${stock(id)}`;
+    btn.setAttribute('aria-label', `Buy ${power.name} for ${power.price} coins. In your bag: ${stock(id)}`);
     btn.title = power.how;
     btn.addEventListener('click', () => buyPower(id));
     return btn;
