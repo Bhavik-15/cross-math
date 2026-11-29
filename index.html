@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Cross Math Puzzle</title>
-<meta name="description" content="A cross math puzzle game with 500 levels.">
+<meta name="description" content="A cross math puzzle game with 2,000 levels.">
 <meta name="apple-mobile-web-app-title" content="Cross Math">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -331,6 +331,43 @@
   .tile small { color: var(--muted); font-size: .78rem; line-height: 1.35; }
   #dailyLevel { margin: 10px 0 4px; text-align: center; }
 
+  /* ---------- weekly event ---------- */
+  .chapters { gap: 6px; }
+  .chapters .opt { min-width: 0; padding-left: 0; padding-right: 0; }
+  @media (max-width: 360px) { .chapters .opt { font-size: .68rem; letter-spacing: -.03em; } .chapters small { font-size: .6rem; letter-spacing: 0; } }
+  #pageLabel { min-height: 44px; padding: 0 14px; font-weight: 700; border-radius: 12px; }
+  #time.urgent { color: var(--red); }
+  .event-card { display: flex; align-items: center; gap: 13px; width: 100%; padding: 13px 14px; text-align: left; border-radius: 20px; border: 1px solid var(--accent); background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 26%, var(--panel)), var(--panel) 70%); box-shadow: var(--shadow); }
+  .event-card .grow { display: block; line-height: 1.35; }
+  .event-card small { display: block; font-size: .73rem; color: var(--muted); }
+  .event-card b { display: block; font-size: 1.12rem; }
+  .mini-track { display: block; height: 4px; margin: 5px 0 3px; border-radius: 4px; background: var(--soft); overflow: hidden; }
+  .mini-track i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+  .event-badge { display: flex; flex: none; padding: 11px; border-radius: 16px; color: var(--on-accent); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  .event-badge .ic { width: 24px; height: 24px; }
+  .event-hero { display: flex; flex-direction: column; align-items: center; text-align: center; background: linear-gradient(170deg, color-mix(in srgb, var(--accent) 18%, var(--panel)), var(--panel) 60%); }
+  .event-hero .event-badge.big { padding: 16px; border-radius: 22px; }
+  .event-hero .event-badge.big .ic { width: 34px; height: 34px; }
+  .panel.event-hero h2.event-name { margin: 12px 0 6px; font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: 1.6rem; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  .chip { padding: 3px 12px; border-radius: 20px; border: 1px solid var(--line); background: var(--soft); font-size: .76rem; font-weight: 700; }
+  .event-hero .note { margin: 10px 0; }
+  .event-hero .track { width: 100%; }
+  #stagePath { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .stage-node { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 76px; border-radius: 16px; background: var(--soft); border: 1px solid var(--line); }
+  .stage-node:disabled { opacity: .5; }
+  .stage-node.done { opacity: 1; border-color: var(--green); background: var(--green-bg); }
+  .stage-node.next { border: 2px solid var(--accent); }
+  .stage-node b { font-size: 1.1rem; }
+  .stage-node small { font-size: .62rem; color: var(--muted); }
+  .stage-node .ic { width: 12px; height: 12px; }
+  #eventBoard { list-style: none; display: grid; gap: 8px; margin-bottom: 10px; }
+  #eventBoard li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--soft); }
+  #eventBoard li.lead { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+  #eventBoard .rank { display: flex; justify-content: center; width: 24px; font-weight: 800; color: var(--accent); }
+  #eventBoard b, #eventBoard small { display: block; }
+  #eventBoard small { color: var(--muted); font-size: .76rem; }
+  #eventBoard strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+
   /* ---------- result dialog ---------- */
   .overlay { position: fixed; inset: 0; z-index: 30; display: flex; overflow: auto; padding: 20px; background: rgba(5,8,18,.68); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .modal { margin: auto; width: 100%; max-width: 380px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 26px; padding: 26px 22px 20px; box-shadow: 0 30px 70px -20px rgba(0,0,0,.65); animation: rise .35s ease-out; }
@@ -406,6 +443,7 @@
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.500 11L12 4l8.500 7"/><path d="M5.500 9.500V20h5v-5.500h3V20h5V9.500"/></symbol>
   <symbol id="i-play-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.800"/><path d="M10 8.500v7l5.500-3.500z" fill="currentColor"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4.500H5.500v15H10M15 8l4 4-4 4M19 12H9.500"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.500L4.500 13.500H11l-1 8 8.500-11H12z"/></symbol>
 </svg>
 
 <main id="login" hidden>
@@ -453,10 +491,21 @@
       </section>
     <button id="resumeLevel" class="resume" hidden></button>
     <button id="resumeShared" class="resume" hidden></button>
+    <button id="resumeEvent" class="resume" hidden></button>
     <button id="resume" class="resume" hidden></button>
     <button id="resumeDaily" class="resume" hidden></button>
+    <button class="event-card" id="eventCard">
+      <span class="event-badge"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+      <span class="grow">
+        <small>Weekly event · <span class="event-left"></span></small>
+        <b class="event-name"></b>
+        <span class="mini-track"><i id="eventTeaserBar"></i></span>
+        <small id="eventTeaser"></small>
+      </span>
+      <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>
+    </button>
     <section class="panel hero-card">
-        <h2><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>500 levels<span id="levelCount"></span></h2>
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>2,000 levels<span id="levelCount"></span></h2>
         <p class="big-number"><small>Up next</small><b id="nextNumber"></b><span id="nextKind"></span></p>
         <div class="track"><div id="levelProgress" class="fill"></div></div>
         <p class="note" id="starTotal"></p>
@@ -477,7 +526,7 @@
     <div id="levelGrid"></div>
     <div class="pager">
       <button class="icon-btn" id="prevPage" aria-label="Earlier levels"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
-      <span id="pageLabel"></span>
+      <button id="pageLabel" title="Jump to your level"></button>
       <button class="icon-btn" id="nextPage" aria-label="Later levels"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
   </div>
@@ -598,13 +647,35 @@
           <li>Share result sends your score with a link to the same puzzle. A shared level you haven't unlocked yet can be played, but it doesn't change your level progress.</li>
           <li>Our scoreboard: your sign-in syncs finished levels, best times, streaks and achievements. Opening Scores fetches the latest synced scores. Unfinished puzzles and settings stay on each device.</li>
           <li>Daily streak: solve at least one Daily puzzle on each day to keep it going.</li>
-          <li>A surprise note unlocks for every 25 levels you solve.</li>
+          <li>A surprise note unlocks every 25 levels up to 500, then every 100 levels.</li>
+          <li>Weekly event: a new theme each Monday with 10 stages, the same for both of you. Each stage scores once: 100 points, plus 40 per star, plus up to 100 for speed. A stage you fail can be tried again. Event puzzles don't change level progress.</li>
           <li>Undo takes back your last move. Hints can't be undone.</li>
           <li>The whole puzzle always fits on your screen. It may turn sideways to make the tiles bigger.</li>
           <li>Your puzzle saves automatically if your browser allows it. The timer stops while you're away.</li>
           <li>Daily puzzle: the same date and difficulty give the same puzzle on the same version of the game.</li>
         </ul>
       </details>
+  </div>
+
+  <div class="view" id="view-event" hidden>
+    <section class="panel event-hero">
+      <span class="event-badge big"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+      <h2 class="event-name"></h2>
+      <p class="chip"><span class="event-left"></span></p>
+      <p class="note" id="eventRule"></p>
+      <div class="track"><div id="eventBar" class="fill"></div></div>
+      <p class="note" id="eventSummary"></p>
+      <button class="primary" id="eventPlay"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
+    </section>
+    <section class="panel">
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Stages<span id="trophyCount"></span></h2>
+      <div id="stagePath"></div>
+    </section>
+    <section class="panel">
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>This week's race</h2>
+      <ol id="eventBoard"></ol>
+      <p class="note">Each stage scores once. Your partner's score updates when it syncs.</p>
+    </section>
   </div>
 
   <nav class="tabbar" aria-label="Sections">
@@ -964,10 +1035,12 @@ function generatePuzzle(level, seed, cfg = LEVELS[level]) {
   for (let i = 0; i < 150; i++) {
     const next = buildLayout(cfg, triples);
     // prefer more equations, then getting the wanted number of long ones
-    const score = l => l.equations.length * 100 +
+    // a themed puzzle can also favour one sign, such as × for the times-table event
+    const favoured = l => cfg.favour ? l.equations.filter(e => e.ops.includes(cfg.favour)).length : 0;
+    const score = l => l.equations.length * 100 + favoured(l) * 10 +
       Math.min(l.equations.filter(e => e.keys.length === 4).length, Math.round(cfg.equations * (cfg.long || 0)));
     if (!layout || score(next) > score(layout)) layout = next;
-    if (score(layout) >= cfg.equations * 100 + Math.round(cfg.equations * (cfg.long || 0))) break;
+    if (!cfg.favour && score(layout) >= cfg.equations * 100 + Math.round(cfg.equations * (cfg.long || 0))) break;
   }
   const numberKeys = shuffle([...layout.cells.keys()].filter(k => layout.cells.get(k).type === 'num'));
   const target = Math.round(numberKeys.length * cfg.hide);
@@ -998,14 +1071,20 @@ function generatePuzzle(level, seed, cfg = LEVELS[level]) {
 }
 /* 500 numbered levels. Each is built from its number, so nothing has to be stored.
    Changing these recipes or the generator changes what the levels look like. */
-const LEVEL_COUNT = 500;
+const LEVEL_COUNT = 2000;
 const CHAPTERS = [
   { level: 'easy',   from: 1,   to: 100, equations: [6, 9],   hide: [0.48, 0.62], doubles: [0.25, 0.5] },
   { level: 'medium', from: 101, to: 250, equations: [8, 10],  hide: [0.55, 0.64], doubles: [0.4, 0.6],   long: [0.1, 0.25], longFrom: 176 },
   { level: 'hard',   from: 251, to: 400, equations: [9, 11],  hide: [0.58, 0.66], doubles: [0.55, 0.75], long: [0.2, 0.35] },
   { level: 'expert', from: 401, to: 500, equations: [11, 13], hide: [0.62, 0.7],  doubles: [0.65, 0.85], long: [0.4, 0.55] },
+  // beyond 500 the board stays phone-sized; more is hidden and more equations are long
+  { level: 'expert', name: 'Master',      from: 501,  to: 800,  equations: [11, 13], hide: [0.64, 0.72], doubles: [0.72, 0.86], long: [0.46, 0.58] },
+  { level: 'expert', name: 'Grandmaster', from: 801,  to: 1200, equations: [12, 13], hide: [0.67, 0.74], doubles: [0.78, 0.9],  long: [0.52, 0.64] },
+  { level: 'expert', name: 'Legend',      from: 1201, to: 1600, equations: [12, 13], hide: [0.69, 0.76], doubles: [0.82, 0.92], long: [0.58, 0.7] },
+  { level: 'expert', name: 'Mythic',      from: 1601, to: 2000, equations: [12, 13], hide: [0.71, 0.78], doubles: [0.86, 0.95], long: [0.64, 0.76] },
 ];
 const chapterOf = n => CHAPTERS.find(c => n <= c.to);
+const chapterName = ch => ch.name || LEVELS[ch.level].name;
 
 function generateLevel(n) {
   const ch = chapterOf(n);
@@ -1024,6 +1103,38 @@ function generateLevel(n) {
     cfg.long = a + (b - a) * (n - longFrom) / (ch.to - longFrom);
   }
   return generatePuzzle(ch.level, 'level-v3-' + n, cfg);
+}
+
+/* ---------- weekly events: a new theme every Monday ---------- */
+const EVENT_STAGES = 10;
+const EVENT_THEMES = [
+  { id: 'rush',    name: 'Speed Rush',          rule: 'Beat the clock. When time runs out, the stage restarts.', timed: true },
+  { id: 'perfect', name: 'Perfect Run',         rule: 'One mistake ends the stage. Think before you place.', mistakes: 1 },
+  { id: 'blind',   name: 'No Colour Clues',     rule: 'Every stage is in Challenge mode. Check your answers at the end.', challenge: true },
+  { id: 'long',    name: 'Long Equation Fest',  rule: 'Most equations have three numbers. Remember: × and ÷ first.', recipe: { long: 0.7 } },
+  { id: 'times',   name: 'Times Table Party',   rule: 'Lots of multiplication.', recipe: { ops: ['×', '×', '×', '+', '-'], long: 0.2, favour: '×' } },
+];
+
+const dateText = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+/* An event week is named after its Monday (device's local date). */
+function weekOf(now) {
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
+  return dateText(monday);
+}
+function themeOf(week) {
+  const [y, m, d] = week.split('-').map(Number);
+  const number = Math.floor(Date.UTC(y, m - 1, d) / 604800000);
+  return EVENT_THEMES[number % EVENT_THEMES.length];
+}
+/* Stages 1-3 are Medium, 4-7 Hard, 8-10 Expert. */
+const stageLevel = stage => stage <= 3 ? 'medium' : stage <= 7 ? 'hard' : 'expert';
+
+function generateEvent(week, stage) {
+  const level = stageLevel(stage), theme = themeOf(week);
+  const cfg = { ...LEVELS[level], ...theme.recipe };
+  // the times-table party needs a × sign, even on its easier stages
+  if (theme.id === 'long' || theme.id === 'times') cfg.equations = Math.min(cfg.equations, 11);
+  return generatePuzzle(level, `event-v1-${week}-${stage}`, cfg);
 }
 /* ENGINE-END */
 
@@ -1051,7 +1162,8 @@ const best = load('best', {});
 let dailyLog = load('daily', { date: '', results: [] });
 const solved = load('campaign', {}); // level number -> { stars, ms }
 // In-memory copies keep Resume working even when storage is blocked.
-const slots = { random: load('save.random', null), daily: load('save.daily', null), level: load('save.level', null), shared: load('save.shared', null) };
+const slots = { random: load('save.random', null), daily: load('save.daily', null), level: load('save.level', null), shared: load('save.shared', null), event: load('save.event', null) };
+const eventLog = load('events', {}); // week -> { stage: { points, ms, stars } }
 
 const isOpen = n => n === 1 || !!solved[n] || !!solved[n - 1];
 function nextLevel() {
@@ -1076,7 +1188,16 @@ function pauseClock() {
 function runClock() {
   if (state && !state.over && !state.since && !$('game').hidden && !document.hidden) state.since = Date.now();
 }
-function tick() { if (state) $('time').textContent = formatTime(elapsed()); }
+function tick() {
+  if (!state) return;
+  const timed = state.limit > 0;
+  $('time').textContent = formatTime(timed ? Math.max(0, state.limit - elapsed() + 999) : elapsed());
+  $('time').classList.toggle('urgent', timed && !state.over && state.limit - elapsed() < 30000);
+  if (timed && !state.over && state.since && elapsed() >= state.limit && !$('game').hidden) {
+    answerAsk?.(false);
+    lose('Time is up.\nTry the same puzzle again from the start.');
+  }
+}
 
 /* ---------- save and resume ---------- */
 function persist() {
@@ -1088,6 +1209,7 @@ function persist() {
     layout: { ...layout, cells: [...layout.cells] },
     blanks: [...state.blanks], bank: state.bank, placed: [...state.placed], history: state.history,
     mistakes: state.mistakes, hints: state.hints, elapsed: elapsed(),
+    maxMistakes: state.maxMistakes, limit: state.limit,
   };
   slots[state.mode] = data;
   save('save.' + state.mode, data);
@@ -1111,7 +1233,8 @@ function restore(mode) {
       history: [...d.history],
       selTile: null, selCell: null, since: null, over: false, reveal: false,
       // puzzles saved before the limit existed still get one more chance
-      mistakes: Math.min(d.mistakes, MAX_MISTAKES - 1),
+      maxMistakes: d.maxMistakes || MAX_MISTAKES, limit: d.limit || 0,
+      mistakes: Math.min(d.mistakes, (d.maxMistakes || MAX_MISTAKES) - 1),
     };
     showGame('Welcome back! Your puzzle is just as you left it.');
   } catch {
@@ -1129,6 +1252,7 @@ const hasProgress = d => !!d && (d.placed.length > 0 || d.hints > 0);
 /* A "source" is all that is needed to build the same puzzle again, here or on another phone. */
 function puzzleFrom(source) {
   if (source.kind === 'level') return generateLevel(source.number);
+  if (source.kind === 'event') return generateEvent(source.week, source.stage);
   return generatePuzzle(source.level, source.kind === 'daily' ? source.date + ' ' + source.level : source.seed);
 }
 const newSeed = () => 'q-' + Math.random().toString(36).slice(2, 10).padEnd(8, '0');
@@ -1144,6 +1268,7 @@ function startPuzzle(mode, level, number, shared) {
   state = {
     level, mode, date, number, source, rival: shared?.rival || null, pencil: false,
     challenge: shared ? shared.challenge : settings.challenge, layout, blanks, bank,
+    maxMistakes: shared?.maxMistakes || MAX_MISTAKES, limit: shared?.timed ? timeLimit(blanks.size) : 0,
     placed: new Map(),   // cell key -> { tile, locked }
     history: [],         // earlier unlocked placements, for undo
     selTile: null, selCell: null,
@@ -1184,7 +1309,7 @@ function showMap() {
 }
 
 /* ---------- home sections ---------- */
-const TABS = { home: 'Cross Math', levels: 'Levels', play: 'Play', scores: 'Scores', awards: 'Awards', profile: 'Profile' };
+const TABS = { home: 'Cross Math', levels: 'Levels', play: 'Play', scores: 'Scores', awards: 'Awards', profile: 'Profile', event: 'Weekly event' };
 let tab = 'home', lastTab = 'home';
 
 function applyTab() {
@@ -1200,12 +1325,13 @@ function applyTab() {
 
 function showTab(name) {
   if (name !== 'profile') lastTab = name;
+  if (name === 'event') renderEvent();
   if (name === 'levels' && tab !== 'levels') mapPage = Math.floor((nextLevel() - 1) / PER_PAGE);
   tab = name;
   applyTab();
   window.scrollTo(0, 0);
   // fetch the other player's latest scores; the pause avoids repeats when tabs are flicked
-  if (name === 'scores' && Date.now() - lastSync > 10000) sync();
+  if ((name === 'scores' || name === 'event') && Date.now() - lastSync > 10000) sync();
 }
 
 function renderMap() {
@@ -1217,7 +1343,7 @@ function renderMap() {
   $('chapters').replaceChildren(...CHAPTERS.map(ch => {
     const btn = document.createElement('button');
     btn.className = 'opt' + (chapterOf(first) === ch ? ' on' : '');
-    btn.innerHTML = `${LEVELS[ch.level].name}<small>${ch.from}–${ch.to}</small>`;
+    btn.innerHTML = `${chapterName(ch)}<small>${ch.from}–${ch.to}</small>`;
     btn.addEventListener('click', () => { mapPage = (ch.from - 1) / PER_PAGE; renderMap(); });
     return btn;
   }));
@@ -1247,7 +1373,8 @@ function showGame(message) {
   $('subtitle').textContent = [
     state.mode === 'shared' ? 'Shared challenge' :
     state.mode === 'daily' ? `Daily puzzle · ${niceDate(state.date)}` :
-      state.mode === 'level' ? LEVELS[state.level].name : 'Cross Math',
+      state.mode === 'level' ? chapterName(chapterOf(state.number)) :
+      state.mode === 'event' ? themeOf(state.source.week).name : 'Cross Math',
     state.challenge ? 'Challenge' : '',
   ].filter(Boolean).join(' · ');
   document.body.classList.add('playing');
@@ -1301,7 +1428,7 @@ function showPassword(visible) {
 
 function renderMenu() {
   if (slots.daily && slots.daily.date !== today()) dropSlot('daily');
-  for (const [id, mode, label] of [['resumeLevel', 'level', 'Resume level'], ['resumeShared', 'shared', 'Resume shared challenge'], ['resume', 'random', 'Resume puzzle'], ['resumeDaily', 'daily', 'Resume daily puzzle']]) {
+  for (const [id, mode, label] of [['resumeLevel', 'level', 'Resume level'], ['resumeShared', 'shared', 'Resume shared challenge'], ['resumeEvent', 'event', 'Resume event stage'], ['resume', 'random', 'Resume puzzle'], ['resumeDaily', 'daily', 'Resume daily puzzle']]) {
     const d = slots[mode];
     $(id).hidden = !d;
     if (d) {
@@ -1317,9 +1444,10 @@ function renderMenu() {
   $('playLevel').querySelector('span').textContent = `Play level ${nextLevel()}`;
   const upNext = nextLevel();
   $('nextNumber').textContent = upNext;
-  $('nextKind').textContent = LEVELS[chapterOf(upNext).level].name;
+  $('nextKind').textContent = chapterName(chapterOf(upNext));
   $('dailyLevel').textContent = `Today’s puzzle uses the difficulty chosen under Quick play: ${LEVELS[settings.level].name}.`;
   $('todayDate').textContent = niceDate(today());
+  renderEvent();
   renderExtras();
   const run = streaks();
   $('homeStreak').textContent = run.playedToday ? `Done today · ${run.now}-day streak` : run.now ? `Keep your ${run.now}-day streak` : 'New one every day';
@@ -1561,7 +1689,7 @@ function render() {
   $('clear').hidden = pencilView || picked;
   $('check').hidden = !state.challenge || state.over || pencilView;
   $('check').disabled = !isFull();
-  $('mistakes').textContent = `${state.mistakes}/${MAX_MISTAKES}`;
+  $('mistakes').textContent = `${state.mistakes}/${state.maxMistakes}`;
   $('hints').textContent = state.hints;
   sizeBoard();
   persist();
@@ -1781,7 +1909,7 @@ function checkAnswers() {
 }
 
 function chancesLeft() {
-  const left = MAX_MISTAKES - state.mistakes;
+  const left = state.maxMistakes - state.mistakes;
   return left === 1 ? 'Last chance!' : `${left} chances left.`;
 }
 
@@ -1794,7 +1922,13 @@ function showResultCard(lost) {
 }
 
 function loseIfOut() {
-  if (state.over || state.mistakes < MAX_MISTAKES) return false;
+  if (state.over || state.mistakes < state.maxMistakes) return false;
+  const n = state.maxMistakes;
+  return lose(`You made ${n} mistake${n > 1 ? 's' : ''}.\nTry the same puzzle again from the start.`);
+}
+
+function lose(reason) {
+  if (state.over) return false;
   state.elapsed = elapsed();
   state.since = null;
   state.over = state.failed = true;
@@ -1807,7 +1941,7 @@ function loseIfOut() {
   showResultCard(true);
   $('endTitle').textContent = 'Game over';
   $('endStars').hidden = true;
-  $('endText').textContent = `You made ${MAX_MISTAKES} mistakes.\nTry the same puzzle again from the start.`;
+  $('endText').textContent = reason;
   $('again').textContent = $('doneNext').textContent = 'Try again';
   $('overlay').hidden = false;
   play('bad');
@@ -1846,7 +1980,7 @@ function win() {
     };
     save('campaign', solved);
     const count = Object.keys(solved).length;
-    if (!old && count % NOTE_EVERY === 0) surprise = NOTES[count / NOTE_EVERY - 1];
+    if (!old) surprise = NOTES.find((_, i) => noteAt(i) === count) || null;
     note = old ? `Best for this level: ${formatTime(solved[state.number].ms)}`
       : state.number < LEVEL_COUNT ? `Level ${state.number + 1} unlocked!` : 'You finished the last level!';
   } else if (state.mode === 'daily') {
@@ -1855,6 +1989,17 @@ function win() {
     save('daily', dailyLog);
     if (!days.includes(state.date)) { days.push(state.date); save('days', days); }
     note = `That is daily solve number ${dailyLog.results.length}. Compare times on the Play tab.`;
+  } else if (state.mode === 'event') {
+    stars = rating;
+    const { week, stage } = state.source;
+    const done = eventLog[week] ??= {};
+    if (!done[stage]) {
+      const points = 100 + 40 * rating + Math.max(0, 100 - Math.floor(ms / 6000));
+      done[stage] = { points, ms: Math.round(ms), stars: rating };
+      save('events', eventLog);
+      note = `+${points} event points · ${eventTotal(done).points} this week`;
+      if (eventTotal(done).stages === EVENT_STAGES) note += '\nAll stages cleared. The trophy is yours!';
+    } else note = 'This stage already counted.';
   } else if (state.mode === 'shared') {
     stars = rating;
     note = 'Shared challenges don’t change your level progress.';
@@ -1892,8 +2037,9 @@ function win() {
   if (state.rival) addExtra('share', 'You and your challenger', compareWith(state.rival, result));
   for (const award of earned) addExtra('medal', 'Achievement unlocked', award.name);
   if (surprise) addExtra('heart', 'A surprise note for you', surprise);
-  $('share').hidden = false;
+  $('share').hidden = state.mode === 'event'; // event puzzles have no share link
   $('again').textContent = $('doneNext').textContent = state.mode === 'daily' ? 'Play daily again' :
+    state.mode === 'event' ? (eventTotal(eventLog[state.source.week]).stages < EVENT_STAGES && state.source.week === weekOf(new Date()) ? 'Next stage' : 'Back to event') :
     state.mode === 'shared' ? 'Back to menu' : state.mode !== 'level' ? 'Next puzzle' : state.number < LEVEL_COUNT ? 'Next level' : 'All levels';
   $('overlay').hidden = false;
   play('win');
@@ -1922,6 +2068,104 @@ function streaks(list = days) {
   return { now, longest, playedToday: set.has(today()) };
 }
 
+/* ---------- weekly event ---------- */
+function eventTotal(done) {
+  const list = Object.values(done || {});
+  return {
+    stages: list.length,
+    points: list.reduce((sum, r) => sum + r.points, 0),
+    stars: list.reduce((sum, r) => sum + r.stars, 0),
+  };
+}
+const trophies = () => Object.values(eventLog).filter(done => Object.keys(done).length >= EVENT_STAGES).length;
+const nextStage = week => {
+  for (let i = 1; i <= EVENT_STAGES; i++) if (!eventLog[week]?.[i]) return i;
+  return 0; // all cleared
+};
+/* time allowed on a timed stage: a base, plus more for every empty box */
+const timeLimit = blanks => (60 + blanks * 15) * 1000;
+
+function timeLeftText() {
+  const now = new Date();
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7 - (now.getDay() + 6) % 7);
+  const minutes = Math.max(1, Math.ceil((end - now) / 60000));
+  if (minutes >= 2880) return `${Math.floor(minutes / 1440)} days left`;
+  if (minutes >= 60) return `${Math.floor(minutes / 60)} hours left`;
+  return `${minutes} minutes left`;
+}
+
+async function startEvent() {
+  const week = weekOf(new Date()), stage = nextStage(week);
+  if (!stage) { showMenu(); return showTab('event'); }
+  const saved = slots.event;
+  if (saved && saved.source?.week === week && saved.source.stage === stage) return restore('event');
+  const theme = themeOf(week), source = { kind: 'event', week, stage };
+  startPuzzle('event', stageLevel(stage), undefined, {
+    source, challenge: !!theme.challenge, maxMistakes: theme.mistakes,
+    // the limit depends on the puzzle, so it is filled in once the puzzle exists
+    timed: !!theme.timed,
+  });
+}
+
+function renderEvent() {
+  const week = weekOf(new Date()), theme = themeOf(week), done = eventLog[week] || {};
+  if (slots.event && slots.event.source?.week !== week) dropSlot('event'); // that event has ended
+  const total = eventTotal(done), stage = nextStage(week);
+  for (const el of document.querySelectorAll('.event-name')) el.textContent = theme.name;
+  for (const el of document.querySelectorAll('.event-left')) el.textContent = timeLeftText();
+  $('eventRule').textContent = theme.rule;
+  $('eventSummary').textContent = `${total.stages} of ${EVENT_STAGES} stages · ${total.points} points`;
+  $('eventBar').style.width = (100 * total.stages / EVENT_STAGES) + '%';
+  $('eventTeaser').textContent = `${total.stages}/${EVENT_STAGES} stages · ${total.points} points`;
+  $('eventTeaserBar').style.width = $('eventBar').style.width;
+  const label = !stage ? 'Trophy won' : slots.event?.source?.stage === stage ? `Resume stage ${stage}` : `Play stage ${stage}`;
+  $('eventPlay').querySelector('span').textContent = label;
+  $('eventPlay').disabled = !stage;
+  $('trophyCount').textContent = trophies() ? `Trophies: ${trophies()}` : '';
+
+  $('stagePath').replaceChildren(...Array.from({ length: EVENT_STAGES }, (_, i) => {
+    const n = i + 1, r = done[n], btn = document.createElement('button');
+    btn.className = 'stage-node' + (r ? ' done' : n === stage ? ' next' : '');
+    btn.disabled = n !== stage;
+    btn.innerHTML = `<b>${n}</b><span class="stars">${r ? starRow(r.stars) : n === stage ? '' : icon('lock')}</span><small></small>`;
+    btn.querySelector('small').textContent = r ? r.points + ' pts' : LEVELS[stageLevel(n)].name;
+    btn.addEventListener('click', startEvent);
+    return btn;
+  }));
+
+  // the two of you, side by side
+  const players = [{ name: session?.name || 'You', done }];
+  const other = session && board.find(p => p.uid !== session.uid);
+  if (other) players.push({ name: other.name, done: cleanEvents(other.data?.events)[week] || {} });
+  const ranked = players.map(p => ({ name: p.name, ...eventTotal(p.done) })).sort((a, b) => b.points - a.points);
+  $('eventBoard').replaceChildren(...ranked.map((p, i) => {
+    const li = document.createElement('li');
+    if (i === 0 && p.points > 0 && (ranked.length < 2 || p.points > ranked[1].points)) li.className = 'lead';
+    li.innerHTML = '<span class="rank"></span><span class="grow"><b></b><small></small></span><strong></strong>';
+    li.querySelector('.rank').innerHTML = li.className ? icon('trophy') : String(i + 1);
+    li.querySelector('b').textContent = p.name;
+    li.querySelector('small').textContent = `${p.stages}/${EVENT_STAGES} stages · ${p.stars} stars`;
+    li.querySelector('strong').textContent = p.points;
+    return li;
+  }));
+}
+
+/* event results from storage, a backup or the other phone: keep only sensible ones */
+function cleanEvents(data) {
+  const out = {};
+  for (const [week, stages] of Object.entries(data && typeof data === 'object' ? data : {}).slice(-60)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(week) || !stages || typeof stages !== 'object') continue;
+    for (let n = 1; n <= EVENT_STAGES; n++) {
+      const r = stages[n];
+      if (r && Number.isInteger(r.points) && r.points >= 0 && r.points <= 320 &&
+          [1, 2, 3].includes(r.stars) && Number.isFinite(r.ms) && r.ms >= 0) {
+        (out[week] ??= {})[n] = { points: r.points, ms: r.ms, stars: r.stars };
+      }
+    }
+  }
+  return out;
+}
+
 /* ---------- achievements ---------- */
 const tally = Object.assign({ wins: 0, expert: 0, challenge: 0, rivals: 0 }, load('tally', {}));
 const awards = load('awards', {}); // id -> date earned
@@ -1935,7 +2179,11 @@ const AWARDS = [
   { id: 'l25',       name: 'Warming up',       how: 'Solve 25 levels',                  got: () => levelsDone() >= 25 },
   { id: 'l100',      name: 'Century',          how: 'Solve 100 levels',                 got: () => levelsDone() >= 100 },
   { id: 'l250',      name: 'Halfway hero',     how: 'Solve 250 levels',                 got: () => levelsDone() >= 250 },
-  { id: 'l500',      name: 'Grand master',     how: 'Solve all 500 levels',             got: () => levelsDone() >= LEVEL_COUNT },
+  { id: 'l500',      name: 'Grand master',     how: 'Solve 500 levels',                 got: () => levelsDone() >= 500 },
+  { id: 'l1000',     name: 'One thousand',     how: 'Solve 1,000 levels',               got: () => levelsDone() >= 1000 },
+  { id: 'l2000',     name: 'Mythic',           how: 'Solve all 2,000 levels',           got: () => levelsDone() >= LEVEL_COUNT },
+  { id: 'event1',    name: 'Event champion',   how: 'Finish all stages of a weekly event', got: () => trophies() >= 1 },
+  { id: 'event5',    name: 'Trophy shelf',     how: 'Finish 5 weekly events',           got: () => trophies() >= 5 },
   { id: 'expert',    name: 'First Expert win', how: 'Solve an Expert puzzle',           got: () => tally.expert > 0 || !!best.expert || best.expert === 0 || best['expert-challenge'] !== undefined || Object.keys(solved).some(n => n > 400) },
   { id: 'challenge', name: 'No colours needed', how: 'Win in Challenge mode',           got: () => tally.challenge > 0 || Object.keys(best).some(k => k.endsWith('-challenge')) },
   { id: 'streak3',   name: 'Three in a row',   how: 'A 3-day daily streak',             got: () => streaks().longest >= 3 },
@@ -1951,7 +2199,7 @@ function grantAwards() {
 }
 
 /* ---------- surprise notes (no names: this game is public) ---------- */
-const NOTE_EVERY = 25;
+const noteAt = i => i < 20 ? (i + 1) * 25 : 500 + (i - 19) * 100; // levels needed for note i
 const NOTES = [
   '25 levels down. You two make a great team, even when you are competing.',
   'Fifty! Time for a snack break together.',
@@ -1973,6 +2221,21 @@ const NOTES = [
   '450 solved. What a journey you have shared.',
   'Almost at the summit. Keep going, side by side.',
   'All 500! You did it. Now go celebrate properly, together.',
+  '600 levels. The adventure did not end at 500, and neither does the fun.',
+  'Seven hundred! Surprise each other with a favourite treat.',
+  '800 solved. Grandmaster country. Take a deep breath together.',
+  'Nine hundred. Tell each other your happiest memory from this month.',
+  'ONE THOUSAND LEVELS. That deserves a proper celebration for two.',
+  '1100. Small steps, every day, side by side.',
+  'Twelve hundred. Legends begin here.',
+  '1300 solved. Who made the other laugh last? Return the favour.',
+  'Fourteen hundred. Cook something together this week.',
+  '1500! Three quarters of the way. Hold hands for a moment.',
+  'Sixteen hundred. Mythic levels await the two of you.',
+  '1700. Not every puzzle is easy. The good ones never are.',
+  'Eighteen hundred. Plan something you will both look forward to.',
+  '1900. The summit is in sight. Cheer each other on.',
+  'TWO THOUSAND. Incredible. The best thing you solved is how to enjoy it together.',
 ];
 
 function addExtra(iconName, title, text) {
@@ -2001,15 +2264,15 @@ function renderExtras() {
     return li;
   }));
 
-  const open = Math.min(NOTES.length, Math.floor(levelsDone() / NOTE_EVERY));
+  const open = NOTES.filter((_, i) => levelsDone() >= noteAt(i)).length;
   $('noteCount').textContent = `${open} / ${NOTES.length}`;
   $('noteHint').textContent = open === NOTES.length ? 'You have found every note.'
-    : `Solve ${(open + 1) * NOTE_EVERY - levelsDone()} more level(s) to unlock the next note.`;
+    : `Solve ${noteAt(open) - levelsDone()} more level(s) to unlock the next note.`;
   $('notes').replaceChildren(...NOTES.slice(0, open).map((text, i) => {
     const li = document.createElement('li');
     li.textContent = text;
     const small = document.createElement('small');
-    small.textContent = `After ${(i + 1) * NOTE_EVERY} levels`;
+    small.textContent = `After ${noteAt(i)} levels`;
     li.appendChild(small);
     return li;
   }).reverse());
@@ -2144,7 +2407,7 @@ async function acceptInvite() {
 
 /* ---------- backup ---------- */
 function backupData() {
-  return { app: 'crossmath', format: 1, saved: today(), campaign: solved, best, days, daily: dailyLog, awards, tally, settings };
+  return { app: 'crossmath', format: 1, saved: today(), campaign: solved, best, days, daily: dailyLog, awards, tally, events: eventLog, settings };
 }
 
 function saveBackup() {
@@ -2178,6 +2441,12 @@ function mergeBackup(data) {
       if (whole(ms, 0, 1e9)) best[key] = Math.min(ms, best[key] ?? Infinity);
     }
   }
+  for (const [week, stages] of Object.entries(cleanEvents(data.events))) {
+    for (const [n, r] of Object.entries(stages)) {
+      const mine = (eventLog[week] ??= {})[n];
+      if (!mine || r.points > mine.points) eventLog[week][n] = r;
+    }
+  }
   for (const d of Array.isArray(data.days) ? data.days : []) if (isDay(d) && !days.includes(d)) days.push(d);
   for (const a of AWARDS) if (isDay(data.awards?.[a.id]) && !awards[a.id]) awards[a.id] = data.awards[a.id];
   for (const key of Object.keys(tally)) if (whole(data.tally?.[key], 0, 1e7)) tally[key] = Math.max(tally[key], data.tally[key]);
@@ -2199,7 +2468,7 @@ function mergeBackup(data) {
   for (const key of ['challenge', 'sound', 'sort']) if (typeof from[key] === 'boolean') settings[key] = from[key];
 
   const stored = [save('campaign', solved), save('best', best), save('days', days), save('awards', awards),
-    save('tally', tally), save('daily', dailyLog)].every(Boolean);
+    save('tally', tally), save('daily', dailyLog), save('events', eventLog)].every(Boolean);
   applySettings();
   if (!$('setup').hidden) renderMenu();
   return stored;
@@ -2332,7 +2601,7 @@ function cloudData() {
   return {
     app: 'crossmath', format: 1,
     campaign: sorted(solved), best: sorted(best), days: [...days].sort(),
-    daily: dailyLog, awards: sorted(awards), tally,
+    daily: dailyLog, awards: sorted(awards), tally, events: sorted(eventLog),
   };
 }
 
@@ -2427,13 +2696,13 @@ const hasLocalProgress = () => Object.keys(solved).length > 0 || Object.keys(bes
 
 /* Used when a different person signs in on this device. */
 function clearLocalProgress() {
-  for (const o of [solved, best, awards]) for (const k of Object.keys(o)) delete o[k];
+  for (const o of [solved, best, awards, eventLog]) for (const k of Object.keys(o)) delete o[k];
   days.length = 0;
   for (const k of Object.keys(tally)) tally[k] = 0;
   dailyLog = { date: '', results: [] };
   for (const mode of Object.keys(slots)) dropSlot(mode);
   state = null;
-  for (const [k, v] of [['campaign', solved], ['best', best], ['awards', awards], ['days', days], ['tally', tally], ['daily', dailyLog]]) save(k, v);
+  for (const [k, v] of [['campaign', solved], ['best', best], ['awards', awards], ['days', days], ['tally', tally], ['daily', dailyLog], ['events', eventLog]]) save(k, v);
 }
 
 const titleCase = name => name.charAt(0).toUpperCase() + name.slice(1);
@@ -2543,6 +2812,8 @@ function renderCloud() {
   compare('Stars', stats.map(x => x.stars), num);
   compare('Daily streak', stats.map(x => x.streak), num);
   compare('Achievements', stats.map(x => x.awards), num);
+  compare('Event points', players.map(p => eventTotal(cleanEvents(p.data.events)[weekOf(new Date())]).points), num);
+  compare('Event trophies', players.map(p => Object.values(cleanEvents(p.data.events)).filter(d => Object.keys(d).length >= EVENT_STAGES).length), num);
   for (const [title, key] of [['Today’s daily', 'daily'], ['Quick play best', 'best']]) {
     const group = table.insertRow();
     group.className = 'group';
@@ -2692,6 +2963,12 @@ $('again').addEventListener('click', () => {
   stopConfetti();
   if (state.failed) return retry();
   if (state.mode === 'shared') return showMenu();
+  if (state.mode === 'event') {
+    const more = $('again').textContent === 'Next stage';
+    if (more) return startEvent();
+    showMenu();
+    return showTab('event');
+  }
   if (state.mode !== 'level') return startPuzzle(state.mode, state.level);
   if (state.number < LEVEL_COUNT) return startLevel(state.number + 1);
   showMenu();
@@ -2708,6 +2985,10 @@ $('prevPage').addEventListener('click', () => { mapPage--; renderMap(); });
 $('nextPage').addEventListener('click', () => { mapPage++; renderMap(); });
 $('resumeLevel').addEventListener('click', () => restore('level'));
 $('resumeShared').addEventListener('click', () => restore('shared'));
+$('resumeEvent').addEventListener('click', () => restore('event'));
+$('eventCard').addEventListener('click', () => showTab('event'));
+$('eventPlay').addEventListener('click', startEvent);
+$('pageLabel').addEventListener('click', () => { mapPage = Math.floor((nextLevel() - 1) / PER_PAGE); renderMap(); });
 $('share').addEventListener('click', shareResult);
 $('inviteAccept').addEventListener('click', acceptInvite);
 $('inviteDismiss').addEventListener('click', clearInvite);
