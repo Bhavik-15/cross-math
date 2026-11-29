@@ -340,6 +340,10 @@
   .medal .ic { width: 38px; height: 38px; }
   .modal h2 { font-size: 1.8rem; margin-top: 18px; }
   .modal p { color: var(--muted); margin: 8px 0 20px; line-height: 1.7; white-space: pre-line; }
+  .overlay.ask { z-index: 50; }
+  .ask .modal { padding: 22px 18px 18px; }
+  .ask .modal p { color: var(--ink); margin: 0 0 18px; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+  .ask .pair { margin: 0; }
   #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
 
   /* ---------- printing: only the worksheet is printed ---------- */
@@ -592,7 +596,7 @@
           <li>Pencil: try numbers freely with no mistakes counted. Equations with pencil numbers show no green or red. Press Keep to make them your answers, or Erase to clear them. Keeping a wrong equation costs a mistake, except in Challenge mode.</li>
           <li>Levels: solve one to unlock the next. 3 stars means no hints and no mistakes; 2 stars means at most 1 hint and 1 mistake; any other win earns 1 star.</li>
           <li>Share result sends your score with a link to the same puzzle. A shared level you haven't unlocked yet can be played, but it doesn't change your level progress.</li>
-          <li>Our scoreboard: your sign-in syncs finished levels, best times, streaks and achievements. Unfinished puzzles and settings stay on each device.</li>
+          <li>Our scoreboard: your sign-in syncs finished levels, best times, streaks and achievements. Opening Scores fetches the latest synced scores. Unfinished puzzles and settings stay on each device.</li>
           <li>Daily streak: solve at least one Daily puzzle on each day to keep it going.</li>
           <li>A surprise note unlocks for every 25 levels you solve.</li>
           <li>Undo takes back your last move. Hints can't be undone.</li>
@@ -673,6 +677,15 @@
     <div class="pair">
       <button class="secondary" id="viewBoard">View board</button>
       <button class="secondary" id="toMenu">Menu</button>
+    </div>
+  </div>
+</div>
+<div class="overlay ask" id="askBox" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="askText">
+    <p id="askText"></p>
+    <div class="pair">
+      <button class="secondary" id="askNo">Cancel</button>
+      <button class="primary" id="askYes">OK</button>
     </div>
   </div>
 </div>
@@ -1105,7 +1118,7 @@ function restore(mode) {
     state = null;
     dropSlot(mode);
     showMenu();
-    alert('That saved puzzle could not be opened, so it was removed.');
+    ask('That saved puzzle could not be opened, so it was removed.', 'OK', null);
   }
 }
 
@@ -1139,23 +1152,23 @@ function startPuzzle(mode, level, number, shared) {
   showGame(state.challenge ? 'Fill every box, then check your answers.' : 'Fill every empty box.');
 }
 
-function newRandom() {
-  if (hasProgress(slots.random) && !confirm('You have an unfinished puzzle. Replace it with a new one?')) return;
+async function newRandom() {
+  if (hasProgress(slots.random) && !await ask('You have an unfinished puzzle. Replace it with a new one?', 'Replace')) return;
   startPuzzle('random', settings.level);
 }
 
-function startDaily() {
+async function startDaily() {
   const d = slots.daily;
   if (d && d.date === today() && d.level === settings.level) return restore('daily');
   if (d && d.date === today() && hasProgress(d) &&
-      !confirm(`You have an unfinished ${LEVELS[d.level].name} daily puzzle. Replace it?`)) return;
+      !await ask(`You have an unfinished ${LEVELS[d.level].name} daily puzzle. Replace it?`, 'Replace')) return;
   startPuzzle('daily', settings.level);
 }
 
-function startLevel(n) {
+async function startLevel(n) {
   const d = slots.level;
   if (d && d.number === n) return restore('level');
-  if (hasProgress(d) && !confirm(`Level ${d.number} is unfinished. Start level ${n} instead?`)) return;
+  if (hasProgress(d) && !await ask(`Level ${d.number} is unfinished. Start level ${n} instead?`, 'Start new')) return;
   startPuzzle('level', chapterOf(n).level, n);
 }
 
@@ -1191,6 +1204,8 @@ function showTab(name) {
   tab = name;
   applyTab();
   window.scrollTo(0, 0);
+  // fetch the other player's latest scores; the pause avoids repeats when tabs are flicked
+  if (name === 'scores' && Date.now() - lastSync > 10000) sync();
 }
 
 function renderMap() {
@@ -1352,6 +1367,27 @@ function say(text) {
   el.classList.toggle('show', !!text);
   clearTimeout(msgTimer);
   if (text) msgTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ---------- our own questions ----------
+   Some in-app browsers silently answer "no" to the built-in popups, which made
+   buttons such as Sign out appear to do nothing, so the game draws its own. */
+let answerAsk = null;
+function ask(message, yes = 'OK', no = 'Cancel') {
+  answerAsk?.(false);
+  $('askText').textContent = message;
+  $('askYes').textContent = yes;
+  $('askNo').textContent = no || '';
+  $('askNo').hidden = !no; // with no second choice, it is just a notice
+  $('askBox').hidden = false;
+  $(no ? 'askNo' : 'askYes').focus();
+  return new Promise(resolve => {
+    answerAsk = value => {
+      answerAsk = null;
+      $('askBox').hidden = true;
+      resolve(value);
+    };
+  });
 }
 
 /* ---------- sounds and confetti ---------- */
@@ -2025,7 +2061,7 @@ async function shareResult() {
     await navigator.clipboard.writeText(text + '\n' + url);
     $('share').lastChild.textContent = 'Copied. Paste it in WhatsApp';
   } catch {
-    prompt('Copy this message and send it:', text + ' ' + url);
+    ask('Copy this message and send it:\n\n' + text + '\n' + url, 'Done', null);
   }
 }
 
@@ -2085,7 +2121,7 @@ function clearInvite() {
   try { history.replaceState(null, '', location.pathname); } catch { /* not allowed for local files */ }
 }
 
-function acceptInvite() {
+async function acceptInvite() {
   if (!invite || !invite.source) return;
   const shared = invite, src = shared.source;
   const level = src.kind === 'level' ? chapterOf(src.number).level : src.level;
@@ -2101,7 +2137,7 @@ function acceptInvite() {
     clearInvite();
     return restore(mode);
   }
-  if (hasProgress(saved) && !confirm('You have an unfinished puzzle of this kind. Replace it with the shared one?')) return;
+  if (hasProgress(saved) && !await ask('You have an unfinished puzzle of this kind. Replace it with the shared one?', 'Replace')) return;
   clearInvite();
   startPuzzle(mode, level, src.kind === 'level' ? src.number : undefined, shared);
 }
@@ -2174,7 +2210,7 @@ async function restoreFrom(file) {
   try {
     if (file.size > 1e6) throw new Error('too large');
     const data = JSON.parse(await file.text());
-    if (!confirm('Add the progress in this backup to this phone? Your better scores are kept.')) return;
+    if (!await ask('Add the progress in this backup to this phone? Your better scores are kept.', 'Restore')) return;
     const stored = mergeBackup(data);
     $('backupNote').textContent = stored ? 'Backup restored.' : 'Restored for now, but this browser will not save it.';
   } catch {
@@ -2417,10 +2453,10 @@ async function signIn(event) {
     const person = { uid: data.localId, name: titleCase(name) };
     if (owner && owner.uid !== person.uid) {
       // never mix two people's scores
-      if (!confirm(`This device has ${owner.name}'s progress. Remove it from this device and load ${person.name}'s? Anything of ${owner.name}'s that was not synced or backed up will be lost.`)) return say('Sign-in cancelled.');
+      if (!await ask(`This device has ${owner.name}'s progress. Remove it from this device and load ${person.name}'s? Anything of ${owner.name}'s that was not synced or backed up will be lost.`, 'Switch player')) return say('Sign-in cancelled.');
       clearLocalProgress();
     } else if (!owner && hasLocalProgress()) {
-      if (!confirm(`Add the progress already on this device to ${person.name}'s account? If it is not ${person.name}'s, press Cancel.`)) return say('Sign-in cancelled. Nothing was changed.');
+      if (!await ask(`Add the progress already on this device to ${person.name}'s account? If it is not ${person.name}'s, press Cancel.`, 'Add it')) return say('Sign-in cancelled. Nothing was changed.');
     }
     owner = person;
     save('owner', owner);
@@ -2440,8 +2476,8 @@ async function signIn(event) {
   }
 }
 
-function signOut() {
-  if (!confirm('Sign out? Your progress stays on this device. Anything not synced yet will sync next time you sign in.')) return;
+async function signOut() {
+  if (!await ask('Sign out? Your progress stays on this device. Anything not synced yet will sync next time you sign in.', 'Sign out')) return;
   forgetSession();
   $('loginError').textContent = '';
   showLogin();
@@ -2647,8 +2683,8 @@ $('resume').addEventListener('click', () => restore('random'));
 $('resumeDaily').addEventListener('click', () => restore('daily'));
 $('menu').addEventListener('click', () => { stopConfetti(); showMenu(); if (Date.now() - lastSync > 60000) sync(); });
 $('toMenu').addEventListener('click', () => { stopConfetti(); showMenu(); });
-$('newgame').addEventListener('click', () => {
-  if (!state.over && hasProgress(slots.random) && !confirm('Start a new puzzle? This one will be lost.')) return;
+$('newgame').addEventListener('click', async () => {
+  if (!state.over && hasProgress(slots.random) && !await ask('Start a new puzzle? This one will be lost.', 'New puzzle')) return;
   stopConfetti();
   startPuzzle('random', state.level);
 });
@@ -2708,6 +2744,9 @@ $('clear').addEventListener('click', () => {
   say('Board cleared. Press Undo to bring it back.');
   render();
 });
+$('askYes').addEventListener('click', () => answerAsk?.(true));
+$('askNo').addEventListener('click', () => answerAsk?.(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') answerAsk?.(false); });
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !$('game').hidden) {
     e.preventDefault();
