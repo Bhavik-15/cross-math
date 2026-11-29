@@ -7,6 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Cross Math Puzzle</title>
+<meta name="description" content="A cross math puzzle game with 500 levels.">
+<meta name="apple-mobile-web-app-title" content="Cross Math">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
   /* ---------- themes ---------- */
   :root, :root[data-theme="midnight"] {
@@ -246,6 +251,31 @@
   .stars.big .ic { width: 32px; height: 32px; }
   .pager { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+  /* ---------- sharing, streak, awards, notes ---------- */
+  .invite { border-color: var(--accent); }
+  .invite p { margin-bottom: 12px; line-height: 1.6; white-space: pre-line; }
+  .streak { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .streak b, .streak small { display: block; }
+  .streak small { color: var(--muted); font-size: .8rem; }
+  .count { margin-left: auto; letter-spacing: .04em; }
+  details[open] summary { margin-bottom: 10px; }
+  details ul.awards, details ol.notes { list-style: none; padding: 0; }
+  .awards { display: grid; gap: 8px; }
+  .awards li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); opacity: .5; }
+  .awards li.on { opacity: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+  .awards .ic { color: var(--accent); }
+  .awards b, .awards small { display: block; color: var(--ink); }
+  .awards small { color: var(--muted); font-size: .78rem; }
+  .notes li { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--soft); color: var(--ink); }
+  .notes li small { display: block; color: var(--muted); }
+  #install { margin-bottom: 10px; }
+  #backupNote { margin-top: 10px; }
+  .share { margin-top: 10px; }
+  .extra { margin: -8px 0 16px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); line-height: 1.5; }
+  .extra + .extra { margin-top: -8px; }
+  .extra b { display: flex; align-items: center; justify-content: center; gap: 7px; }
+  .extra .ic { color: var(--accent); }
+
   /* ---------- result dialog ---------- */
   .overlay { position: fixed; inset: 0; z-index: 30; display: flex; overflow: auto; padding: 20px; background: rgba(5,8,18,.68); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .modal { margin: auto; width: 100%; max-width: 380px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 26px; padding: 26px 22px 20px; box-shadow: 0 30px 70px -20px rgba(0,0,0,.65); animation: rise .35s ease-out; }
@@ -303,6 +333,13 @@
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900-4.300-4.100 5.900-.800z"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
   <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4.500v15M3.500 16l3.500 3.500 3.500-3.500"/><path d="M13.500 6.500h3.500M13.500 12h5M13.500 17.500h7"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="17.500" cy="5.500" r="2.500"/><circle cx="6.500" cy="12" r="2.500"/><circle cx="17.500" cy="18.500" r="2.500"/><path d="M8.700 10.700l6.600-3.900M8.700 13.300l6.600 3.900"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4.500 19.500h15"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.500v-11M7.500 9L12 4.500 16.500 9M4.500 19.500h15"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M10.500 18.500h3"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c.500 3.500 6 5.500 6 11a6 6 0 0 1-12 0c0-2.500 1.200-4.200 2.800-5.500 0 2 .800 3 2 3.500C10.500 9 11 5.500 12 3z"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14.500" r="5.500"/><path d="M8.500 10L6 3.500h4l2 5M15.500 10L18 3.500h-4l-2 5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.500-4.600-7.500-10.200A4.200 4.200 0 0 1 12 7.200a4.200 4.200 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z"/></symbol>
 </svg>
 
 <main id="setup">
@@ -314,7 +351,14 @@
 
   <div class="menu-grid">
     <div class="column">
+      <section class="panel invite" id="invite" hidden>
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Shared challenge</h2>
+        <p id="inviteText"></p>
+        <button id="inviteAccept" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Play this puzzle</button>
+        <div class="pair"><button id="inviteDismiss" class="secondary">Not now</button></div>
+      </section>
       <button id="resumeLevel" class="resume" hidden></button>
+      <button id="resumeShared" class="resume" hidden></button>
       <button id="resume" class="resume" hidden></button>
       <button id="resumeDaily" class="resume" hidden></button>
 
@@ -352,8 +396,23 @@
     <div class="column">
       <section class="panel">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Daily times<span id="todayDate"></span></h2>
+        <div class="streak">
+          <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg></span>
+          <span class="grow"><b id="streakNow"></b><small id="streakBest"></small></span>
+        </div>
         <div id="dailyTimes" class="note"></div>
       </section>
+
+      <details class="panel">
+        <summary><svg class="ic" aria-hidden="true"><use href="#i-medal"/></svg>Achievements<span class="count" id="awardCount"></span></summary>
+        <ul class="awards" id="awards"></ul>
+      </details>
+
+      <details class="panel">
+        <summary><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Surprise notes<span class="count" id="noteCount"></span></summary>
+        <p class="note" id="noteHint"></p>
+        <ol class="notes" id="notes" reversed></ol>
+      </details>
 
       <section class="panel">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Best times</h2>
@@ -376,6 +435,18 @@
         </label>
       </section>
 
+      <section class="panel">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>App &amp; backup</h2>
+        <button id="install" class="primary" hidden><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Install app</button>
+        <p class="note" id="appNote"></p>
+        <div class="pair">
+          <button id="backup" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Save backup</button>
+          <button id="restoreBackup" class="secondary"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Restore</button>
+        </div>
+        <input type="file" id="backupFile" accept=".json,application/json" hidden>
+        <p class="note" id="backupNote">A backup holds your stars, best times, streak, achievements and settings. Unfinished puzzles are not included.</p>
+      </section>
+
       <details class="panel">
         <summary><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>How to play</summary>
         <ul>
@@ -388,6 +459,9 @@
           <li>You have 3 chances. The third mistake (or third failed check in Challenge mode) ends the game, and you try the same puzzle again from the start.</li>
           <li>Pencil: try numbers freely with no mistakes counted. Equations with pencil numbers show no green or red. Press Keep to make them your answers, or Erase to clear them. Keeping a wrong equation costs a mistake, except in Challenge mode.</li>
           <li>Levels: solve one to unlock the next. 3 stars means no hints and no mistakes; 2 stars means at most 1 hint and 1 mistake; any other win earns 1 star.</li>
+          <li>Share result sends your score with a link to the same puzzle. A shared level you haven't unlocked yet can be played, but it doesn't change your level progress.</li>
+          <li>Daily streak: solve at least one Daily puzzle on each day to keep it going.</li>
+          <li>A surprise note unlocks for every 25 levels you solve.</li>
           <li>Undo takes back your last move. Hints can't be undone.</li>
           <li>The whole puzzle always fits on your screen. It may turn sideways to make the tiles bigger.</li>
           <li>Your puzzle saves automatically if your browser allows it. The timer stops while you're away.</li>
@@ -468,7 +542,9 @@
     <h2 id="endTitle"></h2>
     <div class="stars big" id="endStars"></div>
     <p id="endText"></p>
+    <div id="endExtra"></div>
     <button class="primary" id="again">Play again</button>
+    <button class="secondary share" id="share"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Share result</button>
     <div class="pair">
       <button class="secondary" id="viewBoard">View board</button>
       <button class="secondary" id="toMenu">Menu</button>
@@ -837,7 +913,7 @@ const best = load('best', {});
 let dailyLog = load('daily', { date: '', results: [] });
 const solved = load('campaign', {}); // level number -> { stars, ms }
 // In-memory copies keep Resume working even when storage is blocked.
-const slots = { random: load('save.random', null), daily: load('save.daily', null), level: load('save.level', null) };
+const slots = { random: load('save.random', null), daily: load('save.daily', null), level: load('save.level', null), shared: load('save.shared', null) };
 
 const isOpen = n => n === 1 || !!solved[n] || !!solved[n - 1];
 function nextLevel() {
@@ -870,7 +946,7 @@ function persist() {
   const { layout } = state;
   const data = {
     level: state.level, mode: state.mode, date: state.date, challenge: state.challenge,
-    number: state.number, pencil: state.pencil,
+    number: state.number, pencil: state.pencil, source: state.source, rival: state.rival,
     layout: { ...layout, cells: [...layout.cells] },
     blanks: [...state.blanks], bank: state.bank, placed: [...state.placed], history: state.history,
     mistakes: state.mistakes, hints: state.hints, elapsed: elapsed(),
@@ -912,15 +988,24 @@ function restore(mode) {
 const hasProgress = d => !!d && (d.placed.length > 0 || d.hints > 0);
 
 /* ---------- screens ---------- */
-function startPuzzle(mode, level, number) {
-  const date = today();
-  const { layout, blanks } = mode === 'level'
-    ? generateLevel(number)
-    : generatePuzzle(level, mode === 'daily' ? date + ' ' + level : undefined);
+/* A "source" is all that is needed to build the same puzzle again, here or on another phone. */
+function puzzleFrom(source) {
+  if (source.kind === 'level') return generateLevel(source.number);
+  return generatePuzzle(source.level, source.kind === 'daily' ? source.date + ' ' + source.level : source.seed);
+}
+const newSeed = () => 'q-' + Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+
+function startPuzzle(mode, level, number, shared) {
+  const date = shared?.source.date || today();
+  const source = shared?.source ||
+    (mode === 'level' ? { kind: 'level', number } :
+      mode === 'daily' ? { kind: 'daily', date, level } : { kind: 'quick', seed: newSeed(), level });
+  const { layout, blanks } = puzzleFrom(source);
   const bank = [...blanks].map(k => layout.cells.get(k).value).sort((a, b) => a - b)
     .map((value, id) => ({ id, value, used: false }));
   state = {
-    level, mode, date, number, pencil: false, challenge: settings.challenge, layout, blanks, bank,
+    level, mode, date, number, source, rival: shared?.rival || null, pencil: false,
+    challenge: shared ? shared.challenge : settings.challenge, layout, blanks, bank,
     placed: new Map(),   // cell key -> { tile, locked }
     history: [],         // earlier unlocked placements, for undo
     selTile: null, selCell: null,
@@ -998,7 +1083,9 @@ function showGame(message) {
   $('setup').hidden = true;
   $('game').hidden = false;
   $('title').textContent = state.mode === 'level' ? `Level ${state.number}` : LEVELS[state.level].name;
+  result = null;
   $('subtitle').textContent = [
+    state.mode === 'shared' ? 'Shared challenge' :
     state.mode === 'daily' ? `Daily puzzle · ${niceDate(state.date)}` :
       state.mode === 'level' ? LEVELS[state.level].name : 'Cross Math',
     state.challenge ? 'Challenge' : '',
@@ -1030,7 +1117,7 @@ function showMenu() {
 
 function renderMenu() {
   if (slots.daily && slots.daily.date !== today()) dropSlot('daily');
-  for (const [id, mode, label] of [['resumeLevel', 'level', 'Resume level'], ['resume', 'random', 'Resume puzzle'], ['resumeDaily', 'daily', 'Resume daily puzzle']]) {
+  for (const [id, mode, label] of [['resumeLevel', 'level', 'Resume level'], ['resumeShared', 'shared', 'Resume shared challenge'], ['resume', 'random', 'Resume puzzle'], ['resumeDaily', 'daily', 'Resume daily puzzle']]) {
     const d = slots[mode];
     $(id).hidden = !d;
     if (d) {
@@ -1045,6 +1132,7 @@ function renderMenu() {
   $('starTotal').textContent = `${done.reduce((sum, r) => sum + r.stars, 0)} of ${LEVEL_COUNT * 3} stars earned`;
   $('playLevel').querySelector('span').textContent = `Play level ${nextLevel()}`;
   $('todayDate').textContent = niceDate(today());
+  renderExtras();
   document.querySelectorAll('#levels .opt').forEach(b => b.classList.toggle('on', b.dataset.v === settings.level));
   document.querySelectorAll('#themes .opt').forEach(b => b.classList.toggle('on', b.dataset.v === settings.look));
   $('challenge').checked = settings.challenge;
@@ -1485,6 +1573,9 @@ function chancesLeft() {
 }
 
 function showResultCard(lost) {
+  $('endExtra').textContent = '';
+  $('share').hidden = true;
+  $('share').lastChild.textContent = 'Share result';
   $('overlay').querySelector('.medal use').setAttribute('href', lost ? '#i-alert' : '#i-trophy');
   $('overlay').querySelector('.medal').classList.toggle('lost', lost);
 }
@@ -1530,22 +1621,30 @@ function win() {
   dropSlot(state.mode);
 
   let note = '';
+  const rating = !state.hints && !state.mistakes ? 3 : state.hints <= 1 && state.mistakes <= 1 ? 2 : 1;
   let stars = 0;
+  let surprise = null;
   if (state.mode === 'level') {
-    stars = !state.hints && !state.mistakes ? 3 : state.hints <= 1 && state.mistakes <= 1 ? 2 : 1;
+    stars = rating;
     const old = solved[state.number];
     solved[state.number] = {
       stars: Math.max(stars, old?.stars ?? 0),
       ms: Math.min(ms, old?.ms ?? Infinity),
     };
     save('campaign', solved);
+    const count = Object.keys(solved).length;
+    if (!old && count % NOTE_EVERY === 0) surprise = NOTES[count / NOTE_EVERY - 1];
     note = old ? `Best for this level: ${formatTime(solved[state.number].ms)}`
       : state.number < LEVEL_COUNT ? `Level ${state.number + 1} unlocked!` : 'You finished the last level!';
   } else if (state.mode === 'daily') {
     if (dailyLog.date !== state.date) dailyLog = { date: state.date, results: [] };
     dailyLog.results.push({ level: state.level, ms, hints: state.hints, mistakes: state.mistakes, challenge: state.challenge });
     save('daily', dailyLog);
+    if (!days.includes(state.date)) { days.push(state.date); save('days', days); }
     note = `That is daily solve number ${dailyLog.results.length}. Compare times on the menu.`;
+  } else if (state.mode === 'shared') {
+    stars = rating;
+    note = 'Shared challenges don’t change your level progress.';
   } else if (state.hints) {
     note = 'Solves with hints don’t count for best times.';
   } else {
@@ -1556,6 +1655,14 @@ function win() {
       save('best', best);
     } else note = `Best time: ${formatTime(best[key])}`;
   }
+
+  tally.wins++;
+  if (state.level === 'expert') tally.expert++;
+  if (state.challenge) tally.challenge++;
+  if (state.rival) tally.rivals++;
+  save('tally', tally);
+  const earned = grantAwards();
+  result = { ms, stars: rating, mistakes: state.mistakes, hints: state.hints };
 
   state.summary = `Solved in ${formatTime(ms)}`;
   say('Puzzle complete!');
@@ -1568,11 +1675,351 @@ function win() {
   $('endStars').innerHTML = starRow(stars);
   $('endStars').setAttribute('aria-label', `${stars} of 3 stars`);
   $('endText').textContent = `Time ${formatTime(ms)} · ${tries} · ${state.hints} hint(s)\n${note}`;
+  if (state.rival) addExtra('share', 'You and your challenger', compareWith(state.rival, result));
+  for (const award of earned) addExtra('medal', 'Achievement unlocked', award.name);
+  if (surprise) addExtra('heart', 'A surprise note for you', surprise);
+  $('share').hidden = false;
   $('again').textContent = $('doneNext').textContent = state.mode === 'daily' ? 'Play daily again' :
-    state.mode !== 'level' ? 'Next puzzle' : state.number < LEVEL_COUNT ? 'Next level' : 'All levels';
+    state.mode === 'shared' ? 'Back to menu' : state.mode !== 'level' ? 'Next puzzle' : state.number < LEVEL_COUNT ? 'Next level' : 'All levels';
   $('overlay').hidden = false;
   play('win');
   confetti();
+}
+
+/* ---------- daily streak ---------- */
+const days = load('days', []); // dates on which a daily puzzle was solved
+if (dailyLog.date && dailyLog.results.length && !days.includes(dailyLog.date)) days.push(dailyLog.date);
+
+function dayBefore(text) {
+  const [y, m, d] = text.split('-').map(Number);
+  const date = new Date(y, m - 1, d - 1);
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+}
+function streaks() {
+  const set = new Set(days);
+  let now = 0, longest = 0;
+  // today may still be unplayed, so a streak that reached yesterday is still alive
+  for (let d = set.has(today()) ? today() : dayBefore(today()); set.has(d); d = dayBefore(d)) now++;
+  for (const end of set) {
+    let run = 0;
+    for (let d = end; set.has(d); d = dayBefore(d)) run++;
+    longest = Math.max(longest, run);
+  }
+  return { now, longest, playedToday: set.has(today()) };
+}
+
+/* ---------- achievements ---------- */
+const tally = Object.assign({ wins: 0, expert: 0, challenge: 0, rivals: 0 }, load('tally', {}));
+const awards = load('awards', {}); // id -> date earned
+const levelsDone = () => Object.keys(solved).length;
+const perfect = () => Object.values(solved).filter(r => r.stars === 3).length;
+// these also look at older progress, so nothing you already did is lost
+const AWARDS = [
+  { id: 'first',     name: 'First win',        how: 'Solve any puzzle',                 got: () => tally.wins > 0 || levelsDone() > 0 || days.length > 0 || Object.keys(best).length > 0 },
+  { id: 'flawless',  name: 'Flawless',         how: 'Get 3 stars on a level',           got: () => perfect() >= 1 },
+  { id: 'ten-stars', name: 'Perfect ten',      how: '10 levels with 3 stars',           got: () => perfect() >= 10 },
+  { id: 'l25',       name: 'Warming up',       how: 'Solve 25 levels',                  got: () => levelsDone() >= 25 },
+  { id: 'l100',      name: 'Century',          how: 'Solve 100 levels',                 got: () => levelsDone() >= 100 },
+  { id: 'l250',      name: 'Halfway hero',     how: 'Solve 250 levels',                 got: () => levelsDone() >= 250 },
+  { id: 'l500',      name: 'Grand master',     how: 'Solve all 500 levels',             got: () => levelsDone() >= LEVEL_COUNT },
+  { id: 'expert',    name: 'First Expert win', how: 'Solve an Expert puzzle',           got: () => tally.expert > 0 || !!best.expert || best.expert === 0 || best['expert-challenge'] !== undefined || Object.keys(solved).some(n => n > 400) },
+  { id: 'challenge', name: 'No colours needed', how: 'Win in Challenge mode',           got: () => tally.challenge > 0 || Object.keys(best).some(k => k.endsWith('-challenge')) },
+  { id: 'streak3',   name: 'Three in a row',   how: 'A 3-day daily streak',             got: () => streaks().longest >= 3 },
+  { id: 'streak7',   name: 'Full week',        how: 'A 7-day daily streak',             got: () => streaks().longest >= 7 },
+  { id: 'streak30',  name: 'Unstoppable',      how: 'A 30-day daily streak',            got: () => streaks().longest >= 30 },
+  { id: 'rival',     name: 'Friendly rival',   how: 'Finish a shared challenge',        got: () => tally.rivals > 0 },
+];
+function grantAwards() {
+  const fresh = AWARDS.filter(a => !awards[a.id] && a.got());
+  for (const a of fresh) awards[a.id] = today();
+  if (fresh.length) save('awards', awards);
+  return fresh;
+}
+
+/* ---------- surprise notes (no names: this game is public) ---------- */
+const NOTE_EVERY = 25;
+const NOTES = [
+  '25 levels down. You two make a great team, even when you are competing.',
+  'Fifty! Time for a snack break together.',
+  'Your best puzzle partner might be sitting right next to you.',
+  'One hundred levels. That calls for a hug.',
+  'Winner or not, say something kind to each other today.',
+  '150 solved. Whoever is behind picks the movie tonight.',
+  'Patience, focus and a little love: you have got all three.',
+  'Two hundred! Make each other a cup of tea or coffee.',
+  'Some things add up perfectly. Like the two of you.',
+  'Halfway there. Plan a small date to celebrate.',
+  'Put the phones down for a minute and share your favourite memory.',
+  'Three hundred levels. Your brains deserve a dessert.',
+  'The best equation: you plus me equals home.',
+  '350! Tell each other one thing you are grateful for.',
+  'Hard puzzles are easier with someone cheering for you.',
+  'Four hundred. Expert territory starts now. Good luck, you two!',
+  'A walk together is a great way to rest your eyes.',
+  '450 solved. What a journey you have shared.',
+  'Almost at the summit. Keep going, side by side.',
+  'All 500! You did it. Now go celebrate properly, together.',
+];
+
+function addExtra(iconName, title, text) {
+  const box = document.createElement('div');
+  box.className = 'extra';
+  box.innerHTML = '<b>' + icon(iconName) + '<span></span></b><div></div>';
+  box.querySelector('span').textContent = title;
+  box.querySelector('div').textContent = text;
+  $('endExtra').appendChild(box);
+}
+
+function renderExtras() {
+  const st = streaks();
+  $('streakNow').textContent = st.now ? `${st.now}-day streak` : 'No streak yet';
+  $('streakBest').textContent = (st.playedToday ? 'Today is done.' : st.now ? 'Solve today’s puzzle to keep it.' : 'Solve a daily puzzle to start one.') +
+    ` Best: ${st.longest}.`;
+
+  grantAwards();
+  $('awardCount').textContent = `${AWARDS.filter(a => awards[a.id]).length} / ${AWARDS.length}`;
+  $('awards').replaceChildren(...AWARDS.map(a => {
+    const li = document.createElement('li');
+    li.className = awards[a.id] ? 'on' : '';
+    li.innerHTML = icon(awards[a.id] ? 'medal' : 'lock') + '<span><b></b><small></small></span>';
+    li.querySelector('b').textContent = a.name;
+    li.querySelector('small').textContent = a.how;
+    return li;
+  }));
+
+  const open = Math.min(NOTES.length, Math.floor(levelsDone() / NOTE_EVERY));
+  $('noteCount').textContent = `${open} / ${NOTES.length}`;
+  $('noteHint').textContent = open === NOTES.length ? 'You have found every note.'
+    : `Solve ${(open + 1) * NOTE_EVERY - levelsDone()} more level(s) to unlock the next note.`;
+  $('notes').replaceChildren(...NOTES.slice(0, open).map((text, i) => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    const small = document.createElement('small');
+    small.textContent = `After ${(i + 1) * NOTE_EVERY} levels`;
+    li.appendChild(small);
+    return li;
+  }).reverse());
+}
+
+/* ---------- sharing ---------- */
+const PUBLIC_URL = 'https://bhavik-15.github.io/cross-math/';
+const PUZZLE_VERSION = 3; // raise this whenever the same link would build a different puzzle
+let result = null;
+
+function shareLink() {
+  const base = location.protocol.startsWith('http') ? location.origin + location.pathname : PUBLIC_URL;
+  const q = new URLSearchParams({ v: PUZZLE_VERSION });
+  const src = state.source;
+  if (!src) return base; // puzzles started before sharing existed
+  if (src.kind === 'level') { q.set('k', 'l'); q.set('n', src.number); }
+  else {
+    q.set('k', src.kind === 'daily' ? 'd' : 'q');
+    q.set('d', src.level);
+    q.set(src.kind === 'daily' ? 'date' : 'seed', src.kind === 'daily' ? src.date : src.seed);
+  }
+  if (state.challenge) q.set('c', 1);
+  q.set('t', Math.round(result.ms));
+  q.set('s', result.stars);
+  q.set('m', result.mistakes);
+  q.set('h', result.hints);
+  return base + '?' + q;
+}
+
+function shareText() {
+  const src = state.source;
+  const name = !src ? LEVELS[state.level].name + ' puzzle'
+    : src.kind === 'level' ? `Level ${src.number}`
+    : src.kind === 'daily' ? `Daily ${LEVELS[src.level].name} (${niceDate(src.date)})`
+    : `${LEVELS[src.level].name} puzzle`;
+  return `Cross Math: I solved ${name}${state.challenge ? ' in Challenge mode' : ''} in ${formatTime(result.ms)}.\n` +
+    `Stars ${result.stars}/3, mistakes ${result.mistakes}, hints ${result.hints}.\n` +
+    (src ? 'Can you beat it?' : 'Come and play!');
+}
+
+async function shareResult() {
+  if (!result) return;
+  const text = shareText(), url = shareLink();
+  if (navigator.share) {
+    try { return await navigator.share({ title: 'Cross Math', text, url }); }
+    catch (err) { if (err.name === 'AbortError') return; }
+  }
+  try {
+    await navigator.clipboard.writeText(text + '\n' + url);
+    $('share').lastChild.textContent = 'Copied. Paste it in WhatsApp';
+  } catch {
+    prompt('Copy this message and send it:', text + ' ' + url);
+  }
+}
+
+/* Read a shared link. Anything that is not exactly as expected is ignored. */
+function readInvite(search) {
+  const q = new URLSearchParams(search);
+  if (!q.has('k')) return null;
+  const int = (key, min, max) => {
+    const raw = q.get(key), n = Number(raw);
+    return /^\d{1,9}$/.test(raw) && n >= min && n <= max ? n : null;
+  };
+  if (int('v', 0, 999) !== PUZZLE_VERSION) return { outdated: true };
+  let source;
+  if (q.get('k') === 'l') {
+    const number = int('n', 1, LEVEL_COUNT);
+    if (number) source = { kind: 'level', number };
+  } else {
+    const level = q.get('d');
+    if (!Object.keys(LEVELS).includes(level)) return { broken: true };
+    if (q.get('k') === 'd' && /^\d{4}-\d{2}-\d{2}$/.test(q.get('date'))) source = { kind: 'daily', level, date: q.get('date') };
+    if (q.get('k') === 'q' && /^q-[a-z0-9]{4,16}$/.test(q.get('seed'))) source = { kind: 'quick', level, seed: q.get('seed') };
+  }
+  const rival = { ms: int('t', 0, 86400000), stars: int('s', 1, 3), mistakes: int('m', 0, 3), hints: int('h', 0, 99) };
+  if (!source || Object.values(rival).includes(null)) return { broken: true };
+  return { source, rival, challenge: q.get('c') === '1' };
+}
+
+const describe = r => `${formatTime(r.ms)}, ${r.stars}/3 stars, ${r.mistakes} mistake(s), ${r.hints} hint(s)`;
+function compareWith(them, you) {
+  const a = Math.floor(you.ms / 1000), b = Math.floor(them.ms / 1000);
+  const speed = a === b ? 'Same time!' : a < b ? `You were ${formatTime((b - a) * 1000)} faster.` : `They were ${formatTime((a - b) * 1000)} faster.`;
+  return `Them: ${describe(them)}. You: ${describe(you)}. ${speed}`;
+}
+
+let invite = readInvite(location.search);
+function renderInvite() {
+  $('invite').hidden = !invite;
+  if (!invite) return;
+  const bad = invite.outdated || invite.broken;
+  $('inviteAccept').hidden = !!bad;
+  if (bad) {
+    $('inviteText').textContent = invite.outdated
+      ? 'This link was made with a different version of the game. Refresh, then ask for a new link.'
+      : 'This challenge link is incomplete. Ask for it to be sent again.';
+    return;
+  }
+  const src = invite.source;
+  const name = src.kind === 'level' ? `Level ${src.number}`
+    : src.kind === 'daily' ? `Daily ${LEVELS[src.level].name}, ${niceDate(src.date)}`
+    : `${LEVELS[src.level].name} puzzle`;
+  $('inviteText').textContent = `${name}${invite.challenge ? ' · Challenge mode' : ''}\nScore to beat: ${describe(invite.rival)}`;
+}
+
+function clearInvite() {
+  invite = null;
+  renderInvite();
+  try { history.replaceState(null, '', location.pathname); } catch { /* not allowed for local files */ }
+}
+
+function acceptInvite() {
+  if (!invite || !invite.source) return;
+  const shared = invite, src = shared.source;
+  const level = src.kind === 'level' ? chapterOf(src.number).level : src.level;
+  // it counts as your own level or daily when it is one you could play right now
+  const mode = src.kind === 'level' && isOpen(src.number) ? 'level'
+    : src.kind === 'daily' && src.date === today() ? 'daily' : 'shared';
+  const saved = slots[mode];
+  const samePuzzle = saved && saved.challenge === shared.challenge && (
+    mode === 'level' ? saved.number === src.number :
+    JSON.stringify(saved.source) === JSON.stringify(src));
+  if (samePuzzle) { // carry on where you were, now with a score to beat
+    saved.rival = shared.rival;
+    clearInvite();
+    return restore(mode);
+  }
+  if (hasProgress(saved) && !confirm('You have an unfinished puzzle of this kind. Replace it with the shared one?')) return;
+  clearInvite();
+  startPuzzle(mode, level, src.kind === 'level' ? src.number : undefined, shared);
+}
+
+/* ---------- backup ---------- */
+function backupData() {
+  return { app: 'crossmath', format: 1, saved: today(), campaign: solved, best, days, daily: dailyLog, awards, tally, settings };
+}
+
+function saveBackup() {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(backupData())], { type: 'application/json' }));
+  link.download = `cross-math-backup-${today()}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  $('backupNote').textContent = 'Backup created. Check your Downloads folder and keep the file somewhere safe.';
+}
+
+/* Restoring only ever adds: for each score, the better of the two is kept. */
+function mergeBackup(data) {
+  if (!data || data.app !== 'crossmath' || data.format !== 1 || typeof data.campaign !== 'object') throw new Error('not a backup');
+  const whole = (n, min, max) => Number.isFinite(n) && n >= min && n <= max;
+  const isDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+
+  for (const [key, r] of Object.entries(data.campaign || {})) {
+    const n = Number(key);
+    if (!Number.isInteger(n) || !whole(n, 1, LEVEL_COUNT) || !r || ![1, 2, 3].includes(r.stars) || !whole(r.ms, 0, 1e9)) continue;
+    solved[n] = { stars: Math.max(r.stars, solved[n]?.stars ?? 0), ms: Math.min(r.ms, solved[n]?.ms ?? Infinity) };
+  }
+  for (const id of Object.keys(LEVELS)) {
+    for (const key of [id, id + '-challenge']) {
+      const ms = data.best?.[key];
+      if (whole(ms, 0, 1e9)) best[key] = Math.min(ms, best[key] ?? Infinity);
+    }
+  }
+  for (const d of Array.isArray(data.days) ? data.days : []) if (isDay(d) && !days.includes(d)) days.push(d);
+  for (const a of AWARDS) if (isDay(data.awards?.[a.id]) && !awards[a.id]) awards[a.id] = data.awards[a.id];
+  for (const key of Object.keys(tally)) if (whole(data.tally?.[key], 0, 1e7)) tally[key] = Math.max(tally[key], data.tally[key]);
+
+  const log = data.daily;
+  if (log && log.date === today() && Array.isArray(log.results) && !(dailyLog.date === today() && dailyLog.results.length)) {
+    const ok = log.results.filter(r => r && LEVELS[r.level] && Object.hasOwn(LEVELS, r.level) &&
+      whole(r.ms, 0, 1e9) && whole(r.hints, 0, 999) && whole(r.mistakes, 0, 999));
+    dailyLog = { date: log.date, results: ok };
+  }
+  const from = data.settings || {};
+  if (Object.hasOwn(LEVELS, from.level)) settings.level = from.level;
+  if (Object.hasOwn(THEMES, from.look)) settings.look = from.look;
+  for (const key of ['challenge', 'sound', 'sort']) if (typeof from[key] === 'boolean') settings[key] = from[key];
+
+  const stored = [save('campaign', solved), save('best', best), save('days', days), save('awards', awards),
+    save('tally', tally), save('daily', dailyLog)].every(Boolean);
+  applySettings();
+  renderMenu();
+  return stored;
+}
+
+async function restoreFrom(file) {
+  if (!file) return;
+  try {
+    if (file.size > 1e6) throw new Error('too large');
+    const data = JSON.parse(await file.text());
+    if (!confirm('Add the progress in this backup to this phone? Your better scores are kept.')) return;
+    const stored = mergeBackup(data);
+    $('backupNote').textContent = stored ? 'Backup restored.' : 'Restored for now, but this browser will not save it.';
+  } catch {
+    $('backupNote').textContent = 'That file is not a Cross Math backup. Nothing was changed.';
+  }
+}
+
+/* ---------- install and offline ---------- */
+let installPrompt = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let offlineReady = false;
+
+function renderApp() {
+  $('install').hidden = !installPrompt || standalone();
+  let text;
+  if (!location.protocol.startsWith('http')) text = 'Open the online game link to install the app and play offline.';
+  else {
+    text = offlineReady ? 'Ready to play offline on this device. ' : 'Offline play gets ready after the game has loaded online once. ';
+    if (standalone()) text += 'You are using the installed app.';
+    else if (!installPrompt) text += /iphone|ipad|ipod/i.test(navigator.userAgent)
+      ? 'To install: in Safari, tap Share, then Add to Home Screen.'
+      : 'To install: open your browser menu and choose Install app or Add to Home screen.';
+  }
+  $('appNote').textContent = text;
+}
+
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; renderApp(); });
+window.addEventListener('appinstalled', () => { installPrompt = null; renderApp(); });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => { /* the game still works online */ });
+  navigator.serviceWorker.ready.then(() => { offlineReady = true; renderApp(); });
 }
 
 /* ---------- tap and drag (mouse + touch) ---------- */
@@ -1708,6 +2155,7 @@ $('newgame').addEventListener('click', () => {
 $('again').addEventListener('click', () => {
   stopConfetti();
   if (state.failed) return retry();
+  if (state.mode === 'shared') return showMenu();
   if (state.mode !== 'level') return startPuzzle(state.mode, state.level);
   if (state.number < LEVEL_COUNT) return startLevel(state.number + 1);
   showMenu();
@@ -1719,6 +2167,20 @@ $('mapBack').addEventListener('click', showMenu);
 $('prevPage').addEventListener('click', () => { mapPage--; renderMap(); });
 $('nextPage').addEventListener('click', () => { mapPage++; renderMap(); });
 $('resumeLevel').addEventListener('click', () => restore('level'));
+$('resumeShared').addEventListener('click', () => restore('shared'));
+$('share').addEventListener('click', shareResult);
+$('inviteAccept').addEventListener('click', acceptInvite);
+$('inviteDismiss').addEventListener('click', clearInvite);
+$('backup').addEventListener('click', saveBackup);
+$('restoreBackup').addEventListener('click', () => $('backupFile').click());
+$('backupFile').addEventListener('change', e => { restoreFrom(e.target.files[0]); e.target.value = ''; });
+$('install').addEventListener('click', async () => {
+  const ask = installPrompt;
+  installPrompt = null;
+  ask?.prompt();
+  await ask?.userChoice;
+  renderApp();
+});
 $('pencil').addEventListener('click', togglePencil);
 $('keep').addEventListener('click', keepDrafts);
 $('erase').addEventListener('click', erasePencil);
@@ -1757,6 +2219,8 @@ new ResizeObserver(() => sizeBoard()).observe($('boardbox'));
 if (!LEVELS[settings.level]) settings.level = 'easy';
 applySettings();
 renderMenu();
+renderInvite();
+renderApp();
 </script>
 </body>
 </html>
