@@ -1,13 +1,13 @@
 {
   "name": "Cross Math Puzzle",
   "short_name": "Cross Math",
-  "description": "A cross math puzzle game with 500 levels.",
+  "description": "A cross math puzzle game with 2,000 levels.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1020",
-  "theme_color": "#0b1020",
+  "background_color": "#120a33",
+  "theme_color": "#120a33",
   "categories": ["games", "education"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
