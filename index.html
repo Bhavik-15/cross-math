@@ -276,6 +276,34 @@
   .extra b { display: flex; align-items: center; justify-content: center; gap: 7px; }
   .extra .ic { color: var(--accent); }
 
+  /* ---------- sign-in and scoreboard ---------- */
+  #login { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; max-width: 420px; margin: -12px auto; padding: max(24px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+  #loginForm { padding: 24px 20px 20px; }
+  #loginForm h2 { justify-content: center; font-size: .8rem; margin-bottom: 6px; }
+  #loginForm label { display: block; margin: 14px 2px 6px; font-size: .84rem; font-weight: 600; color: var(--muted); }
+  .field { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 6px 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--soft); transition: border-color .15s, box-shadow .15s; }
+  .field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .field > .ic { color: var(--accent); }
+  .field input { flex: 1; min-width: 0; height: 50px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; outline: none; }
+  #showPass { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; color: var(--muted); }
+  #loginError:not(:empty) { margin-top: 14px; padding: 9px 12px; border-radius: 12px; background: var(--red-bg); color: var(--red); font-size: .86rem; line-height: 1.45; text-align: center; }
+  #loginButton { margin-top: 18px; }
+  #loginForm .note { margin-top: 14px; text-align: center; }
+  @media (max-height: 640px) {
+    #login .hero { margin-bottom: 12px; }
+    #login .logo { padding: 9px; border-radius: 15px; }
+    #login .logo .ic { width: 28px; height: 28px; }
+    #login .hero h1 { margin-top: 4px; font-size: 1.7rem; }
+  }
+  .who { margin-bottom: 10px; }
+  .who b, .who small { display: block; }
+  .who small { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+  #scoreboard { table-layout: fixed; }
+  #scoreboard th:first-child { width: 42%; }
+  #scoreboard th { overflow: hidden; text-overflow: ellipsis; }
+  #scoreboard td.lead { color: var(--accent); font-weight: 700; }
+  #scoreboard .group td { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); padding-top: 14px; }
+
   /* ---------- result dialog ---------- */
   .overlay { position: fixed; inset: 0; z-index: 30; display: flex; overflow: auto; padding: 20px; background: rgba(5,8,18,.68); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   .modal { margin: auto; width: 100%; max-width: 380px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 26px; padding: 26px 22px 20px; box-shadow: 0 30px 70px -20px rgba(0,0,0,.65); animation: rise .35s ease-out; }
@@ -340,13 +368,43 @@
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c.500 3.500 6 5.500 6 11a6 6 0 0 1-12 0c0-2.500 1.200-4.200 2.800-5.500 0 2 .800 3 2 3.500C10.500 9 11 5.500 12 3z"/></symbol>
   <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14.500" r="5.500"/><path d="M8.500 10L6 3.500h4l2 5M15.500 10L18 3.500h-4l-2 5"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.500-4.600-7.500-10.200A4.200 4.200 0 0 1 12 7.200a4.200 4.200 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.500"/><path d="M3 19.500c0-3.500 2.700-5.500 6-5.500s6 2 6 5.500"/><path d="M15.500 5.200a3.500 3.500 0 0 1 0 6.600M17.500 14.300c2.200.700 3.500 2.500 3.500 5.200"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c0-4 3.300-6.500 7.500-6.500s7.500 2.500 7.500 6.500"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M10 5.700c.600-.100 1.300-.200 2-.200 6 0 9.500 6.500 9.500 6.500a17 17 0 0 1-2.700 3.500M6.400 7.300C3.900 9.100 2.500 12 2.500 12S6 18.500 12 18.500c1.600 0 3-.500 4.200-1.100M9.900 9.900a3 3 0 0 0 4.200 4.200"/></symbol>
 </svg>
 
-<main id="setup">
+<main id="login" hidden>
   <header class="hero">
     <span class="logo"><svg class="ic solid" aria-hidden="true"><use href="#i-logo"/></svg></span>
     <h1>Cross Math</h1>
-    <p>Fill the empty boxes so every equation is true.</p>
+    <p>Our little puzzle world, for two.</p>
+  </header>
+
+  <form id="loginForm" class="panel" autocomplete="on">
+    <h2>Welcome back</h2>
+    <label for="loginName">Username</label>
+    <div class="field">
+      <svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>
+      <input id="loginName" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Your username" maxlength="60" required>
+    </div>
+    <label for="loginPass">Password</label>
+    <div class="field">
+      <svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>
+      <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="Your password" maxlength="100" required>
+      <button type="button" id="showPass" aria-label="Show password" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button>
+    </div>
+    <p id="loginError" role="alert"></p>
+    <button class="primary" id="loginButton">Sign in</button>
+    <p class="note">You stay signed in on this device. Signing in the first time needs internet.</p>
+  </form>
+</main>
+
+<main id="setup" hidden>
+  <header class="hero">
+    <span class="logo"><svg class="ic solid" aria-hidden="true"><use href="#i-logo"/></svg></span>
+    <h1>Cross Math</h1>
+    <p id="greeting">Fill the empty boxes so every equation is true.</p>
   </header>
 
   <div class="menu-grid">
@@ -394,6 +452,18 @@
     </div>
 
     <div class="column">
+      <section class="panel">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Our scoreboard</h2>
+        <div id="account" hidden>
+          <p class="who"><b id="whoami"></b><small id="syncStatus" aria-live="polite"></small></p>
+          <table id="scoreboard"></table>
+          <div class="pair">
+            <button class="secondary" id="syncNow"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Sync now</button>
+            <button class="secondary" id="signOut">Sign out</button>
+          </div>
+        </div>
+      </section>
+
       <section class="panel">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Daily times<span id="todayDate"></span></h2>
         <div class="streak">
@@ -460,6 +530,7 @@
           <li>Pencil: try numbers freely with no mistakes counted. Equations with pencil numbers show no green or red. Press Keep to make them your answers, or Erase to clear them. Keeping a wrong equation costs a mistake, except in Challenge mode.</li>
           <li>Levels: solve one to unlock the next. 3 stars means no hints and no mistakes; 2 stars means at most 1 hint and 1 mistake; any other win earns 1 star.</li>
           <li>Share result sends your score with a link to the same puzzle. A shared level you haven't unlocked yet can be played, but it doesn't change your level progress.</li>
+          <li>Our scoreboard: your sign-in syncs finished levels, best times, streaks and achievements. Unfinished puzzles and settings stay on each device.</li>
           <li>Daily streak: solve at least one Daily puzzle on each day to keep it going.</li>
           <li>A surprise note unlocks for every 25 levels you solve.</li>
           <li>Undo takes back your last move. Hints can't be undone.</li>
@@ -1078,6 +1149,7 @@ function renderMap() {
 }
 
 function showGame(message) {
+  $('login').hidden = true;
   $('map').hidden = true;
   $('overlay').hidden = true;
   $('setup').hidden = true;
@@ -1109,10 +1181,34 @@ function showMenu() {
   $('overlay').hidden = true;
   $('game').hidden = true;
   $('map').hidden = true;
+  $('login').hidden = true;
   $('setup').hidden = false;
   document.body.classList.remove('playing');
   renderMenu();
+  if (!session) return showLogin();
   window.scrollTo(0, 0);
+}
+
+/* Nobody signed in on this device: the login page comes first. A saved sign-in
+   opens straight to the home page, with or without internet. */
+function showLogin() {
+  pauseClock();
+  persist();
+  clearInterval(timer);
+  stopConfetti();
+  for (const id of ['overlay', 'game', 'map', 'setup']) $(id).hidden = true;
+  $('login').hidden = false;
+  document.body.classList.remove('playing');
+  $('loginPass').value = '';
+  showPassword(false);
+  window.scrollTo(0, 0);
+}
+
+function showPassword(visible) {
+  $('loginPass').type = visible ? 'text' : 'password';
+  $('showPass').setAttribute('aria-pressed', visible);
+  $('showPass').setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+  $('showPass').innerHTML = icon(visible ? 'eye-off' : 'eye');
 }
 
 function renderMenu() {
@@ -1133,6 +1229,7 @@ function renderMenu() {
   $('playLevel').querySelector('span').textContent = `Play level ${nextLevel()}`;
   $('todayDate').textContent = niceDate(today());
   renderExtras();
+  renderCloud();
   document.querySelectorAll('#levels .opt').forEach(b => b.classList.toggle('on', b.dataset.v === settings.level));
   document.querySelectorAll('#themes .opt').forEach(b => b.classList.toggle('on', b.dataset.v === settings.look));
   $('challenge').checked = settings.challenge;
@@ -1662,6 +1759,7 @@ function win() {
   if (state.rival) tally.rivals++;
   save('tally', tally);
   const earned = grantAwards();
+  setTimeout(sync, 0); // runs after this result is on screen
   result = { ms, stars: rating, mistakes: state.mistakes, hints: state.hints };
 
   state.summary = `Solved in ${formatTime(ms)}`;
@@ -1695,8 +1793,8 @@ function dayBefore(text) {
   const date = new Date(y, m - 1, d - 1);
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 }
-function streaks() {
-  const set = new Set(days);
+function streaks(list = days) {
+  const set = new Set(list);
   let now = 0, longest = 0;
   // today may still be unplayed, so a streak that reached yesterday is still alive
   for (let d = set.has(today()) ? today() : dayBefore(today()); set.has(d); d = dayBefore(d)) now++;
@@ -1944,6 +2042,9 @@ function saveBackup() {
   $('backupNote').textContent = 'Backup created. Check your Downloads folder and keep the file somewhere safe.';
 }
 
+const validDaily = r => !!r && Object.hasOwn(LEVELS, r.level) &&
+  [r.ms, r.hints, r.mistakes].every(n => Number.isFinite(n) && n >= 0 && n <= 1e9);
+
 /* Restoring only ever adds: for each score, the better of the two is kept. */
 function mergeBackup(data) {
   if (!data || data.app !== 'crossmath' || data.format !== 1 || typeof data.campaign !== 'object') throw new Error('not a backup');
@@ -1966,10 +2067,15 @@ function mergeBackup(data) {
   for (const key of Object.keys(tally)) if (whole(data.tally?.[key], 0, 1e7)) tally[key] = Math.max(tally[key], data.tally[key]);
 
   const log = data.daily;
-  if (log && log.date === today() && Array.isArray(log.results) && !(dailyLog.date === today() && dailyLog.results.length)) {
-    const ok = log.results.filter(r => r && LEVELS[r.level] && Object.hasOwn(LEVELS, r.level) &&
-      whole(r.ms, 0, 1e9) && whole(r.hints, 0, 999) && whole(r.mistakes, 0, 999));
-    dailyLog = { date: log.date, results: ok };
+  if (log && log.date === today() && Array.isArray(log.results)) {
+    const mine = dailyLog.date === today() ? dailyLog.results : [];
+    const all = new Map();
+    for (const r of [...mine, ...log.results]) {
+      if (!validDaily(r)) continue;
+      const clean = { level: r.level, ms: r.ms, hints: r.hints, mistakes: r.mistakes, challenge: !!r.challenge };
+      all.set(JSON.stringify(clean), clean);
+    }
+    dailyLog = { date: log.date, results: [...all.values()].slice(0, 100) };
   }
   const from = data.settings || {};
   if (Object.hasOwn(LEVELS, from.level)) settings.level = from.level;
@@ -1979,7 +2085,7 @@ function mergeBackup(data) {
   const stored = [save('campaign', solved), save('best', best), save('days', days), save('awards', awards),
     save('tally', tally), save('daily', dailyLog)].every(Boolean);
   applySettings();
-  renderMenu();
+  if (!$('setup').hidden) renderMenu();
   return stored;
 }
 
@@ -2020,6 +2126,317 @@ window.addEventListener('appinstalled', () => { installPrompt = null; renderApp(
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => { /* the game still works online */ });
   navigator.serviceWorker.ready.then(() => { offlineReady = true; renderApp(); });
+}
+
+/* ---------- sign-in, sync and scoreboard (Firebase, through its web API) ----------
+   The web key below only says which project to talk to; it is meant to be public.
+   What protects the data is the database rules, which allow just two accounts. */
+const FIREBASE = { apiKey: 'AIzaSyCQvppzr5pqZJoRPE-Iy3mZjlxdpQeT-Rg', projectId: 'cross-math-6f74e' };
+const LOGIN_DOMAIN = 'crossmath.example.com'; // turns a username into the account's made-up email
+const PLAYERS = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/players`;
+
+let session = load('session', null);   // { uid, name, refresh }
+let idToken = null, tokenUntil = 0;
+let board = load('board', []);         // last scoreboard seen, so it shows offline too
+let owner = load('owner', null);       // { uid, name }: whose progress is on this device
+let syncing = null, again = false, lastSync = load('lastSync', 0);
+
+class CloudError extends Error {
+  constructor(code, status) { super(code); this.code = code; this.status = status; }
+}
+
+async function call(url, options = {}) {
+  const stop = new AbortController();
+  const timeout = setTimeout(() => stop.abort(), 15000);
+  let response, body;
+  try {
+    response = await fetch(url, { ...options, signal: stop.signal, cache: 'no-store' });
+    body = await response.json().catch(() => ({}));
+  } catch {
+    throw new CloudError('OFFLINE', 0);
+  } finally { clearTimeout(timeout); }
+  if (!response.ok) throw new CloudError(body.error?.status || body.error?.message || 'FAILED', response.status);
+  return body;
+}
+
+async function passwordSignIn(name, password) {
+  try {
+    return await call(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE.apiKey}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: `${name}@${LOGIN_DOMAIN}`, password, returnSecureToken: true }),
+    });
+  } catch (err) {
+    // sign-in errors carry their reason in the message rather than in a status
+    if (err.status === 400) err.code = 'BAD_LOGIN';
+    if (err.status === 429) err.code = 'TOO_MANY';
+    throw err;
+  }
+}
+
+/* Sign-in tokens last about an hour; the saved refresh token gets new ones. */
+async function token() {
+  if (idToken && Date.now() < tokenUntil) return idToken;
+  const mine = session;
+  let data;
+  try {
+    data = await call(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE.apiKey}`, {
+      method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: mine.refresh }),
+    });
+  } catch (err) {
+    if (err.status === 400) err.code = 'SIGNED_OUT'; // password changed or account removed
+    throw err;
+  }
+  if (session !== mine) throw new CloudError('SIGNED_OUT', 0);
+  idToken = data.id_token;
+  tokenUntil = Date.now() + (Number(data.expires_in) - 120) * 1000;
+  session.refresh = data.refresh_token;
+  save('session', session);
+  return idToken;
+}
+
+const auth = async () => ({ authorization: 'Bearer ' + await token() });
+
+async function readPlayer(uid) {
+  try {
+    return await call(`${PLAYERS}/${encodeURIComponent(uid)}`, { headers: await auth() });
+  } catch (err) {
+    if (err.status === 404) return null;
+    throw err;
+  }
+}
+
+function parseData(doc) {
+  try { return JSON.parse(doc.fields.data.stringValue); } catch { return null; }
+}
+
+/* What is shared: finished results only. Settings and unfinished puzzles stay here. */
+function cloudData() {
+  const sorted = o => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
+  return {
+    app: 'crossmath', format: 1,
+    campaign: sorted(solved), best: sorted(best), days: [...days].sort(),
+    daily: dailyLog, awards: sorted(awards), tally,
+  };
+}
+
+/* Download, combine (keeping the better score), upload only if something changed. */
+async function syncOwn() {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const mine = session;
+    const doc = await readPlayer(mine.uid);
+    if (session !== mine) return;
+    const remote = doc && parseData(doc);
+    if (remote) mergeBackup({ ...remote, settings: undefined });
+    grantAwards();
+    const text = JSON.stringify(cloudData());
+    if (doc && doc.fields.data?.stringValue === text) return;
+    // "only if nobody else wrote in the meantime", for example your other device
+    const guard = doc ? 'currentDocument.updateTime=' + encodeURIComponent(doc.updateTime) : 'currentDocument.exists=false';
+    try {
+      await call(`${PLAYERS}/${encodeURIComponent(mine.uid)}?${guard}`, {
+        method: 'PATCH', headers: { ...await auth(), 'content-type': 'application/json' },
+        body: JSON.stringify({ fields: {
+          name: { stringValue: mine.name },
+          data: { stringValue: text },
+          updatedAt: { timestampValue: new Date().toISOString() },
+        } }),
+      });
+      return;
+    } catch (err) {
+      if (!['FAILED_PRECONDITION', 'ALREADY_EXISTS', 'ABORTED'].includes(err.code)) throw err;
+    }
+  }
+  throw new CloudError('BUSY', 0);
+}
+
+async function loadBoard() {
+  const mine = session;
+  const list = await call(PLAYERS + '?pageSize=5', { headers: await auth() });
+  if (session !== mine) return;
+  board = (list.documents || []).map(doc => ({
+    uid: doc.name.split('/').pop(),
+    name: String(doc.fields?.name?.stringValue || 'Player').slice(0, 30),
+    data: parseData(doc),
+  })).filter(p => p.data);
+  save('board', board);
+}
+
+const PROBLEMS = {
+  OFFLINE: 'No internet right now. Your progress is safe here and will sync later.',
+  BAD_LOGIN: 'That username or password is not right.',
+  TOO_MANY: 'Too many tries. Wait a few minutes, then try again.',
+  PERMISSION_DENIED: 'The database refused access. Check that the rules are published.',
+  SIGNED_OUT: 'Please sign in again.',
+};
+const problem = err => PROBLEMS[err.code] || 'Could not sync just now. Try again later.';
+
+let syncNote = '';
+function sync() {
+  if (!session) return Promise.resolve();
+  if (syncing) { again = true; return syncing; }
+  syncNote = 'Syncing…';
+  renderCloud();
+  syncing = (async () => {
+    try {
+      do {
+        again = false;
+        await syncOwn();
+        await loadBoard();
+      } while (again && session);
+      if (!session) return;
+      lastSync = Date.now();
+      save('lastSync', lastSync);
+      syncNote = '';
+      $('loginError').textContent = '';
+    } catch (err) {
+      if (err.code === 'SIGNED_OUT') { forgetSession(); $('loginError').textContent = problem(err); if ($('game').hidden) showLogin(); }
+      else syncNote = problem(err);
+    } finally {
+      syncing = null;
+      if (session && !$('setup').hidden) renderMenu(); else renderCloud();
+    }
+  })();
+  return syncing;
+}
+
+function forgetSession() {
+  session = null; idToken = null; tokenUntil = 0; board = []; syncNote = '';
+  save('session', null);
+  save('board', null);
+  renderCloud();
+}
+
+const hasLocalProgress = () => Object.keys(solved).length > 0 || Object.keys(best).length > 0 || days.length > 0;
+
+/* Used when a different person signs in on this device. */
+function clearLocalProgress() {
+  for (const o of [solved, best, awards]) for (const k of Object.keys(o)) delete o[k];
+  days.length = 0;
+  for (const k of Object.keys(tally)) tally[k] = 0;
+  dailyLog = { date: '', results: [] };
+  for (const mode of Object.keys(slots)) dropSlot(mode);
+  state = null;
+  for (const [k, v] of [['campaign', solved], ['best', best], ['awards', awards], ['days', days], ['tally', tally], ['daily', dailyLog]]) save(k, v);
+}
+
+const titleCase = name => name.charAt(0).toUpperCase() + name.slice(1);
+
+async function signIn(event) {
+  event.preventDefault();
+  // the username is enough, but the full account address is accepted too
+  const typed = $('loginName').value.trim().toLowerCase();
+  const name = typed.endsWith('@' + LOGIN_DOMAIN) ? typed.slice(0, -(LOGIN_DOMAIN.length + 1)) : typed;
+  const password = $('loginPass').value;
+  const say = text => { $('loginError').textContent = text; };
+  if (!/^[a-z0-9._-]{1,30}$/.test(name)) return say('Enter just your username, without spaces.');
+  $('loginButton').disabled = true;
+  say('Signing in…');
+  try {
+    const data = await passwordSignIn(name, password);
+    const person = { uid: data.localId, name: titleCase(name) };
+    if (owner && owner.uid !== person.uid) {
+      // never mix two people's scores
+      if (!confirm(`This device has ${owner.name}'s progress. Remove it from this device and load ${person.name}'s? Anything of ${owner.name}'s that was not synced or backed up will be lost.`)) return say('Sign-in cancelled.');
+      clearLocalProgress();
+    } else if (!owner && hasLocalProgress()) {
+      if (!confirm(`Add the progress already on this device to ${person.name}'s account? If it is not ${person.name}'s, press Cancel.`)) return say('Sign-in cancelled. Nothing was changed.');
+    }
+    owner = person;
+    save('owner', owner);
+    session = { ...person, refresh: data.refreshToken };
+    idToken = data.idToken;
+    tokenUntil = Date.now() + (Number(data.expiresIn) - 120) * 1000;
+    save('session', session);
+    say('');
+    $('loginForm').reset();
+    showMenu();
+    await sync();
+  } catch (err) {
+    say(err.code === 'OFFLINE' ? 'You need internet to sign in.' : problem(err));
+  } finally {
+    $('loginPass').value = '';
+    $('loginButton').disabled = false;
+  }
+}
+
+function signOut() {
+  if (!confirm('Sign out? Your progress stays on this device. Anything not synced yet will sync next time you sign in.')) return;
+  forgetSession();
+  $('loginError').textContent = '';
+  showLogin();
+}
+
+/* One column of numbers per player. */
+function playerStats(data) {
+  const levels = Object.values(data.campaign || {}).filter(r => r && [1, 2, 3].includes(r.stars));
+  const dates = (Array.isArray(data.days) ? data.days : []).filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(-2000);
+  const log = data.daily?.date === today() && Array.isArray(data.daily.results) ? data.daily.results.filter(validDaily) : [];
+  const fastest = list => list.length ? Math.min(...list) : null;
+  const time = ms => typeof ms === 'number' && Number.isFinite(ms) && ms >= 0 ? ms : null;
+  return {
+    levels: levels.length,
+    stars: levels.reduce((sum, r) => sum + r.stars, 0),
+    streak: streaks(dates).now,
+    awards: AWARDS.filter(a => data.awards?.[a.id]).length,
+    daily: Object.fromEntries(Object.keys(LEVELS).map(l => [l, fastest(log.filter(r => r.level === l).map(r => r.ms))])),
+    best: Object.fromEntries(Object.keys(LEVELS).map(l => [l, time(data.best?.[l])])),
+  };
+}
+
+function renderCloud() {
+  $('greeting').textContent = session ? `Welcome, ${session.name}. Ready to puzzle?` : 'Fill the empty boxes so every equation is true.';
+  $('account').hidden = !session;
+  if (!session) return;
+  $('whoami').textContent = 'Signed in as ' + session.name;
+  $('syncStatus').textContent = syncNote ||
+    (lastSync ? 'Synced ' + new Date(lastSync).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Not synced yet.');
+  $('syncNow').disabled = !!syncing;
+
+  // your own column is always live; the other comes from the last sync
+  const others = board.filter(p => p.uid !== session.uid).slice(0, 1);
+  const players = [{ name: session.name, data: cloudData() }, ...others];
+  const stats = players.map(p => playerStats(p.data));
+  const table = $('scoreboard');
+  table.textContent = '';
+  const row = (cells, tag = 'td', cls) => {
+    const tr = table.insertRow();
+    if (cls) tr.className = cls;
+    for (const c of cells) {
+      const el = document.createElement(tag);
+      el.textContent = c;
+      tr.appendChild(el);
+    }
+    return tr;
+  };
+  row(['', ...players.map(p => p.name)], 'th');
+  /* highlight whoever is ahead; lowerWins is for times */
+  const compare = (label, values, show, lowerWins) => {
+    const tr = row([label, ...values.map(v => v === null ? '–' : show(v))]);
+    const real = values.filter(v => v !== null);
+    if (values.length < 2 || !real.length) return;
+    const top = lowerWins ? Math.min(...real) : Math.max(...real);
+    if ((!lowerWins && top === 0) || values.every(v => v === top)) return;
+    values.forEach((v, i) => { if (v === top) tr.cells[i + 1].className = 'lead'; });
+  };
+  const num = v => v;
+  compare('Levels', stats.map(x => x.levels), num);
+  compare('Stars', stats.map(x => x.stars), num);
+  compare('Daily streak', stats.map(x => x.streak), num);
+  compare('Achievements', stats.map(x => x.awards), num);
+  for (const [title, key] of [['Today’s daily', 'daily'], ['Quick play best', 'best']]) {
+    const group = table.insertRow();
+    group.className = 'group';
+    const cell = group.insertCell();
+    cell.colSpan = players.length + 1;
+    cell.textContent = title;
+    for (const [id, level] of Object.entries(LEVELS)) compare(level.name, stats.map(x => x[key][id]), formatTime, true);
+  }
+  if (!others.length) {
+    const tr = row(['The other player appears here after they sign in and sync.']);
+    tr.className = 'group';
+    tr.cells[0].colSpan = 2;
+  }
 }
 
 /* ---------- tap and drag (mouse + touch) ---------- */
@@ -2145,7 +2562,7 @@ $('daily').addEventListener('click', startDaily);
 $('print').addEventListener('click', () => { buildSheet(); window.print(); });
 $('resume').addEventListener('click', () => restore('random'));
 $('resumeDaily').addEventListener('click', () => restore('daily'));
-$('menu').addEventListener('click', () => { stopConfetti(); showMenu(); });
+$('menu').addEventListener('click', () => { stopConfetti(); showMenu(); if (Date.now() - lastSync > 60000) sync(); });
 $('toMenu').addEventListener('click', () => { stopConfetti(); showMenu(); });
 $('newgame').addEventListener('click', () => {
   if (!state.over && hasProgress(slots.random) && !confirm('Start a new puzzle? This one will be lost.')) return;
@@ -2211,8 +2628,15 @@ document.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { pauseClock(); persist(); } else runClock();
+  if (document.hidden) { pauseClock(); persist(); return; }
+  runClock();
+  if (Date.now() - lastSync > 60000) sync();
 });
+window.addEventListener('online', () => sync());
+$('loginForm').addEventListener('submit', signIn);
+$('syncNow').addEventListener('click', () => sync());
+$('signOut').addEventListener('click', signOut);
+$('showPass').addEventListener('click', () => showPassword($('loginPass').type === 'password'));
 window.addEventListener('pagehide', () => { if (!$('game').hidden) persist(); });
 new ResizeObserver(() => sizeBoard()).observe($('boardbox'));
 
@@ -2221,6 +2645,8 @@ applySettings();
 renderMenu();
 renderInvite();
 renderApp();
+if (session) $('setup').hidden = false; else showLogin();
+sync();
 </script>
 </body>
 </html>
