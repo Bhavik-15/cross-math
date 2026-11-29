@@ -887,6 +887,51 @@
   .medal-view .hint-line { margin-top: 14px; font-size: .74rem; color: #9d99ba; }
   .medal-view .primary { width: min(100%, 240px); margin-top: 12px; padding: 13px; color: #3a1d00; }
 
+  /* ---------- power-ups ---------- */
+  #boost { position: relative; }
+  .overlay.boost-box { z-index: 32; }
+  .boost-box .modal { padding: 20px 16px 16px; }
+  .boost-box h2 { margin: 0 0 14px; font-size: 1.4rem; }
+  #boostList { list-style: none; display: grid; gap: 10px; text-align: left; }
+  #boostList li { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px; background: var(--soft); border: 1px solid var(--line); }
+  #boostList .grow { flex: 1; min-width: 0; line-height: 1.3; }
+  #boostList b, #boostList small { display: block; }
+  #boostList small { font-size: .74rem; color: var(--muted); }
+  #boostList li button { display: flex; align-items: center; justify-content: center; gap: 4px; flex: none; width: auto; min-width: 66px; min-height: 40px; margin: 0; padding: 6px 10px; border-radius: 12px; }
+  #boostList li button .ic { width: 15px; height: 15px; }
+  #boostList .badge, #shopPowers .badge { display: flex; flex: none; padding: 9px; border-radius: 13px; color: #fff; background: linear-gradient(145deg, var(--amethyst), var(--amethyst-2)); box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  .boost-box .modal p { margin: 12px 0; font-size: .8rem; }
+  #boostClose { width: 100%; padding: 12px; }
+  .shop-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 10px; }
+  .shop-grid.three .shop-item { text-align: center; line-height: 1.25; }
+  .shop-grid.three b { font-size: .8rem; }
+  #rescue { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 10px 0 12px; padding: 12px; border-color: var(--red); }
+  #rescue .ic { color: var(--red); }
+  #time.frozen { color: #7fdcff; text-shadow: 0 0 8px rgba(127,220,255,.9); }
+
+  /* ---------- lucky wheel ---------- */
+  .event-card.wheel-card { background: linear-gradient(120deg, #22b8cf, #0b7285 55%, #07485a); box-shadow: 0 6px 0 #043340, var(--shadow), inset 0 1px 0 rgba(255,255,255,.3); }
+  .event-card.wheel-card small, .event-card.wheel-card > .ic { color: #d6f8ff; }
+  .event-card.wheel-card b { color: #fff; }
+  .event-card.wheel-card.ready { background: linear-gradient(120deg, #ffb02e, #e8590c 55%, #a8320a); box-shadow: 0 6px 0 #6e1f05, 0 0 22px rgba(255,180,50,.55); }
+  .event-card.wheel-card.ready .event-badge .ic { animation: turn 3s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  .overlay.wheel-box { z-index: 33; }
+  .wheel-box .modal { padding: 18px 18px 16px; }
+  .wheel-box h2 { margin: 0 0 12px; font-size: 1.5rem; }
+  .wheel-stage { position: relative; width: min(100%, 44vh, 280px); aspect-ratio: 1; margin: 0 auto; }
+  #wheel, #wheel > svg { display: block; width: 100%; height: 100%; }
+  #wheel { border-radius: 50%; box-shadow: 0 12px 26px -8px rgba(0,0,0,.65); }
+  .wheel-stage .pointer { position: absolute; z-index: 2; left: 50%; top: -7px; transform: translateX(-50%); border: 13px solid transparent; border-top: 26px solid #fff; border-bottom: 0; filter: drop-shadow(0 3px 2px rgba(0,0,0,.5)); }
+  .wheel-stage .hub { position: absolute; left: 50%; top: 50%; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6bd, #ffc531 55%, #e08600); box-shadow: 0 0 0 4px #fff, 0 4px 8px rgba(0,0,0,.4); }
+  .wheel-box .modal p { margin: 14px 0 12px; min-height: 1.7em; color: var(--ink); font-weight: 700; }
+  .wheel-box .modal button { width: 100%; padding: 12px; }
+  .wheel-box .modal button + button { margin-top: 10px; }
+  .extra[data-icon="wheel"] { cursor: pointer; text-decoration: none; }
+  .volume { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: .82rem; font-weight: 700; }
+  .volume input { flex: 1; min-width: 0; accent-color: var(--accent); }
+  .shop-item .badge.tune { display: flex; padding: 9px; border-radius: 50%; color: #fff; background: linear-gradient(145deg, var(--sapphire), var(--sapphire-2)); }
+
   /* ---------- small and wide screens ---------- */
   @media (max-width: 360px) {
     .art i { width: 32px; height: 34px; font-size: 1rem; }
@@ -948,6 +993,10 @@
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.800"/><path d="M4.500 17.500l5-5 3.500 3.500 2.500-2.500 4 4"/></symbol>
   <symbol id="i-chest" viewBox="0 0 24 24"><path d="M4 11V9.500A4.500 4.500 0 0 1 8.500 5h7A4.500 4.500 0 0 1 20 9.500V11"/><rect x="4" y="11" width="16" height="8.500" rx="1.500"/><path d="M12 11v3.500M8 5v14.500M16 5v14.500"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20L14.500 9.500M13 8l3 3"/><path d="M17.500 3.500v4M15.500 5.500h4M8 3.500v3M6.500 5h3M19.500 13v3M18 14.500h3"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.800"/><circle cx="12" cy="12" r="1.800"/><path d="M12 3.200v7M12 13.800v7M3.200 12h7M13.800 12h7M5.800 5.800l4.900 4.900M13.300 13.300l4.900 4.900M18.200 5.800l-4.900 4.900M10.700 13.300l-4.900 4.900"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.500l11-2V16"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900-4.300-4.100 5.900-.800z"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
@@ -1056,6 +1105,11 @@
       <span class="grow"><b id="chestCardTitle"></b><small>Tap to see what is inside</small></span>
       <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>
     </button>
+    <button class="event-card wheel-card" id="wheelCard">
+      <span class="event-badge"><svg class="ic" aria-hidden="true"><use href="#i-wheel"/></svg></span>
+      <span class="grow"><b id="wheelCardTitle">Lucky wheel</b><small id="wheelCardText"></small></span>
+      <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>
+    </button>
     <div class="tiles">
       <button class="tile mode-daily" data-go="play">
         <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg></span><b>Daily puzzle</b><small id="homeStreak"></small>
@@ -1161,10 +1215,10 @@
           <button class="opt" data-v="emerald"><span class="swatch" style="--a:#071a16;--b:#5fd3ac"></span>Emerald</button>
           <button class="opt" data-v="rose"><span class="swatch" style="--a:#fbf0ee;--b:#a8475f"></span>Rose</button>
         </div>
-        <button class="secondary" id="openShop"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg>More themes and tiles in the Shop</button>
+        <button class="secondary" id="openShop"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg>Themes, tiles and music in the Shop</button>
         <label class="toggle">
           <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></span>
-          <span class="grow"><b>Sounds</b></span>
+          <span class="grow"><b>Sounds and music</b></span>
           <input type="checkbox" role="switch" id="sound">
         </label>
       </section>
@@ -1248,12 +1302,26 @@
       <p class="note">Solve levels, daily puzzles and event stages to earn more.</p>
     </section>
     <section class="panel">
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>Power-ups</h2>
+      <div class="shop-grid three" id="shopPowers"></div>
+      <p class="note">Use them with the Boost button while playing. They are switched off for daily puzzles and shared challenges, so your comparisons stay fair.</p>
+    </section>
+    <section class="panel">
       <h2><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Themes</h2>
       <div class="shop-grid" id="shopThemes"></div>
     </section>
     <section class="panel">
       <h2><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Tile styles</h2>
       <div class="shop-grid" id="shopTiles"></div>
+    </section>
+    <section class="panel">
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg>Background music</h2>
+      <div class="shop-grid" id="shopMusic"></div>
+      <label class="volume">Music volume<input type="range" id="volume" min="5" max="100" step="5"></label>
+    </section>
+    <section class="panel">
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg>Tile sounds</h2>
+      <div class="shop-grid" id="shopSfx"></div>
     </section>
     <section class="panel">
       <h2><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg>How to earn</h2>
@@ -1268,6 +1336,7 @@
         <tr><td>Whole photo unlocked</td><td>50</td></tr>
         <tr><td>Quick play, up to 10 a day</td><td>3</td></tr>
         <tr><td>Milestone chest, every 25 levels</td><td>60 to 200</td></tr>
+        <tr><td>Lucky wheel, once a day</td><td>up to 200</td></tr>
       </table>
     </section>
   </div>
@@ -1311,6 +1380,7 @@
           <button id="undo"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
           <button id="hint"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>Hint</button>
           <button id="pencil" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Pencil</button>
+          <button id="boost" aria-label="Power-ups"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>Boost</button>
           <button id="keep"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Keep</button>
           <button id="erase"><svg class="ic" aria-hidden="true"><use href="#i-eraser"/></svg>Erase</button>
           <button id="remove"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Remove</button>
@@ -1340,6 +1410,7 @@
     <div id="endExtra"></div>
     <button class="primary" id="again">Play again</button>
     <button class="secondary share" id="share"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Share result</button>
+    <button class="secondary" id="rescue" hidden><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span></span></button>
     <div class="pair">
       <button class="secondary" id="viewBoard">View board</button>
       <button class="secondary" id="toMenu">Menu</button>
@@ -1380,6 +1451,23 @@
     <div id="medalProgress"><span class="bar"><i id="medalFill"></i></span><small id="medalCountText"></small></div>
     <p class="hint-line">Drag to spin · tap to flip</p>
     <button class="primary" id="medalClose">Close</button>
+  </div>
+</div>
+<div class="overlay boost-box" id="boostBox" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="boostTitle">
+    <h2 id="boostTitle">Power-ups</h2>
+    <ul id="boostList"></ul>
+    <p class="note" id="boostCoins"></p>
+    <button class="secondary" id="boostClose">Back to puzzle</button>
+  </div>
+</div>
+<div class="overlay wheel-box" id="wheelBox" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wheelTitle">
+    <h2 id="wheelTitle">Lucky wheel</h2>
+    <div class="wheel-stage"><span class="pointer"></span><div id="wheel"></div><span class="hub"></span></div>
+    <p id="wheelText" aria-live="polite"></p>
+    <button class="primary" id="wheelSpin">Spin</button>
+    <button class="secondary" id="wheelClose">Close</button>
   </div>
 </div>
 <div class="overlay ask" id="askBox" hidden>
@@ -1805,6 +1893,20 @@ const SHOP = {
     { id: 'diamond', name: 'Diamond',    chest: 1000 },
     { id: 'rainbow', name: 'Rainbow',    chest: 2000 },
   ],
+  music: [
+    { id: 'off',      name: 'No music',    price: 0 },
+    { id: 'calm',     name: 'Calm keys',   price: 0 },
+    { id: 'rain',     name: 'Soft rain',   price: 300 },
+    { id: 'stars',    name: 'Starry night', price: 400 },
+    { id: 'musicbox', name: 'Music box',   price: 500 },
+  ],
+  sfx: [
+    { id: 'classic', name: 'Classic', price: 0 },
+    { id: 'marimba', name: 'Marimba', price: 200 },
+    { id: 'bubbles', name: 'Bubbles', price: 200 },
+    { id: 'retro',   name: 'Arcade',  price: 300 },
+    { id: 'bells',   name: 'Crystal', price: 400 },
+  ],
 };
 const itemKey = (kind, id) => kind + ':' + id;
 const findItem = key => Object.entries(SHOP).flatMap(([kind, list]) => list.map(x => ({ ...x, key: itemKey(kind, x.id) }))).find(x => x.key === key);
@@ -1823,7 +1925,7 @@ function save(k, v) {
   } catch { return false; /* storage blocked: play without saving */ }
 }
 
-const settings = Object.assign({ level: 'easy', challenge: false, look: 'midnight', tiles: 'classic', sound: true, sort: true }, load('settings', {}));
+const settings = Object.assign({ level: 'easy', challenge: false, look: 'midnight', tiles: 'classic', sound: true, sort: true, sfx: 'classic', music: 'off', volume: 60 }, load('settings', {}));
 const owned = load('owned', []);      // shop items bought, e.g. "look:sunset"
 const quickLog = load('quick', {});   // date -> quick play wins that earned coins
 const best = load('best', {});
@@ -1851,18 +1953,21 @@ const formatTime = ms => {
 };
 
 /* ---------- timer (only runs while the puzzle is on screen) ---------- */
-const elapsed = () => state.elapsed + (state.since ? Date.now() - state.since : 0);
+// "since" may lie in the future while the clock is frozen
+const elapsed = () => state.elapsed + (state.since ? Math.max(0, Date.now() - state.since) : 0);
+const frozenLeft = () => state.since ? Math.max(0, state.since - Date.now()) : state.frozen || 0;
 function pauseClock() {
-  if (state && state.since) { state.elapsed = elapsed(); state.since = null; }
+  if (state && state.since) { state.frozen = frozenLeft(); state.elapsed = elapsed(); state.since = null; }
 }
 function runClock() {
-  if (state && !state.over && !state.since && !$('game').hidden && !document.hidden) state.since = Date.now();
+  if (state && !state.over && !state.since && !$('game').hidden && !document.hidden) state.since = Date.now() + (state.frozen || 0);
 }
 function tick() {
   if (!state) return;
   const timed = state.limit > 0;
   $('time').textContent = formatTime(timed ? Math.max(0, state.limit - elapsed() + 999) : elapsed());
   $('time').classList.toggle('urgent', timed && !state.over && state.limit - elapsed() < 30000);
+  $('time').classList.toggle('frozen', !state.over && frozenLeft() > 0);
   if (timed && !state.over && state.since && elapsed() >= state.limit && !$('game').hidden) {
     answerAsk?.(false);
     lose('Time is up.\nTry the same puzzle again from the start.');
@@ -1879,6 +1984,7 @@ function snapshotPuzzle() {
     blanks: [...state.blanks], bank: state.bank, placed: [...state.placed], history: state.history,
     mistakes: state.mistakes, hints: state.hints, elapsed: elapsed(),
     maxMistakes: state.maxMistakes, limit: state.limit, noHints: state.noHints, boss: state.boss,
+    lives: state.lives || 0, reveals: state.reveals || 0, frozen: frozenLeft(), outOfMistakes: !!state.outOfMistakes,
   };
 }
 
@@ -1953,6 +2059,7 @@ function startPuzzle(mode, level, number, shared) {
     maxMistakes: boss?.mistakes || shared?.maxMistakes || MAX_MISTAKES,
     limit: boss?.timed || shared?.timed ? timeLimit(blanks.size) : 0,
     noHints: !!boss?.noHints, boss: boss?.id || null,
+    lives: 0, reveals: 0, frozen: 0,
     placed: new Map(),   // cell key -> { tile, locked }
     history: [],         // earlier unlocked placements, for undo
     selTile: null, selCell: null,
@@ -2156,6 +2263,7 @@ function showMenu() {
   document.body.classList.remove('playing');
   renderMenu();
   if (!session) return showLogin();
+  updateMusic();
   window.scrollTo(0, 0);
 }
 
@@ -2171,10 +2279,13 @@ function showLogin() {
   tab = lastTab = 'home'; // after signing in, start at Home
   $('chestBox').hidden = true;
   closeMedal();
+  closeWheel();
+  closeBoost();
   $('login').hidden = false;
   document.body.classList.remove('playing');
   $('loginPass').value = '';
   showPassword(false);
+  updateMusic();
   window.scrollTo(0, 0);
 }
 
@@ -2212,6 +2323,7 @@ function renderMenu() {
     ? `Boss level: ${bossOf(nextBoss).name}` : `Boss at level ${nextBoss}: ${bossOf(nextBoss).name}`;
   $('bossNote').classList.toggle('now', nextBoss === upNext);
   renderChests();
+  renderWheelCard();
   $('dailyLevel').textContent = `Today’s puzzle uses the difficulty chosen under Quick play: ${LEVELS[settings.level].name}.`;
   $('todayDate').textContent = niceDate(today());
   renderEvent();
@@ -2244,7 +2356,7 @@ function renderMenu() {
 }
 
 function applySettings() {
-  for (const [kind, fallback] of [['look', 'midnight'], ['tiles', 'classic']]) {
+  for (const [kind, fallback] of [['look', 'midnight'], ['tiles', 'classic'], ['music', 'off'], ['sfx', 'classic']]) {
     const item = SHOP[kind].find(x => x.id === settings[kind]);
     if (!item || !has(kind, item)) settings[kind] = fallback;
   }
@@ -2254,6 +2366,9 @@ function applySettings() {
   $('mute').innerHTML = icon(settings.sound ? 'sound' : 'mute');
   $('sort').setAttribute('aria-pressed', settings.sort);
   save('settings', settings);
+  if (!(settings.volume >= 0 && settings.volume <= 100)) settings.volume = 60;
+  $('volume').value = settings.volume;
+  updateMusic();
 }
 
 function niceDate(text) {
@@ -2291,32 +2406,7 @@ function ask(message, yes = 'OK', no = 'Cancel') {
   });
 }
 
-/* ---------- sounds and confetti ---------- */
-let audio;
-function play(kind) {
-  if (!settings.sound) return;
-  const tunes = {
-    place: [[330, 0, .06]],
-    good: [[660, 0, .1], [880, .09, .16]],
-    bad: [[200, 0, .12], [150, .11, .2]],
-    win: [[523, 0, .14], [659, .13, .14], [784, .26, .14], [1047, .39, .45]],
-  };
-  try {
-    audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    audio.resume();
-    for (const [freq, start, length] of tunes[kind]) {
-      const osc = audio.createOscillator(), gain = audio.createGain(), at = audio.currentTime + start;
-      osc.type = kind === 'bad' ? 'triangle' : 'sine';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(.15, at);
-      gain.gain.exponentialRampToValueAtTime(.001, at + length);
-      osc.connect(gain).connect(audio.destination);
-      osc.start(at);
-      osc.stop(at + length);
-    }
-  } catch { /* no audio available */ }
-}
-
+/* ---------- confetti ---------- */
 let confettiRun = 0;
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2456,6 +2546,7 @@ function render() {
   $('pencil').setAttribute('aria-pressed', !!state.pencil);
   $('game').classList.toggle('penciling', !!state.pencil && !state.over);
   $('hint').hidden = pencilView;
+  $('boost').hidden = pencilView || picked || !powersAllowed();
   $('keep').hidden = !pencilView;
   $('erase').hidden = !pencilView || picked;
   $('keep').disabled = $('erase').disabled = !drafts;
@@ -2634,15 +2725,15 @@ function undo() {
   render();
 }
 
-function giveHint() {
-  if (state.over || state.noHints) return;
+/* puts the right number in one box (the selected one if it needs it) and locks it */
+function fillBox() {
   const answer = k => state.layout.cells.get(k).value;
   const wrong = k => {
     const p = state.placed.get(k);
     return !p || (!p.locked && state.bank[p.tile].value !== answer(k));
   };
   const open = [...state.blanks].filter(wrong);
-  if (!open.length) return;
+  if (!open.length) return false;
   const k = state.selCell && open.includes(state.selCell) ? state.selCell : open[rand(open.length)];
   const value = answer(k);
   removeTile(k);
@@ -2656,9 +2747,14 @@ function giveHint() {
     removeTile(from);
   }
   putTile(tile.id, k, true);
-  state.hints++;
   state.selTile = state.selCell = null;
   state.reveal = false;
+  return true;
+}
+
+function giveHint() {
+  if (state.over || state.noHints || !fillBox()) return;
+  state.hints++;
   say('One box filled for you.');
   render();
   if (!finishIfSolved()) { play('good'); nudge(); }
@@ -2689,6 +2785,8 @@ function chancesLeft() {
 }
 
 function showResultCard(lost) {
+  closeBoost();
+  $('rescue').hidden = true;
   $('endPhoto').textContent = '';
   $('endExtra').textContent = '';
   $('share').hidden = true;
@@ -2700,11 +2798,12 @@ function showResultCard(lost) {
 function loseIfOut() {
   if (state.over || state.mistakes < state.maxMistakes) return false;
   const n = state.maxMistakes;
-  return lose(`You made ${n} mistake${n > 1 ? 's' : ''}.\nTry the same puzzle again from the start.`);
+  return lose(`You made ${n} mistake${n > 1 ? 's' : ''}.\nTry the same puzzle again from the start.`, true);
 }
 
-function lose(reason) {
+function lose(reason, outOfMistakes = false) {
   if (state.over) return false;
+  state.outOfMistakes = outOfMistakes;
   state.elapsed = elapsed();
   state.since = null;
   state.over = state.failed = true;
@@ -2719,6 +2818,7 @@ function lose(reason) {
   $('endStars').hidden = true;
   $('endText').textContent = reason;
   $('again').textContent = $('doneNext').textContent = 'Try again';
+  showRescue();
   $('overlay').hidden = false;
   play('bad');
   return true;
@@ -2727,7 +2827,9 @@ function lose(reason) {
 /* Same puzzle, everything back to zero. */
 function retry() {
   for (const tile of state.bank) tile.used = false;
+  state.maxMistakes -= state.lives || 0; // extra lives belong to the try they were used on
   Object.assign(state, {
+    lives: 0, reveals: 0, frozen: 0, outOfMistakes: false,
     placed: new Map(), history: [], selTile: null, selCell: null, pencil: false,
     mistakes: 0, hints: 0, elapsed: 0, since: null,
     over: false, failed: false, reveal: false, summary: '',
@@ -2791,8 +2893,8 @@ function win() {
   } else if (state.mode === 'shared') {
     stars = rating;
     note = 'Shared challenges don’t change your level progress.';
-  } else if (state.hints) {
-    note = 'Solves with hints don’t count for best times.';
+  } else if (state.hints || state.reveals) {
+    note = 'Solves with hints or reveals don’t count for best times.';
   } else {
     const key = state.level + (state.challenge ? '-challenge' : '');
     if (best[key] === undefined || ms < best[key]) {
@@ -2802,6 +2904,9 @@ function win() {
     } else note = `Best time: ${formatTime(best[key])}`;
   }
 
+  const firstToday = winDay !== today() && !spins[today()];
+  winDay = today();
+  save('winDay', winDay);
   tally.wins++;
   if (state.level === 'expert') tally.expert++;
   if (state.challenge) tally.challenge++;
@@ -2832,6 +2937,7 @@ function win() {
   if (gained > 0) addExtra('coin', `+${gained} coins`, `You now have ${coinBalance()}.`);
   for (const award of earned) addExtra('medal', 'Achievement unlocked', award.name);
   if (chestUnlocked) addExtra('chest', 'A chest is ready!', 'Open it from Home or the level map.');
+  if (firstToday) addExtra('wheel', 'Lucky wheel unlocked!', 'Tap here to take today’s free spin.');
   if (surprise) addExtra('heart', 'A surprise note for you', surprise);
   $('share').hidden = state.mode === 'event' || state.mode === 'photo'; // these have no share link
   if (state.mode === 'photo') showPhotoResult(state.source, true);
@@ -2979,16 +3085,20 @@ function coinsEarned() {
   }
   for (const count of Object.values(quickLog)) coins += Math.min(count, QUICK_PER_DAY) * QUICK_COIN;
   for (const level of Object.keys(chests)) coins += chestCoins(Number(level));
+  coins += wheelCoins();
   return coins;
 }
-const coinsSpent = () => owned.reduce((sum, key) => sum + (findItem(key)?.price || 0), 0);
+const coinsSpent = () => owned.reduce((sum, key) => sum + (findItem(key)?.price || 0), 0) + powerSpent();
 const coinBalance = () => Math.max(0, coinsEarned() - coinsSpent());
 const has = (kind, item) => item.chest ? !!chests[item.chest] : item.price === 0 || owned.includes(itemKey(kind, item.id));
 
 async function useOrBuy(kind, item) {
   if (!has(kind, item)) {
     if (item.chest || coinBalance() < item.price) return;
-    if (!await ask(`Buy ${item.name} for ${item.price} coins?`, 'Buy')) return;
+    previewSound(kind, item.id); // sounds can be heard before buying
+    const yes = await ask(`Buy ${item.name} for ${item.price} coins?`, 'Buy');
+    endPreview();
+    if (!yes) return;
     if (has(kind, item) || coinBalance() < item.price) return;
     owned.push(itemKey(kind, item.id));
     save('owned', owned);
@@ -2998,14 +3108,16 @@ async function useOrBuy(kind, item) {
   settings[kind] = item.id;
   applySettings();
   renderMenu();
+  if (kind === 'sfx') play('good');
 }
 
 function renderShop() {
+  renderPowerShop();
   const balance = coinBalance();
   $('coinCount').textContent = balance.toLocaleString();
   $('shopBalance').textContent = balance.toLocaleString();
   $('coinButton').setAttribute('aria-label', `${balance} coins. Open shop`);
-  for (const [kind, target] of [['look', 'shopThemes'], ['tiles', 'shopTiles']]) {
+  for (const [kind, target] of [['look', 'shopThemes'], ['tiles', 'shopTiles'], ['music', 'shopMusic'], ['sfx', 'shopSfx']]) {
     $(target).replaceChildren(...SHOP[kind].map(item => {
       const mine = has(kind, item), using = settings[kind] === item.id;
       const btn = document.createElement('button');
@@ -3013,7 +3125,8 @@ function renderShop() {
       btn.disabled = using || (!mine && (!!item.chest || balance < item.price));
       btn.innerHTML = (kind === 'look'
         ? `<span class="swatch" style="--a:${item.a};--b:${item.b}"></span>`
-        : `<span class="sample" data-tiles="${item.id}"><i class="cell">7</i><i class="cell">+</i><i class="cell">5</i></span>`) +
+        : kind === 'tiles' ? `<span class="sample" data-tiles="${item.id}"><i class="cell">7</i><i class="cell">+</i><i class="cell">5</i></span>`
+          : `<span class="badge tune">${icon(item.id === 'off' ? 'mute' : kind === 'music' ? 'music' : 'sound')}</span>`) +
         '<b></b><small></small>';
       btn.querySelector('b').textContent = item.name;
       const label = btn.querySelector('small');
@@ -3137,6 +3250,429 @@ function showChest() {
   mapPage = level / CHEST_EVERY - 1;
   renderMap();
   document.querySelector('#levelGrid .chest').scrollIntoView({ block: 'center' });
+}
+
+/* ---------- power-ups ---------- */
+const POWERS = {
+  life:   { name: 'Extra life',   icon: 'heart',    price: 80, how: 'Allows one more mistake on this puzzle.' },
+  freeze: { name: 'Time freeze',  icon: 'snow',     price: 60, how: 'Stops a countdown clock for 45 seconds.' },
+  reveal: { name: 'Reveal a box', icon: 'wand',     price: 50, how: 'Fills one box. It does not cost you a star.' },
+};
+const FREEZE_MS = 45000, MAX_LIVES = 2, MAX_REVEALS = 3;
+const STARTER = 1; // everyone begins with one of each, to try them
+/* Counters only ever go up, so two devices can be combined safely. */
+const powerLog = Object.assign({ bought: {}, used: {} }, load('powers', {}));
+const spins = load('spins', {}); // date -> id of the prize the wheel gave
+let winDay = load('winDay', ''); // the last day a puzzle was solved
+
+const counter = (list, id) => list[id] || 0;
+const giftsOf = id => Object.values(spins).filter(prize => prize === id).length;
+const stock = id => Math.max(0, STARTER + counter(powerLog.bought, id) + giftsOf(id) - counter(powerLog.used, id));
+const powerSpent = () => Object.entries(POWERS).reduce((sum, [id, p]) => sum + counter(powerLog.bought, id) * p.price, 0);
+
+/* Daily puzzles and shared challenges are compared with each other, so they stay pure. */
+const powersAllowed = () => !!state && !state.over && state.mode !== 'daily' && state.mode !== 'shared';
+
+/* Why a power-up cannot be used right now, or '' if it can. */
+function powerBlock(id) {
+  if (!powersAllowed()) return 'Not available on this puzzle.';
+  if (id === 'life') {
+    if (state.maxMistakes - (state.lives || 0) < MAX_MISTAKES) return 'The rule here is one mistake only.';
+    if ((state.lives || 0) >= MAX_LIVES) return `Up to ${MAX_LIVES} on one puzzle.`;
+  }
+  if (id === 'freeze') {
+    if (!state.limit) return 'For puzzles with a countdown clock.';
+    if (state.since > Date.now() || state.frozen > 0) return 'The clock is already frozen.';
+  }
+  if (id === 'reveal') {
+    if (state.noHints) return 'The rule here is no hints.';
+    if ((state.reveals || 0) >= MAX_REVEALS) return `Up to ${MAX_REVEALS} on one puzzle.`;
+  }
+  return '';
+}
+
+async function buyPower(id) {
+  const power = POWERS[id];
+  if (coinBalance() < power.price) return;
+  if (!await ask(`Buy 1 ${power.name} for ${power.price} coins?`, 'Buy')) return;
+  if (coinBalance() < power.price) return;
+  powerLog.bought[id] = counter(powerLog.bought, id) + 1;
+  save('powers', powerLog);
+  play('good');
+  if ($('game').hidden) renderMenu(); else renderBoost();
+  setTimeout(sync, 0);
+}
+
+const spendPower = id => {
+  powerLog.used[id] = counter(powerLog.used, id) + 1;
+  save('powers', powerLog);
+  setTimeout(sync, 0);
+};
+
+function usePower(id) {
+  if (!stock(id) || powerBlock(id)) return;
+  closeBoost();
+  spendPower(id);
+  if (id === 'life') {
+    state.lives = (state.lives || 0) + 1;
+    state.maxMistakes++;
+    say(`Extra life added. ${chancesLeft()}`);
+    play('good');
+    render();
+  } else if (id === 'freeze') {
+    // the clock starts again from a moment in the future
+    pauseClock();
+    state.frozen = FREEZE_MS;
+    runClock();
+    say('The clock is frozen for 45 seconds.');
+    play('good');
+    tick();
+    render();
+  } else {
+    state.reveals = (state.reveals || 0) + 1;
+    fillBox();
+    say('One box revealed. Your stars are safe.');
+    render();
+    if (!finishIfSolved()) { play('good'); nudge(); }
+  }
+}
+
+function renderBoost() {
+  $('boostList').replaceChildren(...Object.entries(POWERS).map(([id, power]) => {
+    const row = document.createElement('li'), have = stock(id), blocked = powerBlock(id);
+    row.innerHTML = `<span class="badge">${icon(power.icon)}</span><span class="grow"><b></b><small></small></span><button></button>`;
+    row.querySelector('b').textContent = `${power.name} × ${have}`;
+    row.querySelector('small').textContent = blocked || power.how;
+    row.className = blocked ? 'blocked' : '';
+    const btn = row.querySelector('button');
+    btn.dataset.power = id;
+    if (have) {
+      btn.textContent = 'Use';
+      btn.className = 'primary';
+      btn.disabled = !!blocked;
+      btn.addEventListener('click', () => usePower(id));
+    } else {
+      btn.className = 'secondary';
+      btn.innerHTML = icon('coin') + `<span>${power.price}</span>`;
+      btn.setAttribute('aria-label', `Buy ${power.name} for ${power.price} coins`);
+      btn.disabled = !!blocked || coinBalance() < power.price;
+      btn.addEventListener('click', () => buyPower(id));
+    }
+    return row;
+  }));
+  $('boostCoins').textContent = `You have ${coinBalance().toLocaleString()} coins.`;
+}
+function openBoost() {
+  if (!powersAllowed()) return;
+  renderBoost();
+  $('boostBox').hidden = false;
+  $('boostClose').focus();
+}
+const closeBoost = () => { $('boostBox').hidden = true; };
+
+/* After running out of mistakes, an extra life lets you carry on from where you were. */
+const canRescue = () => !!state && state.over && !!state.failed && state.outOfMistakes &&
+  state.mode !== 'daily' && state.mode !== 'shared' && stock('life') > 0 &&
+  (state.lives || 0) < MAX_LIVES && state.maxMistakes - (state.lives || 0) >= MAX_MISTAKES;
+
+function showRescue() {
+  $('rescue').hidden = !canRescue();
+  if (!$('rescue').hidden) $('rescue').querySelector('span').textContent = `Carry on with an extra life (${stock('life')})`;
+}
+
+function rescue() {
+  if (!canRescue()) return;
+  spendPower('life');
+  state.lives = (state.lives || 0) + 1;
+  state.maxMistakes++;
+  Object.assign(state, { over: false, failed: false, outOfMistakes: false, summary: '', selTile: null, selCell: null });
+  stopConfetti();
+  showGame('You are back in the game. One more chance!');
+}
+
+function renderPowerShop() {
+  $('shopPowers').replaceChildren(...Object.entries(POWERS).map(([id, power]) => {
+    const btn = document.createElement('button');
+    btn.className = 'shop-item';
+    btn.disabled = coinBalance() < power.price;
+    btn.innerHTML = `<span class="badge">${icon(power.icon)}</span><b></b><small class="have"></small><small class="cost">${icon('coin')}<span>${power.price}</span></small>`;
+    btn.querySelector('b').textContent = power.name;
+    btn.querySelector('.have').textContent = `You have ${stock(id)}`;
+    btn.title = power.how;
+    btn.addEventListener('click', () => buyPower(id));
+    return btn;
+  }));
+}
+
+/* ---------- daily lucky wheel: one spin on any day you solve a puzzle ---------- */
+/* eight equal slices; "weight" is the chance out of 100 */
+const PRIZES = [
+  { id: 'c20',    label: '20',   coins: 20,  weight: 22, colour: '#3b82f6' },
+  { id: 'reveal', icon: 'wand',  label: 'REVEAL', power: true, weight: 12, colour: '#9b6bff' },
+  { id: 'c50',    label: '50',   coins: 50,  weight: 15, colour: '#1fc28b' },
+  { id: 'life',   icon: 'heart', label: 'LIFE', power: true, weight: 11, colour: '#ff5c8a' },
+  { id: 'c30',    label: '30',   coins: 30,  weight: 20, colour: '#ff8a3d' },
+  { id: 'freeze', icon: 'snow',  label: 'FREEZE', power: true, weight: 11, colour: '#22b8cf' },
+  { id: 'c100',   label: '100',  coins: 100, weight: 7,  colour: '#5b2fd6' },
+  { id: 'c200',   label: '200',  coins: 200, weight: 2,  colour: '#e0a100' },
+];
+const prizeById = id => PRIZES.find(p => p.id === id);
+const prizeName = p => p.coins ? `${p.coins} coins` : POWERS[p.id].name;
+const wheelCoins = () => Object.values(spins).reduce((sum, id) => sum + (prizeById(id)?.coins || 0), 0);
+const spinReady = () => winDay === today() && !spins[today()];
+
+function drawPrize(random = Math.random) {
+  let roll = random() * PRIZES.reduce((sum, p) => sum + p.weight, 0);
+  return PRIZES.find(p => (roll -= p.weight) < 0) || PRIZES[0];
+}
+
+function wheelSvg() {
+  const point = (deg, r) => {
+    const a = (deg - 90) * Math.PI / 180;
+    return `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 + r * Math.sin(a)).toFixed(2)}`;
+  };
+  return '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="99" fill="#ffd23c"/>' +
+    PRIZES.map((p, i) => `<path d="M100 100L${point(i * 45 - 22.5, 91)}A91 91 0 0 1 ${point(i * 45 + 22.5, 91)}z" fill="${p.colour}" stroke="#fff" stroke-width="1.500"/>` +
+      `<g transform="rotate(${i * 45} 100 100)">` + (p.coins
+        ? `<text x="100" y="40" text-anchor="middle" font-family="Segoe UI, Roboto, sans-serif" font-weight="900" font-size="19" fill="#fff">${p.label}</text>` +
+          '<text x="100" y="53" text-anchor="middle" font-family="Segoe UI, Roboto, sans-serif" font-weight="700" font-size="9" fill="#fff">COINS</text>'
+        : `<svg x="86" y="22" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-${p.icon}"/></svg>` +
+          `<text x="100" y="57" text-anchor="middle" font-family="Segoe UI, Roboto, sans-serif" font-weight="800" font-size="8" fill="#fff">${p.label}</text>`) + '</g>').join('') +
+    Array.from({ length: 16 }, (_, i) => `<circle cx="${point(i * 22.5, 95).split(' ')[0]}" cy="${point(i * 22.5, 95).split(' ')[1]}" r="2.200" fill="#fff"/>`).join('') +
+    '</svg>';
+}
+
+let spinning = null; // the timer that shows the prize when the wheel stops
+const SPIN_MS = 4200;
+
+function openWheel() {
+  clearTimeout(spinning);
+  spinning = null;
+  $('wheel').innerHTML = wheelSvg();
+  $('wheel').style.transition = 'none';
+  $('wheel').style.transform = 'rotate(0deg)';
+  const ready = spinReady(), had = prizeById(spins[today()]);
+  $('wheelText').textContent = ready ? 'One free spin today. Good luck!'
+    : had ? `Today you won ${prizeName(had)}. Come back tomorrow!`
+      : 'Solve any puzzle today to get your spin.';
+  $('wheelSpin').hidden = !ready;
+  $('wheelSpin').disabled = false;
+  $('wheelBox').hidden = false;
+  $(ready ? 'wheelSpin' : 'wheelClose').focus();
+}
+
+function spinWheel() {
+  if (!spinReady() || spinning) return;
+  const prize = drawPrize();
+  // saved before the wheel moves, so leaving or refreshing cannot give a second go
+  spins[today()] = prize.id;
+  save('spins', spins);
+  $('wheelSpin').disabled = true;
+  $('wheelText').textContent = 'Spinning…';
+  const still = calm();
+  const turn = 360 * 6 - PRIZES.indexOf(prize) * 45 + (Math.random() - .5) * 30;
+  const wheel = $('wheel');
+  wheel.getBoundingClientRect(); // start from the resting position
+  wheel.style.transition = still ? 'none' : `transform ${SPIN_MS}ms cubic-bezier(.15, .75, .15, 1)`;
+  wheel.style.transform = `rotate(${turn}deg)`;
+  play('spin');
+  spinning = setTimeout(() => {
+    spinning = null;
+    $('wheelText').textContent = `You won ${prizeName(prize)}!`;
+    $('wheelSpin').hidden = true;
+    play('win');
+    confetti();
+    renderMenu();
+    $('wheelClose').focus();
+    sync();
+  }, still ? 100 : SPIN_MS + 150);
+}
+
+function closeWheel() {
+  if ($('wheelBox').hidden) return;
+  clearTimeout(spinning);
+  spinning = null;
+  $('wheelBox').hidden = true;
+  stopConfetti();
+  if (!$('setup').hidden) renderMenu();
+}
+
+function renderWheelCard() {
+  const ready = spinReady(), had = prizeById(spins[today()]);
+  $('wheelCard').classList.toggle('ready', ready);
+  $('wheelCardTitle').textContent = ready ? 'Spin the lucky wheel!' : 'Lucky wheel';
+  $('wheelCardText').textContent = ready ? 'Your free spin is ready'
+    : had ? `You won ${prizeName(had)} today` : 'Solve a puzzle today to spin';
+}
+
+/* power-ups and spins from a backup or the other phone: keep only sensible ones */
+function mergeFun(data) {
+  for (const list of ['bought', 'used']) {
+    for (const id of Object.keys(POWERS)) {
+      const n = data.powers?.[list]?.[id];
+      if (Number.isInteger(n) && n > 0 && n <= 1e5) powerLog[list][id] = Math.max(n, counter(powerLog[list], id));
+    }
+  }
+  for (const [date, id] of Object.entries(data.spins || {}).slice(-1000)) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date) && prizeById(id) && !spins[date]) spins[date] = id;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(data.winDay) && data.winDay <= today() && data.winDay > winDay) winDay = data.winDay;
+  return [save('powers', powerLog), save('spins', spins), save('winDay', winDay)].every(Boolean);
+}
+
+/* ---------- sound packs and background music, all made on the spot (no files) ---------- */
+/* tunes are [pitch, start, length]; a pack changes the instrument that plays them */
+const TUNES = {
+  place: [[330, 0, .06]],
+  good: [[660, 0, .1], [880, .09, .16]],
+  bad: [[200, 0, .12], [150, .11, .2]],
+  win: [[523, 0, .14], [659, .13, .14], [784, .26, .14], [1047, .39, .45]],
+  // the wheel clicks quickly, then slower and slower
+  spin: Array.from({ length: 28 }, (_, i) => [880, 3.9 * Math.pow(i / 28, 1.9), .03]),
+};
+const VOICES = {
+  classic: { wave: 'sine' },
+  marimba: { wave: 'sine', pitch: .75, stretch: 1.5, partials: [[1, 1], [4, .22]] },
+  bubbles: { wave: 'sine', pitch: .9, slide: 1.9, stretch: .9 },
+  retro:   { wave: 'square', volume: .4 },
+  bells:   { wave: 'sine', pitch: 1.5, stretch: 3.2, volume: .75, partials: [[1, 1], [2.76, .35], [5.4, .12]] },
+};
+
+let audio;
+function audioContext() {
+  audio ??= new (window.AudioContext || window.webkitAudioContext)();
+  return audio;
+}
+
+/* one note with a soft start and a fading tail */
+function note(out, freq, at, length, { wave = 'sine', volume = .15, slide = 0, attack = .006 } = {}) {
+  const osc = audio.createOscillator(), gain = audio.createGain();
+  osc.type = wave;
+  osc.frequency.setValueAtTime(freq, at);
+  if (slide) osc.frequency.exponentialRampToValueAtTime(freq * slide, at + length * .8);
+  gain.gain.setValueAtTime(.0001, at);
+  gain.gain.exponentialRampToValueAtTime(volume, at + attack);
+  gain.gain.exponentialRampToValueAtTime(.0001, at + attack + length);
+  osc.connect(gain).connect(out);
+  osc.start(at);
+  osc.stop(at + attack + length + .05);
+}
+
+function play(kind, pack = settings.sfx) {
+  if (!settings.sound) return;
+  const voice = VOICES[pack] || VOICES.classic;
+  try {
+    audioContext().resume();
+    for (const [freq, start, length] of TUNES[kind]) {
+      for (const [times, share] of voice.partials || [[1, 1]]) {
+        note(audio.destination, freq * (voice.pitch || 1) * times, audio.currentTime + start, length * (voice.stretch || 1), {
+          wave: kind === 'bad' ? 'triangle' : voice.wave, slide: voice.slide,
+          volume: .15 * (voice.volume || 1) * share,
+        });
+      }
+    }
+  } catch { /* no audio available */ }
+}
+
+/* Each style: chords that take turns, and a scale the melody wanders over. */
+const hz = semitones => 220 * Math.pow(2, semitones / 12); // counted from the A below middle C
+const STYLES = {
+  calm:   { bar: 6.4, chords: [[-9, -5, -2, 2], [-12, -9, -5, -2], [-16, -12, -9, -5], [-14, -10, -7, -5]], melody: [3, 5, 7, 10, 12, 15], every: 1.6, chance: .55, pad: .05, lead: .055, wave: 'sine', ring: 2.4 },
+  rain:   { bar: 8, chords: [[-12, -5, 0, 4], [-14, -7, -2, 2], [-17, -10, -5, -1], [-19, -12, -7, -3]], melody: [12, 16, 19, 23, 24], every: 2, chance: .4, pad: .028, lead: .035, wave: 'sine', ring: 3.2, rain: .05 },
+  stars:  { bar: 9.6, chords: [[-21, -9, -2, 3], [-19, -7, 0, 5], [-24, -12, -5, 2], [-16, -9, -4, 3]], melody: [15, 19, 22, 24, 27], every: 2.4, chance: .5, pad: .06, lead: .028, wave: 'triangle', ring: 4 },
+  musicbox: { bar: 4.8, chords: [[-9, -2, 3], [-14, -7, -2], [-12, -5, 0], [-16, -9, -4]], melody: [15, 17, 19, 22, 24, 27, 29], every: .6, chance: .62, pad: .022, lead: .045, wave: 'triangle', ring: 1.5 },
+};
+const music = { style: null, out: null, timer: 0, next: 0, beat: 0, noise: null, preview: null, unlocked: false };
+
+function rainSound(out, level) {
+  const buffer = audio.createBuffer(1, audio.sampleRate * 3, audio.sampleRate), data = buffer.getChannelData(0);
+  let smooth = 0;
+  for (let i = 0; i < data.length; i++) { smooth = smooth * .82 + (Math.random() * 2 - 1) * .18; data[i] = smooth * 2.2; }
+  const source = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain();
+  source.buffer = buffer;
+  source.loop = true;
+  filter.type = 'lowpass';
+  filter.frequency.value = 2600;
+  gain.gain.value = level;
+  source.connect(filter).connect(gain).connect(out);
+  source.start();
+  return source;
+}
+
+/* writes the next few seconds of music a little ahead of time */
+function composeMusic() {
+  const style = STYLES[music.style];
+  if (!style || !music.out) return;
+  const beats = Math.round(style.bar / style.every);
+  while (music.next < audio.currentTime + 1.5) {
+    const at = Math.max(music.next, audio.currentTime + .05);
+    const chord = style.chords[Math.floor(music.beat / beats) % style.chords.length];
+    if (music.beat % beats === 0) {
+      for (const step of chord) note(music.out, hz(step), at, style.bar * 1.15, { volume: style.pad, attack: style.bar * .28 });
+    }
+    if (Math.random() < style.chance) {
+      const step = style.melody[Math.floor(Math.random() * style.melody.length)];
+      note(music.out, hz(step), at + Math.random() * .04, style.ring, { wave: style.wave, volume: style.lead, attack: .02 });
+    }
+    music.next = at + style.every;
+    music.beat++;
+  }
+}
+
+function stopMusic() {
+  clearInterval(music.timer);
+  music.timer = 0;
+  music.style = null;
+  const out = music.out, noise = music.noise;
+  music.out = music.noise = null;
+  if (!out) return;
+  try {
+    out.gain.setTargetAtTime(.0001, audio.currentTime, .15);
+    setTimeout(() => { noise?.stop(); out.disconnect(); }, 900);
+  } catch { /* already gone */ }
+}
+
+const musicLevel = () => Math.pow((settings.volume ?? 60) / 100, 1.5) * 1.6;
+
+/* the one place that decides whether music should be playing */
+function updateMusic() {
+  const signedIn = !!session && $('login').hidden;
+  const wanted = music.preview ||
+    (music.unlocked && signedIn && settings.sound && !document.hidden && STYLES[settings.music] ? settings.music : null);
+  if (wanted === music.style) {
+    if (music.out) music.out.gain.setTargetAtTime(Math.max(.0001, musicLevel()), audio.currentTime, .1);
+    return;
+  }
+  stopMusic();
+  if (!wanted) return;
+  try {
+    audioContext().resume();
+    music.out = audio.createGain();
+    music.out.gain.setValueAtTime(.0001, audio.currentTime);
+    music.out.gain.setTargetAtTime(Math.max(.0001, musicLevel()), audio.currentTime, .5);
+    music.out.connect(audio.destination);
+    Object.assign(music, { style: wanted, next: audio.currentTime + .1, beat: 0 });
+    if (STYLES[wanted].rain) music.noise = rainSound(music.out, STYLES[wanted].rain);
+    composeMusic();
+    music.timer = setInterval(composeMusic, 400);
+  } catch { stopMusic(); }
+}
+
+/* hear a pack while deciding whether to buy it */
+function previewSound(kind, id) {
+  if (kind === 'sfx') {
+    play('good', id);
+    setTimeout(() => play('win', id), 450);
+  } else if (kind === 'music' && STYLES[id]) {
+    audioContext().resume();
+    music.preview = id;
+    updateMusic();
+  }
+}
+function endPreview() {
+  if (!music.preview) return;
+  music.preview = null;
+  updateMusic();
 }
 
 /* ---------- achievements ---------- */
@@ -3677,7 +4213,7 @@ async function acceptInvite() {
 
 /* ---------- backup ---------- */
 function backupData() {
-  return { app: 'crossmath', format: 1, saved: today(), campaign: solved, best, days, daily: dailyLog, awards, tally, events: eventLog, photos: albums, chests, owned, quick: quickLog, settings };
+  return { app: 'crossmath', format: 1, saved: today(), campaign: solved, best, days, daily: dailyLog, awards, tally, events: eventLog, photos: albums, chests, powers: powerLog, spins, winDay, owned, quick: quickLog, settings };
 }
 
 function saveBackup() {
@@ -3756,12 +4292,14 @@ function mergeBackup(data) {
   const from = data.settings || {};
   if (Object.hasOwn(LEVELS, from.level)) settings.level = from.level;
   if (Object.hasOwn(THEMES, from.look)) settings.look = from.look;
-  if (SHOP.tiles.some(x => x.id === from.tiles)) settings.tiles = from.tiles;
+  for (const kind of ['tiles', 'music', 'sfx']) if (SHOP[kind].some(x => x.id === from[kind])) settings[kind] = from[kind];
+  if (Number.isFinite(from.volume) && from.volume >= 0 && from.volume <= 100) settings.volume = from.volume;
+  const funStored = mergeFun(data);
   for (const key of ['challenge', 'sound', 'sort']) if (typeof from[key] === 'boolean') settings[key] = from[key];
 
   const stored = [save('campaign', solved), save('best', best), save('days', days), save('awards', awards),
     save('tally', tally), save('daily', dailyLog), save('events', eventLog),
-    save('owned', owned), save('quick', quickLog), save('albums', albums), save('chests', chests)].every(Boolean);
+    save('owned', owned), save('quick', quickLog), save('albums', albums), save('chests', chests), funStored].every(Boolean);
   applySettings();
   if (!$('setup').hidden) renderMenu();
   return stored;
@@ -3895,6 +4433,7 @@ function cloudData() {
     app: 'crossmath', format: 1,
     campaign: sorted(solved), best: sorted(best), days: [...days].sort(),
     daily: dailyLog, awards: sorted(awards), tally, events: sorted(eventLog), photos: sorted(albums), chests: sorted(chests),
+    powers: { bought: sorted(powerLog.bought), used: sorted(powerLog.used) }, spins: sorted(spins), winDay,
     owned: [...owned].sort(), quick: sorted(quickLog),
   };
 }
@@ -3993,13 +4532,18 @@ const hasLocalProgress = () => Object.keys(solved).length > 0 || Object.keys(bes
 /* Used when a different person signs in on this device. */
 function clearLocalProgress() {
   owned.length = 0;
-  for (const o of [solved, best, awards, eventLog, quickLog, albums, chests]) for (const k of Object.keys(o)) delete o[k];
+  winDay = '';
+  powerLog.bought = {};
+  powerLog.used = {};
+  save('powers', powerLog);
+  save('winDay', winDay);
+  for (const o of [solved, best, awards, eventLog, quickLog, albums, chests, spins]) for (const k of Object.keys(o)) delete o[k];
   days.length = 0;
   for (const k of Object.keys(tally)) tally[k] = 0;
   dailyLog = { date: '', results: [] };
   for (const mode of Object.keys(slots)) dropSlot(mode);
   state = null;
-  for (const [k, v] of [['campaign', solved], ['best', best], ['awards', awards], ['days', days], ['tally', tally], ['daily', dailyLog], ['events', eventLog], ['owned', owned], ['quick', quickLog], ['albums', albums], ['chests', chests]]) save(k, v);
+  for (const [k, v] of [['campaign', solved], ['best', best], ['awards', awards], ['days', days], ['tally', tally], ['daily', dailyLog], ['events', eventLog], ['owned', owned], ['quick', quickLog], ['albums', albums], ['chests', chests], ['spins', spins]]) save(k, v);
   applySettings();
 }
 
@@ -4560,6 +5104,7 @@ function showFinished({ puzzle, result: score, card }) {
   $('again').textContent = $('doneNext').textContent = card.again;
   $('share').hidden = !card.share;
   if (puzzle.mode === 'photo' && !card.lost) showPhotoResult(puzzle.source, false);
+  showRescue();
   $('overlay').hidden = !card.open;
 }
 
@@ -4735,6 +5280,29 @@ $('chestCard').addEventListener('click', showChest);
 $('chestDone').addEventListener('click', closeChest);
 $('chestUse').addEventListener('click', useChestPrize);
 $('medalClose').addEventListener('click', closeMedal);
+$('boost').addEventListener('click', openBoost);
+$('boostClose').addEventListener('click', closeBoost);
+$('boostBox').addEventListener('click', e => { if (e.target === $('boostBox')) closeBoost(); });
+$('rescue').addEventListener('click', rescue);
+$('wheelCard').addEventListener('click', openWheel);
+$('wheelSpin').addEventListener('click', spinWheel);
+$('wheelClose').addEventListener('click', closeWheel);
+$('endExtra').addEventListener('click', e => {
+  if (!e.target.closest('.extra[data-icon="wheel"]')) return;
+  stopConfetti();
+  openWheel();
+});
+$('volume').addEventListener('input', e => { settings.volume = Number(e.target.value); applySettings(); });
+// browsers only allow sound after the first touch
+for (const type of ['pointerdown', 'keydown']) {
+  document.addEventListener(type, () => {
+    if (music.unlocked) return;
+    music.unlocked = true;
+    updateMusic();
+  });
+}
+document.addEventListener('visibilitychange', updateMusic);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeBoost(); closeWheel(); } });
 $('medalStage').addEventListener('pointerdown', grabMedal);
 $('medalStage').addEventListener('pointermove', dragMedal);
 $('medalStage').addEventListener('pointerup', dropMedal);
