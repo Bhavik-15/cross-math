@@ -1200,10 +1200,9 @@ function tick() {
 }
 
 /* ---------- save and resume ---------- */
-function persist() {
-  if (!state || state.over) return;
+function snapshotPuzzle() {
   const { layout } = state;
-  const data = {
+  return {
     level: state.level, mode: state.mode, date: state.date, challenge: state.challenge,
     number: state.number, pencil: state.pencil, source: state.source, rival: state.rival,
     layout: { ...layout, cells: [...layout.cells] },
@@ -1211,6 +1210,11 @@ function persist() {
     mistakes: state.mistakes, hints: state.hints, elapsed: elapsed(),
     maxMistakes: state.maxMistakes, limit: state.limit,
   };
+}
+
+function persist() {
+  if (!state || state.over) return;
+  const data = snapshotPuzzle();
   slots[state.mode] = data;
   save('save.' + state.mode, data);
 }
@@ -1220,18 +1224,24 @@ function dropSlot(mode) {
   save('save.' + mode, null);
 }
 
+function revive(d) {
+  return {
+    ...d,
+    layout: { ...d.layout, cells: new Map(d.layout.cells) },
+    blanks: new Set(d.blanks),
+    bank: d.bank.map(t => ({ ...t })),
+    placed: new Map(d.placed.map(([k, p]) => [k, { ...p }])),
+    history: [...d.history],
+    selTile: null, selCell: null, since: null, over: false, reveal: false,
+  };
+}
+
 function restore(mode) {
   const d = slots[mode];
   try {
     if (!LEVELS[d.level]) throw new Error('unknown level');
     state = {
-      ...d,
-      layout: { ...d.layout, cells: new Map(d.layout.cells) },
-      blanks: new Set(d.blanks),
-      bank: d.bank.map(t => ({ ...t })),
-      placed: new Map(d.placed.map(([k, p]) => [k, { ...p }])),
-      history: [...d.history],
-      selTile: null, selCell: null, since: null, over: false, reveal: false,
+      ...revive(d),
       // puzzles saved before the limit existed still get one more chance
       maxMistakes: d.maxMistakes || MAX_MISTAKES, limit: d.limit || 0,
       mistakes: Math.min(d.mistakes, (d.maxMistakes || MAX_MISTAKES) - 1),
@@ -2242,6 +2252,7 @@ function addExtra(iconName, title, text) {
   const box = document.createElement('div');
   box.className = 'extra';
   box.innerHTML = '<b>' + icon(iconName) + '<span></span></b><div></div>';
+  box.dataset.icon = iconName;
   box.querySelector('span').textContent = title;
   box.querySelector('div').textContent = text;
   $('endExtra').appendChild(box);
@@ -2829,6 +2840,85 @@ function renderCloud() {
   }
 }
 
+/* ---------- stay where you were after a refresh ----------
+   Kept per browser tab: a refresh returns here, opening the game afresh starts at Home. */
+const PLACE = 'crossmath.place';
+
+function rememberPlace() {
+  let place = null;
+  if (session && !$('game').hidden && state) {
+    if (!state.over) {
+      persist();
+      place = { screen: 'game', mode: state.mode, lastTab, tab, reveal: state.reveal };
+    } else {
+      // a finished puzzle is no longer in the saved slots, so keep its board and result card here
+      place = {
+        screen: 'done', tab, lastTab,
+        puzzle: { ...snapshotPuzzle(), failed: !!state.failed, summary: state.summary },
+        result,
+        card: {
+          open: !$('overlay').hidden,
+          lost: !!state.failed,
+          title: $('endTitle').textContent,
+          text: $('endText').textContent,
+          stars: $('endStars').hidden ? 0 : $('endStars').querySelectorAll('.on').length,
+          again: $('again').textContent,
+          share: !$('share').hidden,
+          extras: [...$('endExtra').children].map(box =>
+            [box.dataset.icon, box.querySelector('span').textContent, box.querySelector('div').textContent]),
+        },
+      };
+    }
+  } else if (session && !$('setup').hidden) {
+    place = { screen: 'tab', tab, lastTab, mapPage, scroll: window.scrollY, help: !!document.querySelector('#view-profile details')?.open };
+  }
+  try { sessionStorage.setItem(PLACE, JSON.stringify(place)); } catch { /* not available: start at Home */ }
+}
+
+function returnToPlace() {
+  let place = null;
+  try { place = JSON.parse(sessionStorage.getItem(PLACE)); } catch { /* start at Home */ }
+  if (!session || !place) return;
+  try {
+    if (Object.hasOwn(TABS, place.lastTab)) lastTab = place.lastTab;
+    if (Object.hasOwn(TABS, place.tab)) tab = place.tab;
+    if (place.screen === 'tab') {
+      if (Number.isInteger(place.mapPage) && place.mapPage >= 0 && place.mapPage * PER_PAGE < LEVEL_COUNT) mapPage = place.mapPage;
+      const help = document.querySelector('#view-profile details');
+      if (help) help.open = !!place.help;
+      applyTab();
+      window.scrollTo(0, place.scroll || 0);
+    } else if (place.screen === 'game' && slots[place.mode]) {
+      applyTab();
+      restore(place.mode);
+      if (place.reveal && state) { state.reveal = true; render(); }
+    } else if (place.screen === 'done') {
+      applyTab();
+      showFinished(place);
+    }
+  } catch {
+    tab = lastTab = 'home';
+    showMenu();
+  }
+}
+
+/* Redraws a finished puzzle. Nothing is scored again. */
+function showFinished({ puzzle, result: score, card }) {
+  if (!LEVELS[puzzle.level]) throw new Error('unknown level');
+  state = { ...revive(puzzle), over: true, failed: puzzle.failed, summary: puzzle.summary };
+  showGame('');
+  result = score;
+  showResultCard(card.lost);
+  $('endTitle').textContent = card.title;
+  $('endText').textContent = card.text;
+  $('endStars').hidden = !card.stars;
+  $('endStars').innerHTML = starRow(card.stars);
+  for (const [iconName, title, text] of card.extras) addExtra(String(iconName).replace(/[^a-z-]/g, ''), title, text);
+  $('again').textContent = $('doneNext').textContent = card.again;
+  $('share').hidden = !card.share;
+  $('overlay').hidden = !card.open;
+}
+
 /* ---------- tap and drag (mouse + touch) ---------- */
 function startDrag(e, source) {
   if (state.over || e.button !== 0) return;
@@ -3035,7 +3125,7 @@ document.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { pauseClock(); persist(); return; }
+  if (document.hidden) { pauseClock(); persist(); rememberPlace(); return; }
   runClock();
   if (Date.now() - lastSync > 60000) sync();
 });
@@ -3045,7 +3135,8 @@ $('syncNow').addEventListener('click', () => sync());
 $('boardSync').addEventListener('click', () => sync());
 $('signOut').addEventListener('click', signOut);
 $('showPass').addEventListener('click', () => showPassword($('loginPass').type === 'password'));
-window.addEventListener('pagehide', () => { if (!$('game').hidden) persist(); });
+history.scrollRestoration = 'manual';
+window.addEventListener('pagehide', rememberPlace);
 new ResizeObserver(() => sizeBoard()).observe($('boardbox'));
 
 if (!LEVELS[settings.level]) settings.level = 'easy';
@@ -3053,7 +3144,7 @@ applySettings();
 renderMenu();
 renderInvite();
 renderApp();
-if (session) { $('setup').hidden = false; applyTab(); } else showLogin();
+if (session) { $('setup').hidden = false; applyTab(); returnToPlace(); } else showLogin();
 sync();
 </script>
 </body>
