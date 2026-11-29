@@ -326,12 +326,6 @@
   .count { margin-left: auto; letter-spacing: .04em; }
   details[open] summary { margin-bottom: 10px; }
   details ul.awards, details ol.notes { list-style: none; padding: 0; }
-  .awards { display: grid; gap: 8px; }
-  .awards li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); opacity: .5; }
-  .awards li.on { opacity: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
-  .awards .ic { color: var(--accent); }
-  .awards b, .awards small { display: block; color: var(--ink); }
-  .awards small { color: var(--muted); font-size: .78rem; }
   .notes li { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--soft); color: var(--ink); }
   .notes li small { display: block; color: var(--muted); }
   #install { margin-bottom: 10px; }
@@ -699,9 +693,6 @@
   #scoreboard tr:nth-child(even):not(.group) td, #best tr:nth-child(even) td { background: color-mix(in srgb, var(--ink) 6%, transparent); }
   #scoreboard td.lead { color: var(--accent); }
   #view-awards h2 > .ic { background: linear-gradient(145deg, var(--flame), var(--accent-2)); }
-  .awards li { border-radius: 16px; background: var(--soft); }
-  .awards li.on { background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 28%, var(--panel)), var(--panel)); box-shadow: 0 4px 0 var(--lip); }
-  .awards li.on > .ic { box-sizing: content-box; padding: 7px; border-radius: 50%; color: #4a2600; background: radial-gradient(circle at 35% 30%, #fff3b0, #ffc531 58%, #e08a00); }
   .panel.event-hero { border: 0; color: #fff; background: radial-gradient(100% 55% at 50% 0, rgba(255,255,255,.22), transparent 70%), linear-gradient(170deg, #8b3dff, #4a1fb4 60%, #2b1272); box-shadow: 0 6px 0 #1d0a54, var(--shadow); }
   .panel.event-hero h2.event-name { color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.3); }
   .event-hero .note { color: #e8ddff; }
@@ -763,14 +754,6 @@
   .field { box-shadow: inset 0 2px 6px rgba(0,0,0,.24); }
 
   /* ---------- awards: a badge collection ---------- */
-  .awards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .awards li { flex-direction: column; justify-content: flex-start; gap: 9px; padding: 14px 8px 12px; text-align: center; opacity: 1; }
-  .awards li > .ic, .awards li.on > .ic { box-sizing: content-box; width: 30px; height: 30px; padding: 13px; border-radius: 50%; }
-  .awards li > .ic { color: var(--muted); background: rgba(0,0,0,.22); box-shadow: inset 0 3px 7px rgba(0,0,0,.3); }
-  .awards li.on > .ic { color: #5a3000; border: 3px solid #fff4bd; background: radial-gradient(circle at 35% 28%, #fff6bd, #ffc531 55%, #e08600); box-shadow: 0 4px 0 #9a5a00, 0 0 18px rgba(255,196,50,.5); }
-  .awards li:not(.on) b { color: var(--muted); }
-  .awards b { font-family: var(--display); font-size: .88rem; line-height: 1.2; }
-  .awards small { font-size: .72rem; line-height: 1.3; margin-top: 3px; }
 
   /* ---------- scores: head to head ---------- */
   #scoreboard { border-collapse: separate; border-spacing: 0 6px; }
@@ -797,8 +780,6 @@
   :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .cell.blank { box-shadow: inset 0 2px 4px color-mix(in srgb, var(--accent) 16%, transparent); }
   :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .slot { background: var(--soft); box-shadow: inset 0 2px 3px color-mix(in srgb, var(--accent) 14%, transparent); }
   :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .road .bed { stroke: color-mix(in srgb, var(--line) 80%, transparent); }
-  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .awards li > .ic { background: var(--soft); box-shadow: inset 0 2px 5px color-mix(in srgb, var(--accent) 18%, transparent); }
-  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .awards li.on > .ic { background: radial-gradient(circle at 35% 28%, #fff6bd, #ffc531 55%, #e08600); box-shadow: 0 4px 0 #b97c12; }
 
   /* ---------- photo reveal ---------- */
   .event-card.photo-card { background: linear-gradient(120deg, #ff6f91, #d6336c 55%, #8f1d5c); box-shadow: 0 6px 0 #5c0f3a, var(--shadow), inset 0 1px 0 rgba(255,255,255,.3); }
@@ -871,6 +852,40 @@
   #chestItem .sample { --s: 40px; }
   #chestUse { width: 100%; }
   .shop-item.chest-only:disabled { opacity: .62; }
+
+  /* ---------- medals ---------- */
+  .medal-grid { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; padding: 4px 0 0; }
+  .medal-grid li { min-width: 0; }
+  .medal-grid button { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; height: 100%; text-align: center; border-radius: 16px; }
+  .art-box { position: relative; display: block; width: min(100%, 96px); aspect-ratio: 1; transition: transform .2s; }
+  .medal-art { display: block; width: 100%; height: 100%; overflow: visible; }
+  .medal-grid li.on .art-box { filter: drop-shadow(0 7px 7px rgba(0,0,0,.4)); }
+  .medal-grid li:not(.on) .medal-art { opacity: .55; }
+  .medal-grid button:active .art-box { transform: scale(.92); }
+  @media (hover: hover) { .medal-grid button:hover .art-box { transform: translateY(-4px) rotate(-4deg); } }
+  .art-box > .ic { position: absolute; right: 2px; bottom: 2px; box-sizing: content-box; width: 14px; height: 14px; padding: 5px; border-radius: 50%; color: var(--ink); background: var(--panel); border: 1px solid var(--line); }
+  .medal-grid b { font-family: var(--display); font-size: .8rem; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
+  .medal-grid li:not(.on) b { color: var(--muted); }
+  .medal-grid small { font-size: .68rem; color: var(--muted); }
+
+  .overlay.medal-box { z-index: 34; padding: 16px; background: radial-gradient(90% 60% at 50% 34%, #2b2750, #07060f 78%); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .medal-view { margin: auto; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 360px; text-align: center; color: #fff; }
+  #medalStage { --medal: min(68vw, 40vh, 270px); display: flex; align-items: center; justify-content: center; width: 100%; height: calc(var(--medal) * 1.18); perspective: 900px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #medalStage:active { cursor: grabbing; }
+  #medalStage:focus-visible { outline: 2px solid #ffd84d; border-radius: 24px; }
+  #coin3d { position: relative; width: var(--medal); height: var(--medal); transform-style: preserve-3d; will-change: transform; }
+  #coin3d .face { position: absolute; inset: 0; pointer-events: none; }
+  #coin3d .front, #coin3d .back { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  .medal-view h2 { margin: 8px 0 6px; font-family: var(--display); font-size: 1.7rem; font-weight: 900; }
+  #medalWhen { font-weight: 700; color: #ffd84d; }
+  .medal-box.locked #medalWhen { color: #c9c6dd; }
+  #medalHow { margin-top: 4px; color: #c9c6dd; }
+  #medalProgress { width: min(100%, 240px); margin-top: 12px; }
+  #medalProgress .bar { display: block; height: 8px; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,.16); }
+  #medalProgress .bar i { display: block; height: 100%; background: linear-gradient(90deg, #f59300, #ffd84d); }
+  #medalProgress small { display: block; margin-top: 5px; color: #c9c6dd; }
+  .medal-view .hint-line { margin-top: 14px; font-size: .74rem; color: #9d99ba; }
+  .medal-view .primary { width: min(100%, 240px); margin-top: 12px; padding: 13px; color: #3a1d00; }
 
   /* ---------- small and wide screens ---------- */
   @media (max-width: 360px) {
@@ -1115,7 +1130,8 @@
   <div class="view" id="view-awards" hidden>
     <section class="panel">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-medal"/></svg>Achievements<span class="count" id="awardCount"></span></h2>
-        <ul class="awards" id="awards"></ul>
+        <p class="note">Tap a medal to see it in 3D.</p>
+        <ul class="medal-grid" id="awards"></ul>
       </section>
     <section class="panel">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Surprise notes<span class="count" id="noteCount"></span></h2>
@@ -1353,6 +1369,17 @@
       <button class="secondary" id="chestUse">Use it now</button>
       <button class="primary" id="chestDone">Collect</button>
     </div>
+  </div>
+</div>
+<div class="overlay medal-box" id="medalBox" hidden>
+  <div class="medal-view" role="dialog" aria-modal="true" aria-labelledby="medalTitle">
+    <div id="medalStage" tabindex="0" role="button" aria-label="Medal. Drag to spin it, or press Enter to flip it."><div id="coin3d"></div></div>
+    <h2 id="medalTitle"></h2>
+    <p id="medalWhen"></p>
+    <p id="medalHow"></p>
+    <div id="medalProgress"><span class="bar"><i id="medalFill"></i></span><small id="medalCountText"></small></div>
+    <p class="hint-line">Drag to spin · tap to flip</p>
+    <button class="primary" id="medalClose">Close</button>
   </div>
 </div>
 <div class="overlay ask" id="askBox" hidden>
@@ -2143,6 +2170,7 @@ function showLogin() {
   closePhotoBox();
   tab = lastTab = 'home'; // after signing in, start at Home
   $('chestBox').hidden = true;
+  closeMedal();
   $('login').hidden = false;
   document.body.classList.remove('playing');
   $('loginPass').value = '';
@@ -3120,25 +3148,25 @@ const perfect = () => Object.values(solved).filter(r => r.stars === 3).length;
 const AWARDS = [
   { id: 'first',     name: 'First win',        how: 'Solve any puzzle',                 got: () => tally.wins > 0 || levelsDone() > 0 || days.length > 0 || Object.keys(best).length > 0 },
   { id: 'flawless',  name: 'Flawless',         how: 'Get 3 stars on a level',           got: () => perfect() >= 1 },
-  { id: 'ten-stars', name: 'Perfect ten',      how: '10 levels with 3 stars',           got: () => perfect() >= 10 },
-  { id: 'l25',       name: 'Warming up',       how: 'Solve 25 levels',                  got: () => levelsDone() >= 25 },
-  { id: 'l100',      name: 'Century',          how: 'Solve 100 levels',                 got: () => levelsDone() >= 100 },
-  { id: 'l250',      name: 'Halfway hero',     how: 'Solve 250 levels',                 got: () => levelsDone() >= 250 },
-  { id: 'l500',      name: 'Grand master',     how: 'Solve 500 levels',                 got: () => levelsDone() >= 500 },
-  { id: 'l1000',     name: 'One thousand',     how: 'Solve 1,000 levels',               got: () => levelsDone() >= 1000 },
-  { id: 'l2000',     name: 'Mythic',           how: 'Solve all 2,000 levels',           got: () => levelsDone() >= LEVEL_COUNT },
+  { id: 'ten-stars', name: 'Perfect ten',      how: '10 levels with 3 stars',           count: () => [perfect(), 10], got: () => perfect() >= 10 },
+  { id: 'l25',       name: 'Warming up',       how: 'Solve 25 levels',                  count: () => [levelsDone(), 25], got: () => levelsDone() >= 25 },
+  { id: 'l100',      name: 'Century',          how: 'Solve 100 levels',                 count: () => [levelsDone(), 100], got: () => levelsDone() >= 100 },
+  { id: 'l250',      name: 'Halfway hero',     how: 'Solve 250 levels',                 count: () => [levelsDone(), 250], got: () => levelsDone() >= 250 },
+  { id: 'l500',      name: 'Grand master',     how: 'Solve 500 levels',                 count: () => [levelsDone(), 500], got: () => levelsDone() >= 500 },
+  { id: 'l1000',     name: 'One thousand',     how: 'Solve 1,000 levels',               count: () => [levelsDone(), 1000], got: () => levelsDone() >= 1000 },
+  { id: 'l2000',     name: 'Mythic',           how: 'Solve all 2,000 levels',           count: () => [levelsDone(), LEVEL_COUNT], got: () => levelsDone() >= LEVEL_COUNT },
   { id: 'boss1',     name: 'Boss beater',      how: 'Beat a boss level',                got: () => bossesBeaten(solved) >= 1 },
-  { id: 'boss10',    name: 'Boss hunter',      how: 'Beat 10 boss levels',              got: () => bossesBeaten(solved) >= 10 },
+  { id: 'boss10',    name: 'Boss hunter',      how: 'Beat 10 boss levels',              count: () => [bossesBeaten(solved), 10], got: () => bossesBeaten(solved) >= 10 },
   { id: 'event1',    name: 'Event champion',   how: 'Finish all stages of a weekly event', got: () => trophies() >= 1 },
-  { id: 'event5',    name: 'Trophy shelf',     how: 'Finish 5 weekly events',           got: () => trophies() >= 5 },
-  { id: 'photo1',    name: 'Picture perfect',  how: 'Unlock a whole photo',             got: () => photosUnlocked() >= 1 },
+  { id: 'event5',    name: 'Trophy shelf',     how: 'Finish 5 weekly events',           count: () => [trophies(), 5], got: () => trophies() >= 5 },
+  { id: 'photo1',    name: 'Picture perfect',  how: 'Unlock a whole photo',             count: () => [Math.max(0, ...Object.keys(albums).map(photoCount)), PHOTO_STAGES], got: () => photosUnlocked() >= 1 },
   { id: 'chest1',    name: 'Treasure hunter',  how: 'Open a milestone chest',           got: () => Object.keys(chests).length >= 1 },
-  { id: 'chest10',   name: 'Treasure keeper',  how: 'Open 10 milestone chests',         got: () => Object.keys(chests).length >= 10 },
+  { id: 'chest10',   name: 'Treasure keeper',  how: 'Open 10 milestone chests',         count: () => [Object.keys(chests).length, 10], got: () => Object.keys(chests).length >= 10 },
   { id: 'expert',    name: 'First Expert win', how: 'Solve an Expert puzzle',           got: () => tally.expert > 0 || !!best.expert || best.expert === 0 || best['expert-challenge'] !== undefined || Object.keys(solved).some(n => n > 400) },
   { id: 'challenge', name: 'No colours needed', how: 'Win in Challenge mode',           got: () => tally.challenge > 0 || Object.keys(best).some(k => k.endsWith('-challenge')) },
-  { id: 'streak3',   name: 'Three in a row',   how: 'A 3-day daily streak',             got: () => streaks().longest >= 3 },
-  { id: 'streak7',   name: 'Full week',        how: 'A 7-day daily streak',             got: () => streaks().longest >= 7 },
-  { id: 'streak30',  name: 'Unstoppable',      how: 'A 30-day daily streak',            got: () => streaks().longest >= 30 },
+  { id: 'streak3',   name: 'Three in a row',   how: 'A 3-day daily streak',             count: () => [streaks().longest, 3], got: () => streaks().longest >= 3 },
+  { id: 'streak7',   name: 'Full week',        how: 'A 7-day daily streak',             count: () => [streaks().longest, 7], got: () => streaks().longest >= 7 },
+  { id: 'streak30',  name: 'Unstoppable',      how: 'A 30-day daily streak',            count: () => [streaks().longest, 30], got: () => streaks().longest >= 30 },
   { id: 'rival',     name: 'Friendly rival',   how: 'Finish a shared challenge',        got: () => tally.rivals > 0 },
 ];
 function grantAwards() {
@@ -3146,6 +3174,304 @@ function grantAwards() {
   for (const a of fresh) awards[a.id] = today();
   if (fresh.length) save('awards', awards);
   return fresh;
+}
+
+/* ---------- medals: every achievement has its own shape, colours and emblem ---------- */
+const polygon = points => 'M' + points.map(p => p.map(v => Math.round(v * 10) / 10).join(' ')).join('L') + 'z';
+const around = (count, radius, turn = 0) => Array.from({ length: count }, (_, i) => {
+  const a = (i / count) * 2 * Math.PI - Math.PI / 2 + turn;
+  return [100 + radius(i) * Math.cos(a), 100 + radius(i) * Math.sin(a)];
+});
+const star = (x, y, r, inner = .45, points = 5) => polygon(Array.from({ length: points * 2 }, (_, i) => {
+  const a = (i / (points * 2)) * 2 * Math.PI - Math.PI / 2, d = i % 2 ? r * inner : r;
+  return [x + d * Math.cos(a), y + d * Math.sin(a)];
+}));
+const scallop = count => {
+  const dips = around(count, () => 86), tips = around(count, () => 104, Math.PI / count);
+  return `M${dips[0]}` + dips.map((_, i) => `Q${tips[i]} ${dips[(i + 1) % count]}`).join('') + 'z';
+};
+const SHAPES = {
+  circle: 'M100 6A94 94 0 1 1 99.900 6z',
+  hexagon: 'M100 4L183 52V148L100 196L17 148V52z',
+  shield: 'M100 5L182 31V102C182 150 147 180 100 197C53 180 18 150 18 102V31z',
+  octagon: 'M60 7H140L193 60V140L140 193H60L7 140V60z',
+  diamond: 'M86 10Q100 -3 114 10L190 86Q203 100 190 114L114 190Q100 203 86 190L10 114Q-3 100 10 86z',
+  square: 'M54 10H146Q190 10 190 54V146Q190 190 146 190H54Q10 190 10 146V54Q10 10 54 10z',
+  pentagon: 'M100 5L195 75L159 189H41L5 75z',
+  heart: 'M100 191C30 146 6 112 6 72C6 38 30 15 60 15C78 15 92 25 100 40C108 25 122 15 140 15C170 15 194 38 194 72C194 112 170 146 100 191z',
+  drop: 'M100 3C130 42 185 68 185 121C185 163 147 196 100 196C53 196 15 163 15 121C15 68 70 42 100 3z',
+  scallop: scallop(14),
+  burst: polygon(around(32, i => i % 2 ? 87 : 98)),
+  sun: polygon(around(24, i => i % 2 ? 83 : 99)),
+};
+
+/* metal: light, middle, dark */
+const METALS = {
+  bronze: ['#ffe0bd', '#cf8141', '#74390f'],
+  silver: ['#ffffff', '#bcc7d8', '#596880'],
+  gold: ['#fff5ba', '#f4bb2a', '#8c5900'],
+  platinum: ['#f5feff', '#a6d9ea', '#3f6b86'],
+  rose: ['#ffe8de', '#ea9d85', '#8a4130'],
+  obsidian: ['#b4aed1', '#4d466e', '#171226'],
+  locked: ['#d3d3dc', '#8d8d9b', '#494955'],
+};
+
+const word = (text, y, size, fill) =>
+  `<text x="100" y="${y}" text-anchor="middle" font-family="Segoe UI, Roboto, system-ui, sans-serif" font-weight="900" font-size="${size}" fill="${fill}">${text}</text>`;
+const line = (d, width, colour) =>
+  `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const shape = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
+const cup = (x, y, size, fill) => `<g transform="translate(${x} ${y}) scale(${size})">` +
+  shape('M-22 -26H22V-8C22 9 12 17 0 17S-22 9 -22 -8z', fill) + line('M-22 -19H-33C-33 -3 -27 3 -18 3M22 -19H33C33 -3 27 3 18 3', 6, fill) +
+  shape('M-5 15H5V27H-5zM-17 27H17V36H-17z', fill) + '</g>';
+const flame = (x, y, size, fill) => `<path transform="translate(${x} ${y}) scale(${size})" fill="${fill}" d="M2 -34C6 -16 25 -8 25 12C25 27 14 36 0 36S-25 27 -25 12C-25 2 -20 -6 -12 -12C-12 -2 -7 2 -3 4C-8 -14 -4 -26 2 -34z"/>`;
+const sword = (turn, w, a) => `<g transform="rotate(${turn} 100 100)">` + shape('M100 40L109 54V122H91V54z', w) +
+  shape('M74 120H126V131H74zM94 131H106V150H94z', a) + `<circle cx="100" cy="155" r="7" fill="${a}"/></g>`;
+
+/* each emblem is drawn with a main colour (w) and a second colour (a) */
+const MEDALS = {
+  'first': { shape: 'circle', metal: 'bronze', colours: ['#42c98b', '#0b6a49'], art: (w, a) =>
+    line('M70 55V150M54 150H104', 8, w) + shape('M74 56H142L126 77L142 98H74z', a) },
+  'flawless': { shape: 'diamond', metal: 'platinum', colours: ['#5cc8ff', '#1750a8'], art: (w, a) =>
+    shape(star(96, 106, 52, .25, 4), w) + shape(star(136, 70, 19, .28, 4), a) + shape(star(64, 66, 12, .3, 4), a) },
+  'ten-stars': { shape: 'scallop', metal: 'gold', colours: ['#7b61ff', '#33207f'], art: (w, a) =>
+    around(10, () => 52).map(([x, y]) => shape(star(x, y, 10), a)).join('') + word('10', 115, 42, w) },
+  'l25': { shape: 'hexagon', metal: 'bronze', colours: ['#8fdb4f', '#2c7a1c'], art: (w, a) =>
+    line('M100 110V76', 8, w) + shape('M100 82C100 62 84 50 62 52C62 74 78 86 100 82zM100 74C100 52 116 40 140 42C140 66 124 78 100 74z', a) + word('25', 150, 40, w) },
+  'l100': { shape: 'circle', metal: 'silver', colours: ['#ff7a59', '#a81f25'], art: (w, a) =>
+    [-1, 1].map(side => [30, 54, 78, 102, 126, 150].map(deg => {
+      const r = deg * Math.PI / 180, x = 100 + side * 56 * Math.sin(r), y = 100 + 56 * Math.cos(r);
+      return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="13" ry="5.500" transform="rotate(${-side * deg + side * 35} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${a}"/>`;
+    }).join('')).join('') + word('100', 113, 36, w) },
+  'l250': { shape: 'pentagon', metal: 'silver', colours: ['#4fb6ff', '#12529c'], art: (w, a) =>
+    shape('M46 122L84 66L100 88L116 74L154 122z', w) + line('M84 66V42', 5, w) + shape('M86 42H110L102 51L110 60H86z', a) + word('250', 164, 36, w) },
+  'l500': { shape: 'shield', metal: 'gold', colours: ['#b44dff', '#4a1487'], art: (w, a) =>
+    shape('M54 62L78 86L100 50L122 86L146 62L136 112H64z', a) + shape('M64 117H136V126H64z', a) + word('500', 164, 36, w) },
+  'l1000': { shape: 'burst', metal: 'gold', colours: ['#2f6bff', '#0b1c6b'], art: (w, a) =>
+    shape('M100 34C119 50 122 76 116 106H84C78 76 81 50 100 34z', w) + shape('M84 86L66 112L85 108zM116 86L134 112L115 108z', w) +
+    `<circle cx="100" cy="68" r="9" fill="${a}"/>` + shape('M90 110H110L100 130z', a) + word('1K', 165, 36, w) },
+  'l2000': { shape: 'sun', metal: 'obsidian', colours: ['#ff5fc4', '#35106e'], art: (w, a) =>
+    `<circle cx="100" cy="82" r="28" fill="${w}"/><ellipse cx="100" cy="84" rx="53" ry="13" transform="rotate(-18 100 84)" fill="none" stroke="${a}" stroke-width="7"/>` +
+    shape(star(58, 52, 9), a) + shape(star(146, 112, 7), a) + shape(star(138, 46, 6), w) + word('2K', 160, 40, w) },
+  'boss1': { shape: 'shield', metal: 'rose', colours: ['#ff5577', '#8f0f35'], art: (w, a) => sword(0, w, a) },
+  'boss10': { shape: 'octagon', metal: 'obsidian', colours: ['#e33b3b', '#5c0a12'], art: (w, a) =>
+    `<g transform="translate(100 106) scale(.9) translate(-100 -100)">${sword(42, w, a)}${sword(-42, w, a)}</g>` +
+    shape('M78 36L90 48L100 28L110 48L122 36L117 62H83z', a) },
+  'event1': { shape: 'scallop', metal: 'gold', colours: ['#ff9f2e', '#a84300'], art: (w, a) =>
+    cup(100, 92, 1.5, w) + shape(star(100, 80, 15), a) },
+  'event5': { shape: 'square', metal: 'gold', colours: ['#12b8a6', '#065a55'], art: (w, a) =>
+    cup(100, 78, 1.05, a) + cup(55, 99, .62, w) + cup(145, 99, .62, w) + line('M38 128H162', 8, w) + word('5', 170, 34, w) },
+  'photo1': { shape: 'square', metal: 'rose', colours: ['#ff6fa8', '#9c1d63'], art: (w, a) =>
+    `<g transform="rotate(-7 100 100)"><rect x="48" y="55" width="104" height="90" rx="12" fill="none" stroke="${w}" stroke-width="9"/>` +
+    shape('M54 138L84 101L103 122L119 108L147 138z', w) + `<circle cx="122" cy="83" r="12" fill="${a}"/></g>` },
+  'chest1': { shape: 'octagon', metal: 'bronze', colours: ['#3fa9f5', '#14457e'], art: (w, a) =>
+    shape('M54 96V86C54 66 74 56 100 56S146 66 146 86V96z', w) + shape('M54 102H146V142Q146 148 140 148H60Q54 148 54 142z', w) +
+    `<rect x="88" y="90" width="24" height="30" rx="5" fill="${a}"/>` +
+    shape('M66 62H76V96H66zM124 62H134V96H124zM66 102H76V148H66zM124 102H134V148H124z', a) },
+  'chest10': { shape: 'hexagon', metal: 'gold', colours: ['#19b97e', '#06503c'], art: (w, a) =>
+    shape('M78 52H122L140 74L100 116L60 74z', w) + shape('M44 108H76L88 124L60 154L32 124z', a) + shape('M124 108H156L168 124L140 154L112 124z', a) +
+    shape(star(146, 52, 11, .3, 4), a) + shape(star(54, 50, 8, .3, 4), w) },
+  'expert': { shape: 'pentagon', metal: 'platinum', colours: ['#6d5cff', '#241766'], art: (w, a) =>
+    shape('M100 54L164 82L100 110L36 82z', w) + shape('M66 102V130C66 138 82 147 100 147S134 138 134 130V102L100 117z', w) +
+    line('M146 90V128', 5, a) + `<circle cx="146" cy="134" r="8" fill="${a}"/>` },
+  'challenge': { shape: 'hexagon', metal: 'obsidian', colours: ['#8a93a8', '#262c3d'], art: (w, a) =>
+    line('M44 100C60 74 80 62 100 62S140 74 156 100C140 126 120 138 100 138S60 126 44 100z', 9, w) +
+    `<circle cx="100" cy="100" r="17" fill="${w}"/>` + line('M58 146L142 54', 12, a) },
+  'streak3': { shape: 'drop', metal: 'bronze', colours: ['#ffb02e', '#c2430c'], art: (w, a) =>
+    flame(62, 128, .78, a) + flame(138, 128, .78, a) + flame(100, 112, 1.25, w) },
+  'streak7': { shape: 'drop', metal: 'silver', colours: ['#ff6b4a', '#9b1230'], art: (w, a) =>
+    `<rect x="55" y="76" width="90" height="82" rx="13" fill="none" stroke="${w}" stroke-width="8"/>` +
+    line('M58 99H142M79 64V84M121 64V84', 8, w) + word('7', 147, 46, a) },
+  'streak30': { shape: 'sun', metal: 'gold', colours: ['#ff4d6d', '#6d1a7a'], art: (w, a) =>
+    shape('M110 34L62 104H93L86 140L138 70H106z', a) + word('30', 171, 34, w) },
+  'rival': { shape: 'heart', metal: 'rose', colours: ['#ff5c8a', '#a30f4d'], art: (w, a) =>
+    [[80, 88, w], [120, 108, a]].map(([x, y, c]) =>
+      `<path transform="translate(${x} ${y}) scale(.46) translate(-100 -103)" d="${SHAPES.heart}" fill="none" stroke="${c}" stroke-width="21" stroke-linejoin="round"/>`).join('') },
+};
+
+const shrink = (d, size, fill, extra = '') => `<path d="${d}" transform="translate(100 100) scale(${size}) translate(-100 -100)" fill="${fill}" ${extra}/>`;
+let medalCount = 0; // gradient names must differ between medals on the same page
+
+function medalParts(id, earned) {
+  const medal = MEDALS[id] || MEDALS.first;
+  return {
+    medal, d: SHAPES[medal.shape], metal: METALS[earned ? medal.metal : 'locked'],
+    colours: earned ? medal.colours : ['#6c6c7c', '#2f2f3a'], key: 'm' + (++medalCount),
+  };
+}
+const gradient = (name, stops, attrs = 'x1="0" y1="0" x2="1" y2="1"') =>
+  `<linearGradient id="${name}" ${attrs}>${stops.map(([at, c, o = 1]) => `<stop offset="${at}" stop-color="${c}" stop-opacity="${o}"/>`).join('')}</linearGradient>`;
+const metalStops = ([light, mid, dark]) => [[0, light], [.3, mid], [.5, light], [.72, mid], [1, dark]];
+const glare = (key, d) => `<clipPath id="${key}c"><path d="${d}"/></clipPath>` +
+  `<g clip-path="url(#${key}c)"><rect class="glare" x="70" y="-60" width="60" height="320" fill="url(#${key}g)" transform="rotate(22 100 100)"/></g>`;
+const glareStops = [[0, '#fff', 0], [.5, '#fff', .38], [1, '#fff', 0]];
+
+function medalFront(id, earned, shine = false) {
+  const { medal, d, metal, colours, key } = medalParts(id, earned);
+  const rays = Array.from({ length: 18 }, (_, i) => `<path d="M100 100L93 -10H107z" transform="rotate(${i * 20} 100 100)"/>`).join('');
+  return `<svg class="medal-art" viewBox="-4 -4 208 208" aria-hidden="true"><defs>` +
+    gradient(key + 'm', metalStops(metal)) + gradient(key + 'r', [[0, metal[2]], [.55, metal[1]], [1, metal[0]]]) +
+    `<radialGradient id="${key}e" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="${colours[0]}"/><stop offset="1" stop-color="${colours[1]}"/></radialGradient>` +
+    (shine ? gradient(key + 'g', glareStops, 'x1="0" y1="0" x2="1" y2="0"') : '') +
+    `<clipPath id="${key}f">${shrink(d, .81, '#000')}</clipPath></defs>` +
+    `<path d="${d}" fill="url(#${key}m)" stroke="${metal[2]}" stroke-width="2"/>` +
+    shrink(d, .895, `url(#${key}r)`) + shrink(d, .81, `url(#${key}e)`) +
+    `<g clip-path="url(#${key}f)" fill="#fff" opacity=".09">${rays}</g>` +
+    // the emblem, with its own shadow underneath
+    `<g transform="translate(100 100) scale(.88) translate(-100 -100)">` +
+    `<g transform="translate(0 4)" opacity=".35">${medal.art('#000', '#000')}</g>` +
+    medal.art(earned ? '#ffffff' : '#b9b9c6', earned ? '#ffe36b' : '#9696a6') + '</g>' +
+    (shine ? glare(key, d) : '') + '</svg>';
+}
+
+/* the back is engraved with when and by whom */
+function medalBack(id, lines) {
+  const { d, metal, key } = medalParts(id, !!lines);
+  // two copies, one a hair lower and lighter, look stamped into the metal
+  const engrave = (text, y, size) => [[y + 1.5, metal[0]], [y, metal[2]]].map(([at, fill]) => {
+    const element = word(text, at, size, fill);
+    // long names are squeezed to fit inside the shape
+    return Array.from(text).length * size * .66 > 118 ? element.replace('<text ', '<text textLength="118" lengthAdjust="spacingAndGlyphs" ') : element;
+  }).join('');
+  return `<svg class="medal-art" viewBox="-4 -4 208 208" aria-hidden="true"><defs>` +
+    gradient(key + 'm', metalStops(metal)) + gradient(key + 'r', [[0, metal[0]], [1, metal[1]]]) +
+    gradient(key + 'g', glareStops, 'x1="0" y1="0" x2="1" y2="0"') + '</defs>' +
+    `<path d="${d}" fill="url(#${key}m)" stroke="${metal[2]}" stroke-width="2"/>` +
+    shrink(d, .84, `url(#${key}r)`, `stroke="${metal[2]}" stroke-width="2.500" stroke-opacity=".55"`) +
+    (lines ? lines.map(([text, y, size]) => engrave(text.replace(/[&<>"]/g, ''), y, size)).join('')
+      : engrave('NOT YET', 98, 20) + engrave('UNLOCKED', 122, 20)) +
+    glare(key, d) + '</svg>';
+}
+
+const medalEdge = (id, earned, shade) =>
+  `<svg class="medal-art" viewBox="-4 -4 208 208" aria-hidden="true"><path d="${SHAPES[(MEDALS[id] || MEDALS.first).shape]}" fill="${METALS[earned ? MEDALS[id].metal : 'locked'][shade]}"/></svg>`;
+
+const longDate = text => {
+  const [y, m, d] = text.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+};
+function daysAgo(text) {
+  const at = day => { const [y, m, d] = day.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+  const count = Math.round((at(today()) - at(text)) / 86400000);
+  return count <= 0 ? 'Today' : count === 1 ? 'Yesterday' : `${count} days ago`;
+}
+
+const backLines = (name, date, player) => {
+  // day and month in large letters, the year below them
+  const [y, m, d] = date.split('-').map(Number);
+  const words = new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+  return[[name.toUpperCase(), 66, 12], ['UNLOCKED', 84, 10], [words, 109, 19], [date.slice(0, 4), 131, 19], [player, 152, 12]];
+};
+
+/* ---------- the spinning medal ---------- */
+const EDGE = 7; // half the thickness of a medal, in pixels
+const spin = { frame: 0, y: 0, x: 0, speed: 0, face: 0, drag: null, from: 0, opener: null };
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function openMedal(id, opener) {
+  const award = AWARDS.find(a => a.id === id);
+  if (!award) return;
+  const date = awards[id];
+  const layers = [`<div class="face edge-layer" style="transform:translateZ(0)">${medalEdge(id, !!date, 2)}</div>`];
+  for (let z = -EDGE; z <= EDGE; z++) {
+    if (z) layers.push(`<div class="face edge-layer" style="transform:translateZ(${z}px)">${medalEdge(id, !!date, Math.abs(z) % 3 ? 1 : 2)}</div>`);
+  }
+  const player = (session?.name || '').toUpperCase().slice(0, 18);
+  const back = date && backLines(award.name, date, player);
+  $('coin3d').innerHTML = layers.join('') +
+    `<div class="face front" style="transform:translateZ(${EDGE + 1}px)">${medalFront(id, !!date, true)}</div>` +
+    `<div class="face back" style="transform:rotateY(180deg) translateZ(${EDGE + 1}px)">${medalBack(id, back)}</div>`;
+  $('medalTitle').textContent = award.name;
+  $('medalWhen').textContent = date ? `Unlocked on ${longDate(date)} · ${daysAgo(date)}` : 'Not unlocked yet';
+  $('medalHow').textContent = award.how;
+  const [have, need] = award.count ? award.count() : [0, 1];
+  $('medalProgress').hidden = !!date || need < 2;
+  if (!date && need > 1) {
+    $('medalFill').style.width = (100 * Math.min(have, need) / need) + '%';
+    $('medalCountText').textContent = `${Math.min(have, need).toLocaleString()} of ${need.toLocaleString()}`;
+  }
+  $('medalBox').classList.toggle('locked', !date);
+  $('medalBox').hidden = false;
+  // it arrives spinning, then settles facing you
+  Object.assign(spin, { y: calm() ? 0 : -720, x: 0, speed: 0, face: 0, drag: null, from: performance.now(), opener });
+  $('medalClose').focus();
+  if (date) play('good');
+  cancelAnimationFrame(spin.frame);
+  turnMedal(spin.from);
+}
+
+function turnMedal(now) {
+  if ($('medalBox').hidden) return;
+  const age = now - spin.from, still = calm();
+  let size = 1;
+  if (age < 1500 && !spin.drag && !still) {
+    const left = Math.pow(1 - age / 1500, 3);
+    spin.y = spin.face - 720 * left;
+    size = 1 - .6 * left;
+  } else if (!spin.drag) {
+    // a soft spring towards the side facing you, with a gentle sway
+    const goal = spin.face + (still ? 0 : Math.sin(now / 1100) * 16);
+    spin.speed = still ? 0 : spin.speed * .88 + (goal - spin.y) * .018;
+    spin.y = still ? goal : spin.y + spin.speed;
+    spin.x += ((still ? 0 : Math.sin(now / 1500) * 5) - spin.x) * .08;
+  }
+  $('coin3d').style.transform = `scale(${size}) rotateX(${spin.x}deg) rotateY(${spin.y}deg)`;
+  const turned = ((spin.y % 180) + 270) % 180 - 90; // -90 to 90 from facing you
+  for (const bar of $('coin3d').querySelectorAll('.glare')) bar.setAttribute('x', 70 - turned * 4.5 - 55);
+  spin.frame = requestAnimationFrame(turnMedal);
+}
+
+function grabMedal(e) {
+  spin.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, angle: spin.y, tilt: spin.x, last: e.clientX, moved: 0, speed: 0 };
+  spin.from = -1e9; // touching it ends the opening spin
+  $('medalStage').setPointerCapture?.(e.pointerId);
+}
+function dragMedal(e) {
+  const d = spin.drag;
+  if (!d || d.id !== e.pointerId) return;
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  d.moved = Math.max(d.moved, Math.hypot(dx, dy));
+  d.speed = (e.clientX - d.last) * .8;
+  d.last = e.clientX;
+  spin.y = d.angle + dx * .8;
+  spin.x = Math.max(-35, Math.min(35, d.tilt - dy * .35));
+}
+function dropMedal(e) {
+  const d = spin.drag;
+  if (!d || d.id !== e.pointerId) return;
+  spin.drag = null;
+  if (d.moved < 8 && e.type === 'pointerup') return flipMedal();
+  // a quick swipe keeps it turning before it settles
+  spin.face = Math.round((spin.y + d.speed * 14) / 180) * 180;
+  spin.speed = d.speed;
+}
+function flipMedal() {
+  spin.from = -1e9;
+  spin.face = Math.round(spin.y / 180) * 180 + 180;
+}
+
+function closeMedal() {
+  if ($('medalBox').hidden) return;
+  cancelAnimationFrame(spin.frame);
+  $('medalBox').hidden = true;
+  $('coin3d').textContent = '';
+  if (spin.opener?.isConnected) spin.opener.focus();
+}
+
+function renderMedals() {
+  $('awards').replaceChildren(...AWARDS.map(a => {
+    const li = document.createElement('li'), date = awards[a.id];
+    const [have, need] = a.count ? a.count() : [0, 1];
+    li.className = date ? 'on' : '';
+    li.innerHTML = '<button><span class="art-box"></span><b></b><small></small></button>';
+    li.querySelector('.art-box').innerHTML = medalFront(a.id, !!date) + (date ? '' : icon('lock'));
+    li.querySelector('b').textContent = a.name;
+    li.querySelector('small').textContent = date ? niceDate(date) + ' ' + date.slice(0, 4)
+      : need > 1 ? `${Math.min(have, need).toLocaleString()} / ${need.toLocaleString()}` : 'Locked';
+    li.firstChild.setAttribute('aria-label', `${a.name}, ${date ? 'unlocked on ' + longDate(date) : 'locked'}`);
+    li.firstChild.addEventListener('click', e => openMedal(a.id, e.currentTarget));
+    return li;
+  }));
 }
 
 /* ---------- surprise notes (no names: this game is public) ---------- */
@@ -3206,14 +3532,7 @@ function renderExtras() {
 
   grantAwards();
   $('awardCount').textContent = `${AWARDS.filter(a => awards[a.id]).length} / ${AWARDS.length}`;
-  $('awards').replaceChildren(...AWARDS.map(a => {
-    const li = document.createElement('li');
-    li.className = awards[a.id] ? 'on' : '';
-    li.innerHTML = icon(awards[a.id] ? 'medal' : 'lock') + '<span><b></b><small></small></span>';
-    li.querySelector('b').textContent = a.name;
-    li.querySelector('small').textContent = a.how;
-    return li;
-  }));
+  renderMedals();
 
   const open = NOTES.filter((_, i) => levelsDone() >= noteAt(i)).length;
   $('noteCount').textContent = `${open} / ${NOTES.length}`;
@@ -3417,7 +3736,10 @@ function mergeBackup(data) {
     if (!chests[level] || date < chests[level]) chests[level] = date;
   }
   for (const d of Array.isArray(data.days) ? data.days : []) if (isDay(d) && !days.includes(d)) days.push(d);
-  for (const a of AWARDS) if (isDay(data.awards?.[a.id]) && !awards[a.id]) awards[a.id] = data.awards[a.id];
+  for (const a of AWARDS) {
+    const date = data.awards?.[a.id]; // the earliest date is when it was really earned
+    if (isDay(date) && (!awards[a.id] || date < awards[a.id])) awards[a.id] = date;
+  }
   for (const key of Object.keys(tally)) if (whole(data.tally?.[key], 0, 1e7)) tally[key] = Math.max(tally[key], data.tally[key]);
 
   const log = data.daily;
@@ -4412,6 +4734,18 @@ $('photoCard').addEventListener('click', () => showTab('event'));
 $('chestCard').addEventListener('click', showChest);
 $('chestDone').addEventListener('click', closeChest);
 $('chestUse').addEventListener('click', useChestPrize);
+$('medalClose').addEventListener('click', closeMedal);
+$('medalStage').addEventListener('pointerdown', grabMedal);
+$('medalStage').addEventListener('pointermove', dragMedal);
+$('medalStage').addEventListener('pointerup', dropMedal);
+$('medalStage').addEventListener('pointercancel', dropMedal);
+$('medalStage').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault();
+  flipMedal();
+});
+$('medalBox').addEventListener('click', e => { if (e.target === $('medalBox')) closeMedal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMedal(); });
 $('resumePhoto').addEventListener('click', () => restore('photo'));
 $('photoPlay').addEventListener('click', () => startPhoto(currentPhoto()?.id));
 $('photoAdd').addEventListener('click', () => $('photoFile').click());
