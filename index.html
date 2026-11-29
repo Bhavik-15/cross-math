@@ -87,6 +87,43 @@
     --shadow: 0 18px 40px -18px rgba(0,0,0,.7);
     color-scheme: dark;
   }
+  /* themes found only in milestone chests */
+  :root[data-theme="aurora"] {
+    --bg: #061326; --glow: #0f5c63; --panel: #0c2138; --soft: #12304c; --line: #23547a;
+    --ink: #ecfdf9; --muted: #96c4cc;
+    --accent: #6df5c1; --accent-2: #27c3a0; --on-accent: #032419;
+    --tile: #163c5c; --tile-2: #11314d; --tile-line: #34739c; --tile-ink: #ecfdf9; --blank: #071a2e;
+    --user: #e4c6ff; --green: #8dffb0; --green-bg: #12573a; --red: #ffa0b4; --red-bg: #641f38;
+    --shadow: 0 18px 40px -18px rgba(0,0,0,.7);
+    color-scheme: dark;
+  }
+  :root[data-theme="blossom"] {
+    --bg: #fff0f6; --glow: #ffffff; --panel: #ffffff; --soft: #ffe3ee; --line: #f8c8da;
+    --ink: #441a30; --muted: #8c5871;
+    --accent: #d6336c; --accent-2: #ad1f55; --on-accent: #ffffff;
+    --tile: #ffeaf2; --tile-2: #ffd6e6; --tile-line: #eea4c0; --tile-ink: #441a30; --blank: #fffdfe;
+    --user: #5b3fb8; --green: #11694a; --green-bg: #d5efdf; --red: #ad2531; --red-bg: #fbd5d8;
+    --shadow: 0 18px 40px -22px rgba(170,40,100,.35);
+    color-scheme: light;
+  }
+  :root[data-theme="galaxy"] {
+    --bg: #07061a; --glow: #3b1670; --panel: #14102f; --soft: #201945; --line: #3d2f78;
+    --ink: #f6f2ff; --muted: #b3a6e0;
+    --accent: #ff7ad9; --accent-2: #a25bff; --on-accent: #1d0330;
+    --tile: #2c2161; --tile-2: #221a4d; --tile-line: #5b46ad; --tile-ink: #ffffff; --blank: #0b0921;
+    --user: #8ee8ff; --green: #77f2b8; --green-bg: #10523f; --red: #ff9a9a; --red-bg: #631d33;
+    --shadow: 0 18px 40px -18px rgba(0,0,0,.75);
+    color-scheme: dark;
+  }
+  :root[data-theme="ember"] {
+    --bg: #170806; --glow: #6a1f0a; --panel: #26100b; --soft: #351710; --line: #5c2a1a;
+    --ink: #fff3ea; --muted: #d6ab97;
+    --accent: #ffb23e; --accent-2: #ee5a24; --on-accent: #2b0b00;
+    --tile: #471f14; --tile-2: #391810; --tile-line: #8a4026; --tile-ink: #fff3ea; --blank: #120604;
+    --user: #ffe49a; --green: #84efab; --green-bg: #174a2c; --red: #ff9c9c; --red-bg: #6c1a24;
+    --shadow: 0 18px 40px -18px rgba(0,0,0,.75);
+    color-scheme: dark;
+  }
 
   /* ---------- base ---------- */
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -422,6 +459,28 @@
   :root[data-tiles="gold"] #board .cell:not(.blank):not(.good):not(.bad):not(.locked),
   .sample[data-tiles="gold"] .cell:not(.blank):not(.good):not(.bad):not(.locked) { background: linear-gradient(150deg, #ffe7a1, #d9a93c 55%, #f6d476); border-color: #a8791c; color: #2b1c00; }
   :root[data-tiles="gold"] #board .cell.blank:not(.filled):not(.good):not(.bad):not(.locked) { border-color: #d9a93c; }
+  /* tile styles found only in milestone chests */
+  :root[data-tiles="gem"] #board .cell,
+  .sample[data-tiles="gem"] .cell { border-radius: 30% 8%; }
+  :root[data-tiles="gem"] #board .cell:not(.blank):not(.good):not(.bad):not(.locked),
+  .sample[data-tiles="gem"] .cell { background: linear-gradient(135deg, #8ff3ff 0, #2fb6e8 22%, #1668c4 62%, #35a8e0); border-color: #b8f6ff; color: #fff; text-shadow: 0 1px 3px rgba(0,20,60,.85); }
+  :root[data-tiles="neon"] #board .cell,
+  .sample[data-tiles="neon"] .cell { border-radius: 18%; }
+  :root[data-tiles="neon"] #board .cell:not(.blank):not(.good):not(.bad):not(.locked),
+  .sample[data-tiles="neon"] .cell { background: #0d0b1f; border: 2px solid #38f5d0; color: #d9fff6; box-shadow: 0 0 7px rgba(56,245,208,.75), inset 0 0 7px rgba(56,245,208,.4); }
+  :root[data-tiles="love"] #board .cell,
+  .sample[data-tiles="love"] .cell { border-radius: 42% 42% 36% 36%; }
+  :root[data-tiles="love"] #board .cell:not(.blank):not(.good):not(.bad):not(.locked),
+  .sample[data-tiles="love"] .cell { background: linear-gradient(170deg, #ffc2d6, #ff6f9c 50%, #e03a72); border-color: #ffd9e6; color: #fff; text-shadow: 0 1px 3px rgba(90,0,30,.8); box-shadow: inset 0 -3px 0 rgba(110,0,40,.3); }
+  :root[data-tiles="diamond"] #board .cell,
+  .sample[data-tiles="diamond"] .cell { border-radius: 10%; }
+  :root[data-tiles="diamond"] #board .cell:not(.blank):not(.good):not(.bad):not(.locked),
+  .sample[data-tiles="diamond"] .cell { background: linear-gradient(135deg, #ffffff 0 28%, #cfe6ff 28% 50%, #f4f9ff 50% 72%, #b9d4f5 72%); border: 2px solid #ffffff; color: #14335c; text-shadow: none; box-shadow: 0 0 8px rgba(190,225,255,.8); }
+  :root[data-tiles="rainbow"] #board .cell,
+  .sample[data-tiles="rainbow"] .cell { border-radius: 28%; }
+  :root[data-tiles="rainbow"] #board .cell:not(.blank):not(.good):not(.bad):not(.locked),
+  .sample[data-tiles="rainbow"] .cell { background: linear-gradient(135deg, #ff5f6d, #ffb347 28%, #38c172 52%, #3a9bff 76%, #a259ff); border-color: #fff; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 3px rgba(0,0,0,.7); }
+  :root:is([data-tiles="gem"], [data-tiles="neon"], [data-tiles="love"], [data-tiles="diamond"], [data-tiles="rainbow"]) #board .cell.blank:not(.filled):not(.good):not(.bad):not(.locked) { border-color: var(--accent); }
 
   /* ---------- bosses ---------- */
   #bossNote { display: flex; align-items: center; gap: 8px; margin: -4px 0 12px; font-size: .8rem; color: var(--muted); }
@@ -529,6 +588,10 @@
   :root[data-theme="ocean"]    { --hero-1: #1480b5; --hero-2: #0a527f; --hero-3: #063254; --hero-edge: #021a30; }
   :root[data-theme="lavender"] { --hero-1: #8c66e0; --hero-2: #5f3cb4; --hero-3: #41258a; --hero-edge: #291563; }
   :root[data-theme="royal"]    { --hero-1: #4a3a10; --hero-2: #231b07; --hero-3: #0d0a03; --hero-edge: #000000; }
+  :root[data-theme="aurora"]   { --hero-1: #13947f; --hero-2: #1c4f7c; --hero-3: #121f52; --hero-edge: #070f2c; }
+  :root[data-theme="blossom"]  { --hero-1: #e64980; --hero-2: #b0245c; --hero-3: #7d1541; --hero-edge: #4d0b28; }
+  :root[data-theme="galaxy"]   { --hero-1: #8b3dff; --hero-2: #47148f; --hero-3: #1c0a4a; --hero-edge: #0b0322; }
+  :root[data-theme="ember"]    { --hero-1: #d9480f; --hero-2: #8f2408; --hero-3: #531103; --hero-edge: #2a0801; }
   .adventure { position: relative; overflow: hidden; border-radius: 28px; padding: 18px 18px 16px; color: #fff; text-align: center; background: radial-gradient(110% 70% at 50% 0, rgba(255,255,255,.22), transparent 65%), linear-gradient(165deg, var(--hero-1), var(--hero-2) 55%, var(--hero-3)); border: 2px solid color-mix(in srgb, var(--accent) 75%, #fff); box-shadow: 0 7px 0 var(--hero-edge), var(--shadow); }
   .adventure h2 { text-shadow: 0 1px 3px rgba(0,0,0,.35); display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--display); font-size: .76rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
   .adventure h2 span { padding: 3px 10px; border-radius: 20px; background: rgba(0,0,0,.28); letter-spacing: .03em; color: #fff; }
@@ -726,16 +789,16 @@
   .big-number + .track { margin-top: 2px; }
 
   /* ---------- light themes: softer, tinted edges instead of dark ones ---------- */
-  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"]) { --lip: color-mix(in srgb, var(--line) 88%, var(--accent)); --shadow: 0 16px 30px -22px color-mix(in srgb, var(--accent-2) 60%, transparent); }
-  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"]) :is(.topbar h1, .modal h2, #login h1) { text-shadow: none; }
-  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"]) .coin-pill { color: var(--ink); background: var(--panel); box-shadow: 0 3px 0 var(--lip); }
-  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"]) .stage { box-shadow: inset 0 0 18px color-mix(in srgb, var(--accent) 10%, transparent), 0 4px 0 var(--lip); }
-  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"]) .cell { box-shadow: 0 2px 0 var(--tile-line); }
-  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"]) .cell.blank { box-shadow: inset 0 2px 4px color-mix(in srgb, var(--accent) 16%, transparent); }
-  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"]) .slot { background: var(--soft); box-shadow: inset 0 2px 3px color-mix(in srgb, var(--accent) 14%, transparent); }
-  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"]) .road .bed { stroke: color-mix(in srgb, var(--line) 80%, transparent); }
-  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"]) .awards li > .ic { background: var(--soft); box-shadow: inset 0 2px 5px color-mix(in srgb, var(--accent) 18%, transparent); }
-  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"]) .awards li.on > .ic { background: radial-gradient(circle at 35% 28%, #fff6bd, #ffc531 55%, #e08600); box-shadow: 0 4px 0 #b97c12; }
+  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) { --lip: color-mix(in srgb, var(--line) 88%, var(--accent)); --shadow: 0 16px 30px -22px color-mix(in srgb, var(--accent-2) 60%, transparent); }
+  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) :is(.topbar h1, .modal h2, #login h1) { text-shadow: none; }
+  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .coin-pill { color: var(--ink); background: var(--panel); box-shadow: 0 3px 0 var(--lip); }
+  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .stage { box-shadow: inset 0 0 18px color-mix(in srgb, var(--accent) 10%, transparent), 0 4px 0 var(--lip); }
+  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .cell { box-shadow: 0 2px 0 var(--tile-line); }
+  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .cell.blank { box-shadow: inset 0 2px 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .slot { background: var(--soft); box-shadow: inset 0 2px 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .road .bed { stroke: color-mix(in srgb, var(--line) 80%, transparent); }
+  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .awards li > .ic { background: var(--soft); box-shadow: inset 0 2px 5px color-mix(in srgb, var(--accent) 18%, transparent); }
+  :root:is([data-theme="ivory"], [data-theme="rose"], [data-theme="lavender"], [data-theme="blossom"]) .awards li.on > .ic { background: radial-gradient(circle at 35% 28%, #fff6bd, #ffc531 55%, #e08600); box-shadow: 0 4px 0 #b97c12; }
 
   /* ---------- photo reveal ---------- */
   .event-card.photo-card { background: linear-gradient(120deg, #ff6f91, #d6336c 55%, #8f1d5c); box-shadow: 0 6px 0 #5c0f3a, var(--shadow), inset 0 1px 0 rgba(255,255,255,.3); }
@@ -777,6 +840,37 @@
   .photo-box input { width: 100%; padding: 12px 14px; font: inherit; color: var(--ink); background: var(--blank); border: 1px solid var(--line); border-radius: 14px; user-select: text; -webkit-user-select: text; }
   .photo-box p { margin: 10px 0 14px; font-size: .8rem; line-height: 1.5; }
   .photo-box .pair { margin: 0; }
+
+  /* ---------- milestone chests ---------- */
+  .chest-art { display: block; width: 100%; height: auto; overflow: visible; }
+  .chest-art .wood { fill: #a5591f; stroke: #5b2c09; stroke-width: 3; stroke-linejoin: round; }
+  .chest-art .band { fill: #ffc93c; stroke: #8a5200; stroke-width: 2; stroke-linejoin: round; }
+  .chest-art .inside { fill: #3a1b05; }
+  .chest-art .shine { fill: #ffe066; }
+  .chest-art .opened { display: none; }
+  .chest-art.open .opened { display: inline; }
+  .chest-art.open .closed { display: none; }
+  .trail .chest { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; width: 96px; scroll-margin: 170px 0 130px; }
+  .trail .chest .chest-art { width: 78px; }
+  .trail .chest small { margin-top: 2px; padding: 3px 10px; border-radius: 12px; font: 800 .68rem var(--display); letter-spacing: .06em; white-space: nowrap; color: #fff; background: rgba(10,4,34,.72); }
+  .trail .chest.shut .chest-art { filter: grayscale(.85) brightness(.8); }
+  .trail .chest.ready .chest-art { filter: drop-shadow(0 0 12px #ffd23c); animation: bob 1.4s ease-in-out infinite; }
+  .trail .chest.ready small { color: #3a1d00; background: linear-gradient(180deg, #fff3ab, #ffc42e); }
+  .trail .chest .prize { position: absolute; top: -6px; right: 4px; display: flex; padding: 4px; border-radius: 50%; color: #5a3300; background: radial-gradient(circle at 35% 30%, #fff3b0, #ffc531 55%, #e08a00); box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+  .trail .chest .prize .ic { width: 14px; height: 14px; }
+  #chestCard .event-badge { background: linear-gradient(135deg, #ffe48a, #f59f00); color: #4a2600; }
+  #chestNote { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; font-size: .8rem; color: #fff; }
+  #chestNote .ic { width: 18px; height: 18px; color: #ffd84d; }
+  .overlay.chest-box { z-index: 36; }
+  .chest-box .modal .chest-art { width: 150px; margin: 22px auto 0; }
+  .chest-box .modal .chest-art.open { animation: pop .6s cubic-bezier(.3, 1.7, .5, 1) both; }
+  @keyframes pop { from { transform: scale(.55) rotate(-8deg); } }
+  .chest-box h2 { margin-top: 12px; }
+  #chestItem:not(:empty) { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: -6px 0 18px; padding: 14px; border-radius: 18px; background: var(--soft); border: 1px solid var(--accent); }
+  #chestItem .swatch { width: 52px; height: 52px; }
+  #chestItem .sample { --s: 40px; }
+  #chestUse { width: 100%; }
+  .shop-item.chest-only:disabled { opacity: .62; }
 
   /* ---------- small and wide screens ---------- */
   @media (max-width: 360px) {
@@ -838,6 +932,7 @@
   <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500a2.100 2.100 0 0 1 3 0l.500.500a2.100 2.100 0 0 1 0 3L8.500 19z"/><path d="M14 6.500l3.500 3.500"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.800"/><path d="M4.500 17.500l5-5 3.500 3.500 2.500-2.500 4 4"/></symbol>
+  <symbol id="i-chest" viewBox="0 0 24 24"><path d="M4 11V9.500A4.500 4.500 0 0 1 8.500 5h7A4.500 4.500 0 0 1 20 9.500V11"/><rect x="4" y="11" width="16" height="8.500" rx="1.500"/><path d="M12 11v3.500M8 5v14.500M16 5v14.500"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1.100 5.900L12 16.900l-5.300 2.800 1.100-5.900-4.300-4.100 5.900-.800z"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
@@ -918,6 +1013,7 @@
       <div class="track"><div id="levelProgress" class="fill"></div></div>
       <p class="note" id="starTotal"></p>
       <p id="bossNote"></p>
+      <p id="chestNote"></p>
       <button id="playLevel" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
     </section>
     <button class="event-card" id="eventCard">
@@ -938,6 +1034,11 @@
         <span class="mini-track"><i id="photoCardBar"></i></span>
         <small id="photoCardText"></small>
       </span>
+      <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>
+    </button>
+    <button class="event-card" id="chestCard" hidden>
+      <span class="event-badge"><svg class="ic" aria-hidden="true"><use href="#i-chest"/></svg></span>
+      <span class="grow"><b id="chestCardTitle"></b><small>Tap to see what is inside</small></span>
       <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg>
     </button>
     <div class="tiles">
@@ -1150,6 +1251,7 @@
         <tr><td>New photo piece</td><td>10</td></tr>
         <tr><td>Whole photo unlocked</td><td>50</td></tr>
         <tr><td>Quick play, up to 10 a day</td><td>3</td></tr>
+        <tr><td>Milestone chest, every 25 levels</td><td>60 to 200</td></tr>
       </table>
     </section>
   </div>
@@ -1238,6 +1340,18 @@
     <div class="pair">
       <button class="secondary" id="photoCancel">Cancel</button>
       <button class="primary" id="photoSave">Add photo</button>
+    </div>
+  </div>
+</div>
+<div class="overlay chest-box" id="chestBox" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="chestTitle">
+    <div id="chestPicture"></div>
+    <h2 id="chestTitle"></h2>
+    <p id="chestText"></p>
+    <div id="chestItem"></div>
+    <div class="pair">
+      <button class="secondary" id="chestUse">Use it now</button>
+      <button class="primary" id="chestDone">Collect</button>
     </div>
   </div>
 </div>
@@ -1633,7 +1747,8 @@ const shown = v => v === '-' ? '−' : v;
 const icon = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const MAX_MISTAKES = 3;
 const THEMES = { midnight: '#120a33', ivory: '#f6f1e7', emerald: '#071a16', rose: '#fbf0ee',
-  sunset: '#231029', ocean: '#04182b', lavender: '#f3effc', royal: '#050505' };
+  sunset: '#231029', ocean: '#04182b', lavender: '#f3effc', royal: '#050505',
+  aurora: '#061326', blossom: '#fff0f6', galaxy: '#07061a', ember: '#170806' };
 const SHOP = {
   look: [
     { id: 'midnight', name: 'Midnight', price: 0, a: '#21175a', b: '#ffcb3d' },
@@ -1644,6 +1759,11 @@ const SHOP = {
     { id: 'ocean',    name: 'Deep Ocean', price: 300, a: '#04182b', b: '#45c8e8' },
     { id: 'lavender', name: 'Lavender',   price: 500, a: '#f3effc', b: '#7351c9' },
     { id: 'royal',    name: 'Royal Gold', price: 1000, a: '#050505', b: '#f5c542' },
+    // "chest" items cannot be bought: the chest at that level holds them
+    { id: 'aurora',   name: 'Aurora',         chest: 100,  a: '#061326', b: '#6df5c1' },
+    { id: 'blossom',  name: 'Cherry Blossom', chest: 300,  a: '#fff0f6', b: '#d6336c' },
+    { id: 'galaxy',   name: 'Galaxy',         chest: 750,  a: '#07061a', b: '#ff7ad9' },
+    { id: 'ember',    name: 'Ember',          chest: 1500, a: '#170806', b: '#ffb23e' },
   ],
   tiles: [
     { id: 'classic', name: 'Classic', price: 0 },
@@ -1652,6 +1772,11 @@ const SHOP = {
     { id: 'glass',   name: 'Glass',   price: 350 },
     { id: 'candy',   name: 'Candy',   price: 400 },
     { id: 'gold',    name: 'Golden',  price: 750 },
+    { id: 'gem',     name: 'Gemstone',   chest: 50 },
+    { id: 'neon',    name: 'Neon',       chest: 200 },
+    { id: 'love',    name: 'Sweetheart', chest: 500 },
+    { id: 'diamond', name: 'Diamond',    chest: 1000 },
+    { id: 'rainbow', name: 'Rainbow',    chest: 2000 },
   ],
 };
 const itemKey = (kind, id) => kind + ':' + id;
@@ -1681,6 +1806,7 @@ const solved = load('campaign', {}); // level number -> { stars, ms }
 const slots = { random: load('save.random', null), daily: load('save.daily', null), level: load('save.level', null), shared: load('save.shared', null), event: load('save.event', null), photo: load('save.photo', null) };
 const eventLog = load('events', {}); // week -> { stage: { points, ms, stars } }
 const albums = load('albums', {});   // photo id -> { stage: { ms, stars } }
+const chests = load('chests', {});   // chest level -> date it was opened
 
 const isOpen = n => n === 1 || !!solved[n] || !!solved[n - 1];
 function nextLevel() {
@@ -1916,15 +2042,15 @@ function renderMap() {
   }));
 
   const upNext = nextLevel();
-  const height = trailY(PER_PAGE - 1) + TRAIL_TOP;
+  const height = trailY(PER_PAGE) + TRAIL_TOP; // one stop more, for the chest
   // the road is gold as far as you have walked on this page
-  const walked = Math.min(PER_PAGE, Math.max(0, upNext - first + 1));
+  const walked = solved[last] ? PER_PAGE + 1 : Math.min(PER_PAGE, Math.max(0, upNext - first + 1));
   const road = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   road.setAttribute('class', 'road');
   road.setAttribute('viewBox', `0 0 100 ${height}`);
   road.setAttribute('preserveAspectRatio', 'none');
   road.setAttribute('aria-hidden', 'true');
-  road.innerHTML = `<path class="bed" d="${trailPath(PER_PAGE)}"/><path class="dots" d="${trailPath(PER_PAGE)}"/>` +
+  road.innerHTML = `<path class="bed" d="${trailPath(PER_PAGE + 1)}"/><path class="dots" d="${trailPath(PER_PAGE + 1)}"/>` +
     (walked > 1 ? `<path class="walked" d="${trailPath(walked)}"/>` : '');
 
   const stops = [road];
@@ -1953,6 +2079,7 @@ function renderMap() {
       stops.push(flag);
     }
   }
+  stops.push(chestStop(last, PER_PAGE));
   $('levelGrid').style.height = height + 'px';
   $('levelGrid').replaceChildren(...stops);
 }
@@ -2015,6 +2142,7 @@ function showLogin() {
   for (const id of ['overlay', 'game', 'setup']) $(id).hidden = true;
   closePhotoBox();
   tab = lastTab = 'home'; // after signing in, start at Home
+  $('chestBox').hidden = true;
   $('login').hidden = false;
   document.body.classList.remove('playing');
   $('loginPass').value = '';
@@ -2055,6 +2183,7 @@ function renderMenu() {
   $('bossNote').querySelector('span').textContent = nextBoss === upNext
     ? `Boss level: ${bossOf(nextBoss).name}` : `Boss at level ${nextBoss}: ${bossOf(nextBoss).name}`;
   $('bossNote').classList.toggle('now', nextBoss === upNext);
+  renderChests();
   $('dailyLevel').textContent = `Today’s puzzle uses the difficulty chosen under Quick play: ${LEVELS[settings.level].name}.`;
   $('todayDate').textContent = niceDate(today());
   renderEvent();
@@ -2591,6 +2720,7 @@ function win() {
   const rating = !state.hints && !state.mistakes ? 3 : state.hints <= 1 && state.mistakes <= 1 ? 2 : 1;
   let stars = 0;
   let surprise = null;
+  let chestUnlocked = 0;
   if (state.mode === 'level') {
     stars = rating;
     const old = solved[state.number];
@@ -2601,6 +2731,7 @@ function win() {
     save('campaign', solved);
     const count = Object.keys(solved).length;
     if (!old) surprise = NOTES.find((_, i) => noteAt(i) === count) || null;
+    if (!old && state.number % CHEST_EVERY === 0) chestUnlocked = state.number;
     note = old ? `Best for this level: ${formatTime(solved[state.number].ms)}`
       : state.number < LEVEL_COUNT ? `Level ${state.number + 1} unlocked!` : 'You finished the last level!';
   } else if (state.mode === 'daily') {
@@ -2672,6 +2803,7 @@ function win() {
   if (state.rival) addExtra('share', 'You and your challenger', compareWith(state.rival, result));
   if (gained > 0) addExtra('coin', `+${gained} coins`, `You now have ${coinBalance()}.`);
   for (const award of earned) addExtra('medal', 'Achievement unlocked', award.name);
+  if (chestUnlocked) addExtra('chest', 'A chest is ready!', 'Open it from Home or the level map.');
   if (surprise) addExtra('heart', 'A surprise note for you', surprise);
   $('share').hidden = state.mode === 'event' || state.mode === 'photo'; // these have no share link
   if (state.mode === 'photo') showPhotoResult(state.source, true);
@@ -2818,15 +2950,16 @@ function coinsEarned() {
     coins += pieces * 10 + (pieces >= PHOTO_STAGES ? 50 : 0);
   }
   for (const count of Object.values(quickLog)) coins += Math.min(count, QUICK_PER_DAY) * QUICK_COIN;
+  for (const level of Object.keys(chests)) coins += chestCoins(Number(level));
   return coins;
 }
 const coinsSpent = () => owned.reduce((sum, key) => sum + (findItem(key)?.price || 0), 0);
 const coinBalance = () => Math.max(0, coinsEarned() - coinsSpent());
-const has = (kind, item) => item.price === 0 || owned.includes(itemKey(kind, item.id));
+const has = (kind, item) => item.chest ? !!chests[item.chest] : item.price === 0 || owned.includes(itemKey(kind, item.id));
 
 async function useOrBuy(kind, item) {
   if (!has(kind, item)) {
-    if (coinBalance() < item.price) return;
+    if (item.chest || coinBalance() < item.price) return;
     if (!await ask(`Buy ${item.name} for ${item.price} coins?`, 'Buy')) return;
     if (has(kind, item) || coinBalance() < item.price) return;
     owned.push(itemKey(kind, item.id));
@@ -2848,8 +2981,8 @@ function renderShop() {
     $(target).replaceChildren(...SHOP[kind].map(item => {
       const mine = has(kind, item), using = settings[kind] === item.id;
       const btn = document.createElement('button');
-      btn.className = 'shop-item' + (using ? ' using' : '') + (mine ? '' : ' locked');
-      btn.disabled = using || (!mine && balance < item.price);
+      btn.className = 'shop-item' + (using ? ' using' : '') + (mine ? '' : ' locked') + (item.chest && !mine ? ' chest-only' : '');
+      btn.disabled = using || (!mine && (!!item.chest || balance < item.price));
       btn.innerHTML = (kind === 'look'
         ? `<span class="swatch" style="--a:${item.a};--b:${item.b}"></span>`
         : `<span class="sample" data-tiles="${item.id}"><i class="cell">7</i><i class="cell">+</i><i class="cell">5</i></span>`) +
@@ -2858,7 +2991,10 @@ function renderShop() {
       const label = btn.querySelector('small');
       if (using) label.textContent = 'In use';
       else if (mine) label.textContent = 'Tap to use';
-      else {
+      else if (item.chest) {
+        label.innerHTML = icon('chest') + '<span></span>';
+        label.querySelector('span').textContent = `Chest at level ${item.chest}`;
+      } else {
         label.innerHTML = icon('coin') + '<span></span>';
         label.querySelector('span').textContent = balance >= item.price ? item.price : `${item.price} · need ${item.price - balance}`;
       }
@@ -2866,6 +3002,113 @@ function renderShop() {
       return btn;
     }));
   }
+}
+
+/* ---------- milestone chests: one after every 25th level ---------- */
+const CHEST_EVERY = 25;
+const chestCoins = level => (level <= 500 ? 60 : level <= 1000 ? 80 : 100) * (level % 100 ? 1 : 2);
+/* the exclusive theme or tile style inside, if this chest has one */
+const CHEST_REWARDS = Object.fromEntries(Object.entries(SHOP).flatMap(([kind, list]) =>
+  list.filter(item => item.chest).map(item => [item.chest, { kind, item }])));
+const kindName = kind => kind === 'look' ? 'theme' : 'tile style';
+const chestReady = level => !!solved[level] && !chests[level];
+function readyChests() {
+  const list = [];
+  for (let level = CHEST_EVERY; level <= LEVEL_COUNT; level += CHEST_EVERY) if (chestReady(level)) list.push(level);
+  return list;
+}
+const chestSvg = open => `<svg class="chest-art${open ? ' open' : ''}" viewBox="0 0 96 80" aria-hidden="true">
+  <g class="closed"><path class="wood" d="M12 38V30C12 17 24 10 48 10s36 7 36 20v8z"/><path class="band" d="M26 38V15l10-3v26zM60 38V12l10 3v23z"/></g>
+  <g class="opened"><path class="wood" d="M16 22L20 6C34 0 62 0 76 6l4 16z"/><path class="inside" d="M12 38l6-14h60l6 14z"/><ellipse class="shine" cx="48" cy="36" rx="30" ry="7"/><path class="shine" d="M30 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM66 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+  <path class="wood" d="M12 38h72v30a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z"/><path class="band" d="M26 38h10v36H26zM60 38h10v36H60zM12 38h72v8H12z"/><rect class="band" x="41" y="38" width="14" height="18" rx="3"/><circle cx="48" cy="46" r="2.800" fill="#5b2c09"/></svg>`;
+
+/* the stop at the end of each page of the map */
+function chestStop(level, spot) {
+  const prize = CHEST_REWARDS[level], open = !!chests[level], ready = chestReady(level);
+  const btn = document.createElement('button');
+  btn.className = 'chest ' + (open ? 'opened-chest' : ready ? 'ready' : 'shut');
+  btn.style.left = trailX(spot) + '%';
+  btn.style.top = trailY(spot) + 'px';
+  btn.dataset.level = level;
+  btn.setAttribute('aria-label', `Chest for level ${level}` + (open ? ', opened' : ready ? ', ready to open' : ', locked') +
+    (prize && !open ? `, holds a special ${kindName(prize.kind)}` : ''));
+  btn.innerHTML = chestSvg(open) + (prize && !open ? `<span class="prize">${icon('star')}</span>` : '') + '<small></small>';
+  btn.querySelector('small').textContent = open ? 'OPENED' : ready ? 'OPEN ME' : `LEVEL ${level}`;
+  btn.addEventListener('click', () => tapChest(level));
+  return btn;
+}
+
+function tapChest(level) {
+  if (chestReady(level)) return openChest(level);
+  const prize = CHEST_REWARDS[level];
+  const inside = `${chestCoins(level)} coins` + (prize ? ` and the ${prize.item.name} ${kindName(prize.kind)}, which the shop does not sell` : '');
+  ask(chests[level] ? `You opened this chest on ${niceDate(chests[level])}. It held ${inside}.`
+    : `Solve level ${level} to open this chest. It holds ${inside}.`, 'OK', null);
+}
+
+let chestShown = 0;
+function openChest(level) {
+  if (!chestReady(level)) return;
+  chests[level] = today();
+  save('chests', chests);
+  const earned = grantAwards();
+  chestShown = level;
+  const prize = CHEST_REWARDS[level];
+  $('chestPicture').innerHTML = chestSvg(true);
+  $('chestTitle').textContent = prize ? 'Special reward!' : 'Chest opened!';
+  $('chestText').textContent = [`+${chestCoins(level)} coins`,
+    prize ? `New ${kindName(prize.kind)}: ${prize.item.name}` : '',
+    ...earned.map(a => `Achievement unlocked: ${a.name}`)].filter(Boolean).join('\n');
+  $('chestItem').innerHTML = !prize ? '' : (prize.kind === 'look'
+    ? `<span class="swatch" style="--a:${prize.item.a};--b:${prize.item.b}"></span>`
+    : `<span class="sample" data-tiles="${prize.item.id}"><i class="cell">7</i><i class="cell">+</i><i class="cell">5</i></span>`) +
+    '<small>Only found in chests. You can change it any time in the Shop.</small>';
+  $('chestUse').hidden = !prize;
+  $('chestBox').hidden = false;
+  $('chestDone').focus();
+  play('win');
+  confetti();
+  renderMenu();
+  setTimeout(sync, 0);
+}
+
+function closeChest() {
+  $('chestBox').hidden = true;
+  stopConfetti();
+}
+
+function useChestPrize() {
+  const prize = CHEST_REWARDS[chestShown];
+  if (prize && has(prize.kind, prize.item)) {
+    settings[prize.kind] = prize.item.id;
+    applySettings();
+    renderMenu();
+  }
+  closeChest();
+}
+
+/* Home: a card when chests are waiting, and how far the next one is */
+function renderChests() {
+  const waiting = readyChests();
+  $('chestCard').hidden = !waiting.length;
+  $('chestCardTitle').textContent = waiting.length === 1 ? 'A chest is ready!' : `${waiting.length} chests are ready!`;
+  let level = CHEST_EVERY;
+  while (level < LEVEL_COUNT && solved[level]) level += CHEST_EVERY;
+  $('chestNote').hidden = !!solved[level];
+  const left = Array.from({ length: level }, (_, i) => i + 1).filter(n => !solved[n]).length;
+  const prize = CHEST_REWARDS[level];
+  $('chestNote').innerHTML = icon('chest') + '<span></span>';
+  $('chestNote').querySelector('span').textContent =
+    `${prize ? 'Special chest' : 'Chest'} at level ${level} · ${left} to go`;
+}
+
+function showChest() {
+  const level = readyChests()[0];
+  if (!level) return;
+  showTab('levels');
+  mapPage = level / CHEST_EVERY - 1;
+  renderMap();
+  document.querySelector('#levelGrid .chest').scrollIntoView({ block: 'center' });
 }
 
 /* ---------- achievements ---------- */
@@ -2889,6 +3132,8 @@ const AWARDS = [
   { id: 'event1',    name: 'Event champion',   how: 'Finish all stages of a weekly event', got: () => trophies() >= 1 },
   { id: 'event5',    name: 'Trophy shelf',     how: 'Finish 5 weekly events',           got: () => trophies() >= 5 },
   { id: 'photo1',    name: 'Picture perfect',  how: 'Unlock a whole photo',             got: () => photosUnlocked() >= 1 },
+  { id: 'chest1',    name: 'Treasure hunter',  how: 'Open a milestone chest',           got: () => Object.keys(chests).length >= 1 },
+  { id: 'chest10',   name: 'Treasure keeper',  how: 'Open 10 milestone chests',         got: () => Object.keys(chests).length >= 10 },
   { id: 'expert',    name: 'First Expert win', how: 'Solve an Expert puzzle',           got: () => tally.expert > 0 || !!best.expert || best.expert === 0 || best['expert-challenge'] !== undefined || Object.keys(solved).some(n => n > 400) },
   { id: 'challenge', name: 'No colours needed', how: 'Win in Challenge mode',           got: () => tally.challenge > 0 || Object.keys(best).some(k => k.endsWith('-challenge')) },
   { id: 'streak3',   name: 'Three in a row',   how: 'A 3-day daily streak',             got: () => streaks().longest >= 3 },
@@ -3113,7 +3358,7 @@ async function acceptInvite() {
 
 /* ---------- backup ---------- */
 function backupData() {
-  return { app: 'crossmath', format: 1, saved: today(), campaign: solved, best, days, daily: dailyLog, awards, tally, events: eventLog, photos: albums, owned, quick: quickLog, settings };
+  return { app: 'crossmath', format: 1, saved: today(), campaign: solved, best, days, daily: dailyLog, awards, tally, events: eventLog, photos: albums, chests, owned, quick: quickLog, settings };
 }
 
 function saveBackup() {
@@ -3165,6 +3410,12 @@ function mergeBackup(data) {
       if (!mine || r.stars > mine.stars) albums[id][n] = r;
     }
   }
+  // a chest only counts once its level is solved (levels were merged above)
+  for (const [key, date] of Object.entries(data.chests || {})) {
+    const level = Number(key);
+    if (level % CHEST_EVERY !== 0 || !solved[level] || !isDay(date)) continue;
+    if (!chests[level] || date < chests[level]) chests[level] = date;
+  }
   for (const d of Array.isArray(data.days) ? data.days : []) if (isDay(d) && !days.includes(d)) days.push(d);
   for (const a of AWARDS) if (isDay(data.awards?.[a.id]) && !awards[a.id]) awards[a.id] = data.awards[a.id];
   for (const key of Object.keys(tally)) if (whole(data.tally?.[key], 0, 1e7)) tally[key] = Math.max(tally[key], data.tally[key]);
@@ -3188,7 +3439,7 @@ function mergeBackup(data) {
 
   const stored = [save('campaign', solved), save('best', best), save('days', days), save('awards', awards),
     save('tally', tally), save('daily', dailyLog), save('events', eventLog),
-    save('owned', owned), save('quick', quickLog), save('albums', albums)].every(Boolean);
+    save('owned', owned), save('quick', quickLog), save('albums', albums), save('chests', chests)].every(Boolean);
   applySettings();
   if (!$('setup').hidden) renderMenu();
   return stored;
@@ -3321,7 +3572,7 @@ function cloudData() {
   return {
     app: 'crossmath', format: 1,
     campaign: sorted(solved), best: sorted(best), days: [...days].sort(),
-    daily: dailyLog, awards: sorted(awards), tally, events: sorted(eventLog), photos: sorted(albums),
+    daily: dailyLog, awards: sorted(awards), tally, events: sorted(eventLog), photos: sorted(albums), chests: sorted(chests),
     owned: [...owned].sort(), quick: sorted(quickLog),
   };
 }
@@ -3420,13 +3671,13 @@ const hasLocalProgress = () => Object.keys(solved).length > 0 || Object.keys(bes
 /* Used when a different person signs in on this device. */
 function clearLocalProgress() {
   owned.length = 0;
-  for (const o of [solved, best, awards, eventLog, quickLog, albums]) for (const k of Object.keys(o)) delete o[k];
+  for (const o of [solved, best, awards, eventLog, quickLog, albums, chests]) for (const k of Object.keys(o)) delete o[k];
   days.length = 0;
   for (const k of Object.keys(tally)) tally[k] = 0;
   dailyLog = { date: '', results: [] };
   for (const mode of Object.keys(slots)) dropSlot(mode);
   state = null;
-  for (const [k, v] of [['campaign', solved], ['best', best], ['awards', awards], ['days', days], ['tally', tally], ['daily', dailyLog], ['events', eventLog], ['owned', owned], ['quick', quickLog], ['albums', albums]]) save(k, v);
+  for (const [k, v] of [['campaign', solved], ['best', best], ['awards', awards], ['days', days], ['tally', tally], ['daily', dailyLog], ['events', eventLog], ['owned', owned], ['quick', quickLog], ['albums', albums], ['chests', chests]]) save(k, v);
   applySettings();
 }
 
@@ -4158,6 +4409,9 @@ $('resumeShared').addEventListener('click', () => restore('shared'));
 $('resumeEvent').addEventListener('click', () => restore('event'));
 $('eventCard').addEventListener('click', () => { showTab('event'); $('weeklyHero').scrollIntoView({ block: 'center' }); });
 $('photoCard').addEventListener('click', () => showTab('event'));
+$('chestCard').addEventListener('click', showChest);
+$('chestDone').addEventListener('click', closeChest);
+$('chestUse').addEventListener('click', useChestPrize);
 $('resumePhoto').addEventListener('click', () => restore('photo'));
 $('photoPlay').addEventListener('click', () => startPhoto(currentPhoto()?.id));
 $('photoAdd').addEventListener('click', () => $('photoFile').click());
