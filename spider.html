@@ -2,100 +2,274 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#17223c">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ee">
 <title>Spider Solitaire · Cross Math</title>
 <style>
+:root{
+  --ink:#20283b;--muted:#5c6679;--accent:#285848;--gold:#bc8643;--paper:#f7f5ee;color-scheme:light;
+  --ease-out:cubic-bezier(.2,.75,.25,1);
+  --back-blue:repeating-linear-gradient(45deg,#ffffff1c 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,#ffffff14 0 1px,transparent 1px 6px),radial-gradient(circle at 50% 38%,#3d6fae,#1b3a66 78%);
+  --back-ruby:repeating-linear-gradient(45deg,#ffffff1f 0 1px,transparent 1px 7px),radial-gradient(circle at 50% 38%,#ad4566,#6b1f39 78%);
+  --back-gold:repeating-linear-gradient(90deg,#ffffff24 0 1px,transparent 1px 6px),radial-gradient(circle at 50% 38%,#a27840,#5a3c1b 78%);
+}
 *{box-sizing:border-box}
-body{margin:0;background:#11192b;color:#f6f2eb;font:16px system-ui,sans-serif}
-main{width:min(100% - 24px,950px);margin:24px auto 48px}
-header,.controls,.stats,.daily-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-header,.daily-head{justify-content:space-between}
-a{color:#f9d692}
-h1{font:clamp(2rem,6vw,3.6rem) Georgia,serif;margin:16px 0}
-h2{font-size:1.2rem;margin:0}
-button,select{font:inherit;color:inherit;border:1px solid #64708a;border-radius:9px;background:#263451;padding:8px 11px;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid #ffd789;outline-offset:2px}
-.primary{background:#ffd789;color:#192133;border-color:#ffd789;font-weight:700}
-.stats{font-variant-numeric:tabular-nums;margin:18px 0;color:#e0d7c4}
-.table{--felt:#1e514c;background:radial-gradient(ellipse at top,#ffffff19,transparent 65%),var(--felt);border:1px solid #ffffff35;border-radius:18px;padding:clamp(6px,2vw,18px);min-height:330px}
-.table[data-felt="ink"]{--felt:#222e59}
-.table[data-felt="plum"]{--felt:#533452}
-#board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,1vw,8px);margin-top:16px;align-items:start}
-.pile{min-width:0;display:flex;flex-direction:column;align-items:stretch}
-.card{flex:none;width:100%;aspect-ratio: .72;background:#fff5de;color:#222635;border:1px solid #596072;border-radius:clamp(3px,1vw,8px);padding:3px 1px;position:relative;text-align:left;display:grid;align-content:start;font-size:clamp(.67rem,2.25vw,1.15rem);font-weight:750;line-height:1;box-shadow:0 2px 3px #0005}
-.card + .card{margin-top:calc(-1 * min(7.25vw,68px))}
-.card[data-shown="false"] + .card{margin-top:calc(-1 * min(9.7vw,90px))}
-.card .suit{place-self:center;margin-top:17%;font-size:1.35em}
-[data-face="compact"] .suit{display:none}
-[data-face="compact"] .card{text-align:center;font-family:Georgia,serif}
-.card.red{color:#ae294b}
-.card[data-shown="false"]{background:repeating-linear-gradient(135deg,#ffffff16 0 2px,transparent 2px 6px),#244987;border-color:#b8c8e8}
-[data-back="ruby"] .card[data-shown="false"]{background:repeating-linear-gradient(45deg,#ffffff15 0 2px,transparent 2px 7px),#86345c}
-[data-back="gold"] .card[data-shown="false"]{background:repeating-linear-gradient(90deg,#ffffff25 0 2px,transparent 2px 7px),#826537}
-.card.empty{background:#101a2655;border:1px dashed #ffffff70;box-shadow:none;color:#fff;text-align:center}
-.card.mark{outline:2px solid #ffd789;outline-offset:-2px}
-.card:focus-visible{z-index:1}
-#message{min-height:2.6em;margin:12px 0 0}
-details{margin-top:14px;border:1px solid #ffffff30;border-radius:12px;padding:12px}
-summary{cursor:pointer;font-weight:700}
-.options{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
-.options label{display:grid;gap:5px}
-.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px;text-align:center}
-.calendar button{padding:8px 0}
-.calendar button[aria-pressed="true"]{background:#ffd789;color:#192133}
-.calendar small{color:#ebd6ab}
-@media(max-width:440px){main{width:calc(100% - 14px)}.card{box-shadow:none}.stats{font-size:.82rem}.controls{gap:5px}.controls button,.controls select{font-size:.84rem;padding:7px}}
+[hidden]{display:none!important}
+body{margin:0;background:#e9eee9;color:var(--ink);font:16px system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:min(100%,850px);min-height:100dvh;margin:auto;background:var(--paper);box-shadow:0 0 55px #20382b17;display:flex;flex-direction:column}
+a{color:var(--accent);font-weight:700}
+button,select{font:inherit;color:inherit;border:1px solid #b8c2b8;border-radius:12px;background:#fff;padding:10px 13px;cursor:pointer;transition:background .15s,transform .12s,box-shadow .15s}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.46;cursor:default}
+:focus-visible{outline:3px solid #ab701e;outline-offset:3px}
+.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:750;box-shadow:0 4px 14px -6px #285848aa}
+.app-head,.view-head,.controls,.stats,.daily-head,.game-tools{display:flex;align-items:center;gap:10px}
+.app-head,.view-head,.daily-head{justify-content:space-between}
+.app-head{padding:20px clamp(16px,5vw,42px);border-bottom:1px solid #213c2820}
+.app-head a{text-decoration:none}
+.app-head .suit-logo{font:26px Georgia,serif;color:var(--accent)}
+.view{padding:clamp(16px,5vw,40px)}
+.view:not([hidden]){animation:view-in .28s ease-out}
+@keyframes view-in{from{opacity:0}}
+#home{flex:1;display:grid;align-content:center;gap:24px}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1,h2,p{margin:0}
+h1{font:clamp(2.65rem,7.6vw,5rem)/.95 Georgia,serif;letter-spacing:-.05em}
+h2{font:clamp(1.5rem,4vw,2rem) Georgia,serif}
+.best-home{color:var(--muted);margin-top:12px}
+.deck-art{position:relative;flex:0 0 clamp(75px,19vw,143px);aspect-ratio:1}
+.deck-art span{position:absolute;display:grid;place-items:center;inset:5% 17%;border:2px solid #c9ac6f;border-radius:12%;font:clamp(1.8rem,8vw,4rem) Georgia,serif;box-shadow:0 10px 24px #24393138;animation:deck-float 5s ease-in-out infinite}
+.deck-art span:first-child{transform:translateX(-16%) rotate(-16deg);background:#285848;color:#eed493}
+.deck-art span:last-child{transform:translateX(17%) rotate(13deg);background:#fffaf0;color:#252c40;animation-delay:-2.5s}
+@keyframes deck-float{50%{translate:0 -5px}}
+.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.home-actions button{min-height:52px}
+.daily-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;background:#e7eddf;border:1px solid #c8d6c6;border-radius:19px;padding:16px;text-align:left}
+.daily-card strong,.daily-card small{display:block}
+.daily-card small{font-size:.9rem;color:var(--muted);margin-top:4px}
+.daily-symbol{font:2rem Georgia,serif;color:var(--accent)}
+nav{position:sticky;bottom:0;z-index:2;margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px 10px max(8px,env(safe-area-inset-bottom));border-top:1px solid #253e3229;background:#fcfaf4}
+nav button{display:grid;justify-items:center;gap:2px;padding:7px 3px;border:0;border-radius:9px;background:transparent;font-size:.86rem}
+nav button span{font:1.35rem Georgia,serif}
+nav button[aria-current=true]{background:#e0eadc;color:#214a3d;font-weight:750}
+
+/* ---------- Game table ---------- */
+#game{position:relative;padding:0;flex:1;display:flex;flex-direction:column;color:#f6efdc;min-height:100dvh;
+  --felt:#1d5d45;--felt-deep:#0b2d21;--felt-glow:#2f7f5e;--back:var(--back-blue);
+  background:radial-gradient(130% 85% at 50% -12%,var(--felt-glow),var(--felt) 46%,var(--felt-deep))}
+#game[data-felt=ink]{--felt:#23497a;--felt-deep:#0c1c36;--felt-glow:#3b6aa4}
+#game[data-felt=plum]{--felt:#6b2847;--felt-deep:#2a0c1b;--felt-glow:#913f64}
+#game[data-back=ruby]{--back:var(--back-ruby)}
+#game[data-back=gold]{--back:var(--back-gold)}
+#game::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#game::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 140px #00000059}
+#game>.view-head,#game>.stats,#game>.table{position:relative;z-index:1}
+#game .view-head{padding:12px clamp(8px,3vw,22px) 4px}
+#game .view-head h2{font-size:clamp(1.05rem,3.6vw,1.55rem);color:#fbf3dc;text-shadow:0 1px 2px #0005}
+.glass{background:#ffffff17;border:1px solid #ffffff33;color:#f8f0da;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.glass:hover:not(:disabled){background:#ffffff26}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px clamp(8px,3vw,22px) 4px;text-align:center;font-variant-numeric:tabular-nums}
+.stats small{display:block;color:#e8f1e9a6;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(.58rem,2vw,.7rem);font-weight:650}
+.stats span{display:block;font-weight:750;font-size:clamp(.85rem,3vw,1.1rem);margin-top:2px}
+.table{flex:1;padding:clamp(6px,2vw,18px)}
+.stock-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.foundation{flex:1;min-width:0;display:grid;gap:5px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#e9f0e6b8}
+#completed{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:min(100%,380px)}
+.run-slot{display:grid;place-content:center;text-align:center;min-width:0;aspect-ratio:.73;border:1px dashed #ffffff3d;border-radius:5px;background:#0000001c;color:#ffffff4a;font:bold clamp(.7rem,2.5vw,1.1rem) Georgia,serif;text-transform:none;letter-spacing:0}
+.run-slot.filled{background:linear-gradient(165deg,#fffef9,#f3e9d1);border:1px solid #0000004d;color:#1c2333;box-shadow:inset 0 0 0 1px #fff9,0 2px 5px #0005}
+.run-slot.red{color:#b3203f}
+.run-slot small{font:700 .55em system-ui,sans-serif;opacity:.7}
+.run-slot.pop{animation:slot-glow 1s ease-out}
+@keyframes slot-glow{0%{box-shadow:0 0 0 0 #ffd772,0 0 0 #ffd772}35%{box-shadow:0 0 0 3px #ffd772,0 0 24px 6px #ffd772aa}100%{box-shadow:inset 0 0 0 1px #fff9,0 2px 5px #0005}}
+#deal{display:grid;justify-items:center;gap:5px;padding:0;border:0;background:none;font-weight:700;color:#f3e9cf;font-size:.72rem;letter-spacing:.04em}
+#deal:active:not(:disabled){transform:none}
+#deal:not(:disabled):hover .stock-cards{translate:0 -3px}
+#deal:disabled .stock-cards{opacity:.55}
+.stock-cards{--h:clamp(52px,13vw,80px);position:relative;display:block;height:var(--h);width:calc(var(--h)*.73 + 24px);transition:translate .2s var(--ease-out)}
+.stock-card{position:absolute;top:0;left:var(--offset,0px);height:100%;aspect-ratio:.73;border-radius:6px;background:var(--back);border:1px solid #0000004d;box-shadow:inset 0 0 0 2px #f6ead0,0 2px 4px #0006}
+.stock-cards[data-empty=true] .stock-card{border:1.5px dashed #ffffff4d;background:#0000001c;box-shadow:none}
+.stock-cards[data-empty=true] .stock-card::after{display:none}
+
+/* ---------- Cards ---------- */
+#board{container-type:inline-size;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,.9vw,8px);margin-top:16px;align-items:start}
+.pile{min-width:0;display:flex;flex-direction:column;--up-m:clamp(-87px,-7.75cqw,-26px);--down-m:clamp(-98px,-10.35cqw,-30px)}
+.pile>.card+.card{margin-top:var(--up-m)}
+.pile>.card[data-shown=false]+.card{margin-top:var(--down-m)}
+.card{flex:none;width:100%;aspect-ratio:.73;position:relative;display:block;padding:0;margin:0;border:1px solid #00000047;border-radius:clamp(4px,1.1cqw,9px);
+  background:linear-gradient(165deg,#fffef9 0%,#fbf5e6 58%,#f2e7cd 100%);color:#1c2333;
+  box-shadow:inset 0 0 0 1px #ffffffb3,0 1px 1.5px #0000004d,0 3px 8px -2px #00000047;
+  font:700 clamp(.66rem,2.9cqw,1.25rem)/1 Georgia,'Times New Roman',serif;text-align:left;cursor:default;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:none}
+.card:active:not(:disabled){transform:none}
+.card.red{color:#b3203f}
+.idx{position:absolute;top:.3em;left:.3em;display:flex;align-items:baseline;gap:.06em;letter-spacing:-.05em;white-space:nowrap;pointer-events:none}
+.idx i{font-style:normal;font-size:.9em}
+.idx.br{top:auto;left:auto;bottom:.3em;right:.3em;rotate:180deg}
+.card[data-shown=false]{background:var(--back);border-color:#0000005c;box-shadow:inset 0 0 0 2px #f6ead0,0 1px 1.5px #00000059,0 2px 5px -2px #0006}
+.card[data-shown=false]::after,.stock-card::after,.flip-cover::after,.sample-back::after{content:'';position:absolute;inset:13%;border:1px solid #f8e3a7a0;border-radius:35% 12%;background:radial-gradient(ellipse,#f6d38f9e 0 14%,transparent 17% 30%,#f6d38f72 32% 36%,transparent 38%)}
+.flip-cover{position:absolute;inset:-1px;border-radius:inherit;background:var(--back);border:1px solid #0000005c;box-shadow:inset 0 0 0 2px #f6ead0;pointer-events:none}
+.card.empty{background:#0000001f;border:1.5px dashed #ffffff4a;box-shadow:none;display:grid;place-items:center;color:#ffffff4d;font:1.6em Georgia,serif}
+#board .card[data-playable=true]{touch-action:none;cursor:grab}
+@media(hover:hover){#board .card[data-playable=true]:hover{filter:brightness(1.04)}}
+.card.mark{box-shadow:0 0 0 2px #f4c766,0 0 14px 3px #f4c76699,0 3px 8px -2px #0006}
+.card.hint{animation:hint-pulse .9s ease-in-out 3}
+@keyframes hint-pulse{50%{box-shadow:0 0 0 3px #ffe28d,0 0 22px 7px #ffd56aa6,0 3px 8px -2px #0006}}
+.pile.drop-target>.card:last-child{box-shadow:0 0 0 2px #9df2c8,0 0 20px 4px #7ee8b480,0 3px 8px -2px #0006}
+.card.in-flight{visibility:hidden}
+.card.ghost{position:fixed;z-index:30;margin:0!important;pointer-events:none}
+.moving-run{position:fixed;z-index:40;top:0;left:0;pointer-events:none;will-change:transform}
+.moving-run .card{position:absolute;margin:0!important;box-shadow:inset 0 0 0 1px #fff9,0 16px 28px -8px #000a,0 4px 10px #0004}
+.face-art{position:absolute;inset:max(26%,1.45em) 9% 15%;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+.face-art img{display:block;width:100%;height:100%;object-fit:contain;border-radius:3px}
+.face-art.pips{display:flex;flex-direction:column;justify-content:space-evenly}
+.pips>span{display:grid;width:100%;grid-template-columns:repeat(3,1fr);text-align:center;font-size:.62em;line-height:1}
+.pips.ace>span{font-size:1.75em}
+.face-art.large-pip{font-size:2.3em}
+#message{min-height:1.6em;margin-top:14px;color:#f6eac8;font-weight:650;text-align:center;text-shadow:0 1px 2px #0007}
+.game-tools{position:sticky;bottom:0;z-index:3;justify-content:center;flex-wrap:wrap;padding:14px 12px max(14px,env(safe-area-inset-bottom));background:linear-gradient(#0000,#00000059 45%)}
+.game-tools button{min-width:92px;font-weight:650}
+
+/* ---------- Other views ---------- */
+#daily,#style,#settings{flex:1}
+.daily-banner{display:flex;align-items:center;gap:18px;margin-bottom:18px;padding:18px;border-radius:18px;background:radial-gradient(120% 140% at 0 0,#2f7f5e,#1d5d45 55%,#0f3a2b);color:#fff}
+.daily-banner span{font:2.1rem Georgia,serif;color:#f7dda0}
+.daily-banner p{color:#e1ede2;font-size:.9rem;margin-top:4px}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px;text-align:center}
+.calendar button{padding:9px 0}
+.calendar button[aria-pressed=true]{background:#285848;color:#fff;border-color:#285848}
+.calendar small{color:var(--muted)}
+#dailyProgress{margin:13px 0;color:var(--muted)}
+#playDaily{width:100%}
+.segments{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.segments button[aria-pressed=true]{background:#285848;color:#fff;border-color:#285848}
+.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.swatch{display:grid;justify-items:center;gap:9px;padding:12px;font-weight:700}
+.swatch[aria-pressed=true]{border:2px solid #285848;background:#e8f0e6}
+.sample{width:100%;min-height:86px;display:flex;justify-content:center;align-items:center;gap:6px;border-radius:9px;background:radial-gradient(#2f7f5e,#0b2d21)}
+.sample.pine{background:radial-gradient(#2f7f5e,#0b2d21)}.sample.ink{background:radial-gradient(#3b6aa4,#0c1c36)}.sample.plum{background:radial-gradient(#913f64,#2a0c1b)}
+.sample i{position:relative;display:block;width:40px;height:55px;border:1px solid #0004;border-radius:5px;background:linear-gradient(165deg,#fffef9,#f2e7cd);font:normal 700 .82rem/1 Georgia,serif;color:#1c2333;box-shadow:0 2px 5px #0005}
+.sample i.red{color:#b3203f}
+.sample-back{--back:var(--back-blue);background:var(--back)!important;box-shadow:inset 0 0 0 2px #f6ead0,0 2px 5px #0005!important}
+.sample-back.ruby{--back:var(--back-ruby)}.sample-back.gold{--back:var(--back-gold)}
+#settings label{display:flex;gap:12px;align-items:center;margin:18px 0}
+#settings input[type=checkbox]{width:20px;height:20px;accent-color:#285848}
+#settings details{margin-top:20px}
+#settings details p{margin-top:8px;line-height:1.55}
+@media(min-width:650px){#home{min-height:505px}.swatches{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){#game .view-head button{padding:8px 7px}.daily-card{gap:8px;padding:12px}.game-tools button{min-width:76px}}
+
+/* ---------- Dialogs ---------- */
+dialog{border:1px solid #e8ca88;border-radius:24px;background:#fcf6e6;color:#203b32;text-align:center;box-shadow:0 14px 60px #122d316b}
+dialog::backdrop{background:#142a28bc}
+dialog[open]{animation:dialog-in .32s cubic-bezier(.17,.77,.3,1.15) both}
+@keyframes dialog-in{from{opacity:0;transform:translateY(16px) scale(.92)}}
+#winDialog{width:min(92vw,390px);max-width:100%;overflow:hidden;padding:28px 22px}
+.win-medal{margin:0 auto 12px;width:70px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 25% 20%,#fff2ba,#e0a746);color:#244b3c;border:4px double #95692e;font:2rem Georgia,serif;animation:medal 1.2s .2s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes medal{from{transform:scale(0) rotate(-120deg)}}
+.win-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0;color:#3b5146}
+.win-stats strong{display:block;font-size:1.25rem}
+.win-actions,.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#confetti i{position:absolute;top:-16px;left:var(--x);width:var(--w,7px);height:11px;border-radius:var(--r,1px);background:var(--color);animation:win-fall var(--dur,1.6s) var(--delay) ease-in both}
+@keyframes win-fall{0%{transform:translateY(-12px) rotate(0);opacity:1}100%{transform:translate(var(--drift),380px) rotate(720deg);opacity:0}}
+#confirmDialog{width:min(92vw,360px);padding:24px 20px}
+#confirmDialog p{margin:8px 0 18px;color:#3b5146;line-height:1.45}
+#confirmDialog form{margin:0}
 </style>
 </head>
 <body>
 <main>
-<header><a href="./">← Cross Math</a><a href="#daily" id="dailyLink">Daily challenges</a></header>
-<h1>Spider Solitaire</h1>
-<div class="controls">
-<label for="difficulty">Suits</label><select id="difficulty"><option>1</option><option>2</option><option>4</option></select>
-<button id="new" class="primary">New deal</button><button id="restart">Restart</button><button id="undo">Undo</button><button id="hint">Hint</button>
-</div>
-<div class="stats"><span id="mode"></span><span id="moves"></span><span id="time"></span><span id="score"></span><span id="best"></span></div>
-<section class="table" id="table" aria-label="Solitaire table">
-<div class="controls"><button id="deal">Deal row</button><strong id="runs"></strong></div>
-<div id="board" aria-label="Ten card columns"></div>
-<p id="message" role="status"></p>
+<header class="app-head" id="appHead"><a href="./">Cross Math</a><span class="suit-logo" aria-hidden="true">♠</span></header>
+<section class="view" id="home">
+  <div class="welcome"><div><h1>Spider<br>Solitaire</h1><p class="best-home" id="best"></p></div><div class="deck-art" aria-hidden="true"><span>♣</span><span>♠</span></div></div>
+  <div class="home-actions"><button id="continue" class="primary">Continue game</button><button id="viewResult" hidden>Last result</button><button id="new">New game</button></div>
+  <button class="daily-card" data-view="daily"><span class="daily-symbol" aria-hidden="true">✦</span><span><strong>Daily challenge</strong><small id="todayLabel"></small></span><span>Open</span></button>
 </section>
-<details id="daily"><summary>Daily challenges</summary>
-<div class="daily-head"><button id="previous" aria-label="Previous month">←</button><h2 id="month"></h2><button id="next" aria-label="Next month">→</button></div>
-<div class="calendar" id="calendar"></div>
-<p id="dailyProgress"></p><button id="playDaily" class="primary">Play daily deal</button>
-</details>
-<details><summary>Customize cards and table</summary>
-<div class="options">
-<label>Table<select id="felt"><option value="pine">Pine</option><option value="ink">Ink</option><option value="plum">Plum</option></select></label>
-<label>Card face<select id="face"><option value="large">Large suit</option><option value="compact">Compact</option></select></label>
-<label>Card back<select id="back"><option value="blue">Blue lattice</option><option value="ruby">Ruby diagonal</option><option value="gold">Gold stripe</option></select></label>
-</div></details>
-<details><summary>How to play</summary>
-<p>Build eight same-suit runs from King down to Ace. Select a face-up card to move it and any descending, same-suit cards beneath it. Move them onto a card one rank higher, or into an empty column. Deal a new row when all columns contain cards.</p>
-</details>
+<section class="view" id="game" hidden>
+  <header class="view-head"><button class="glass" data-view="home">‹ Back</button><h2>Spider Solitaire</h2><button class="glass" data-view="style">Customize</button></header>
+  <div class="stats">
+    <div><small>Deal</small><span id="mode"></span></div>
+    <div><small>Time</small><span id="time"></span></div>
+    <div><small>Moves</small><span id="moves"></span></div>
+    <div><small>Score</small><span id="score"></span></div>
+  </div>
+  <div class="table" id="table" aria-label="Solitaire table">
+    <div class="stock-bar">
+      <div class="foundation"><strong id="runs"></strong><div id="completed" role="list" aria-label="Completed suits"></div></div>
+      <button id="deal"><span class="stock-cards" aria-hidden="true"></span><span id="stockLabel">Deal row</span></button>
+    </div>
+    <div id="board" aria-label="Ten card columns"></div><p id="message" role="status"></p>
+  </div>
+  <div class="game-tools" id="tools"><button class="glass" id="restart">↺ Restart</button><button class="glass" id="undo">↶ Undo</button><button class="glass" id="hint">✦ Hint</button></div>
+</section>
+<section class="view" id="daily" hidden>
+  <div class="daily-banner"><span aria-hidden="true">✦</span><div><h2>Daily challenges</h2><p>A different deal every day</p></div></div>
+  <div class="daily-head"><button id="previous" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></div>
+  <div class="calendar" id="calendar"></div><p id="dailyProgress"></p><button id="playDaily" class="primary">Play daily deal</button>
+</section>
+<section class="view" id="style" hidden>
+  <header class="view-head"><h2>Customize</h2><button id="doneStyle" class="primary">Done</button></header>
+  <div class="segments" aria-label="Customization category"><button data-category="felt">Table</button><button data-category="face">Card face</button><button data-category="back">Card back</button></div>
+  <div id="swatches" class="swatches"></div>
+</section>
+<section class="view" id="settings" hidden>
+  <header class="view-head"><h2 id="settingsTitle">Options</h2></header>
+  <label for="difficulty">Suits in a new deal <select id="difficulty"><option>1</option><option>2</option><option>4</option></select></label>
+  <label><input type="checkbox" id="autoMove"> Tap a card to move it automatically</label>
+  <label><input type="checkbox" id="soundToggle"> Sound effects</label>
+  <div class="controls"><button id="startNew" class="primary">Start deal</button><button data-view="style">Customize</button></div>
+  <details><summary>How to play</summary><p>Build eight same-suit runs from King down to Ace. Drag a face-up card and any descending, same-suit cards beneath it onto a card one rank higher, or into an empty column. Tap a card to send it to the best spot (or turn that off above to tap a card and then its destination). Deal a new row when every column has cards.</p></details>
+</section>
+<nav id="navigation" aria-label="Solitaire navigation">
+  <button data-view="home"><span aria-hidden="true">♠</span>Home</button>
+  <button data-view="daily"><span aria-hidden="true">✦</span>Daily</button>
+  <button data-view="settings"><span aria-hidden="true">⚙</span>Options</button>
+</nav>
 </main>
+<dialog id="winDialog" aria-labelledby="winTitle">
+  <div id="confetti" aria-hidden="true"></div><div class="win-medal" aria-hidden="true">♠</div>
+  <h2 id="winTitle">Deal complete</h2><p>All eight runs cleared</p>
+  <div class="win-stats"><span><strong id="winScore"></strong>Score</span><span><strong id="winMoves"></strong>Moves</span><span><strong id="winTime"></strong>Time</span></div>
+  <div class="win-actions"><button id="winHome">Home</button><button id="winNew" class="primary" autofocus>New game</button></div>
+</dialog>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">Replace this deal?</h2><p id="confirmText"></p>
+  <form method="dialog" class="confirm-actions"><button value="cancel">Keep playing</button><button value="ok" class="primary" id="confirmOk">Replace</button></form>
+</dialog>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
 const suits = ['♠', '♥', '♣', '♦'];
+const suitNames = ['spades', 'hearts', 'clubs', 'diamonds'];
 const ranks = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const rankNames = ['', 'Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King'];
 const storageKey = 'cross-math-spider-v1';
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const board = byId('board');
+const gameView = byId('game');
+
 function load() {
   try { return JSON.parse(localStorage.getItem(storageKey)) || {}; }
   catch { return {}; }
 }
 const stored = load();
-const stats = stored.stats || { best: {}, daily: {} };
-const looks = stored.looks || { felt: 'pine', face: 'large', back: 'blue' };
-const history = stored.history || [];
+const stats = stored.stats || {};
+stats.best ||= {};
+stats.daily ||= {};
+const looks = Object.assign({ felt: 'pine', face: 'large', back: 'blue', sound: true, autoMove: true }, stored.looks);
+const history = Array.isArray(stored.history) ? stored.history : [];
 let game = stored.game;
 let selected = null;
 let highlights = [];
 let notice = '';
+let busy = false;      // true while a completed run is waiting to be collected
+let lockUntil = 0;     // input pause during deals
+let motionEnd = 0;     // when the last running animation finishes
+let openingDeal = false;
+let view = 'home';
+let styleReturn = 'home';
+let category = 'felt';
+
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify({ game, history, stats, looks })); }
   catch { /* Play can continue in memory. */ }
@@ -115,7 +289,7 @@ function seeded(seed) {
 function makeGame(seed, difficulty, daily = '') {
   const random = seeded(seed);
   const stock = Array.from({ length: 104 }, (_, index) => ({
-    rank: index % 13 + 1, suit: Math.floor(index / 13) % difficulty, shown: false,
+    id: index, rank: index % 13 + 1, suit: Math.floor(index / 13) % difficulty, shown: false,
   }));
   for (let index = stock.length - 1; index > 0; index--) {
     const other = Math.floor(random() * (index + 1));
@@ -126,7 +300,27 @@ function makeGame(seed, difficulty, daily = '') {
     column.at(-1).shown = true;
     return column;
   });
-  return { seed, difficulty, daily, columns, stock, runs: 0, moves: 0, seconds: 0 };
+  return { seed, difficulty, daily, columns, stock, completed: [], runs: 0, moves: 0, seconds: 0 };
+}
+// Older saves have no card ids; give every card a stable one so animations can track it.
+function ensureIds(state) {
+  const all = [...state.columns.flat(), ...state.stock];
+  if (all.every(card => Number.isInteger(card.id))) return state;
+  const seen = {};
+  for (const card of all) {
+    const key = card.suit * 13 + card.rank - 1;
+    seen[key] = (seen[key] ?? -1) + 1;
+    card.id = key * 8 + seen[key];
+  }
+  return state;
+}
+function runSuits(saved) {
+  if (Array.isArray(saved.completed)) return saved.completed;
+  const remaining = [...saved.stock, ...saved.columns.flat()];
+  return Array.from({ length: saved.difficulty }, (_, suit) => {
+    const kings = remaining.filter(card => card.rank === 13 && card.suit === suit).length;
+    return Array(Math.max(0, 8 / saved.difficulty - kings)).fill(suit);
+  }).flat().slice(0, saved.runs);
 }
 function playable(column, index) {
   if (!column[index]?.shown) return false;
@@ -138,146 +332,847 @@ function playable(column, index) {
 function fits(card, column) {
   return !column.length || column.at(-1).rank === card.rank + 1;
 }
-function clearRuns(column) {
-  while (column.length >= 13) {
-    const start = column.length - 13;
-    if (column[start].rank !== 13 || !playable(column, start)) break;
-    column.splice(start);
-    game.runs++;
-    if (column.length) column.at(-1).shown = true;
-  }
+function fullRunStart(column) {
+  const start = column.length - 13;
+  return start >= 0 && column[start].rank === 13 && playable(column, start) ? start : -1;
 }
 function points() { return Math.max(0, 500 + game.runs * 100 - game.moves); }
+function blocked() { return busy || performance.now() < lockUntil; }
+function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+/* ---------------- Sound (synthesised, no files) ---------------- */
+const sfx = (() => {
+  let context, noise;
+  function audio() {
+    if (!looks.sound) return null;
+    try {
+      context ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (context.state === 'suspended') context.resume();
+      return context;
+    } catch { return null; }
+  }
+  function tap(at = 0, { pitch = 1, vol = .3, freq = 2200 } = {}) {
+    const a = audio();
+    if (!a) return;
+    if (!noise) {
+      const length = Math.floor(a.sampleRate * .05);
+      noise = a.createBuffer(1, length, a.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 4;
+    }
+    const source = a.createBufferSource();
+    source.buffer = noise;
+    source.playbackRate.value = pitch;
+    const filter = a.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = freq;
+    filter.Q.value = 1.1;
+    const gain = a.createGain();
+    gain.gain.value = vol;
+    source.connect(filter).connect(gain).connect(a.destination);
+    source.start(a.currentTime + Math.max(0, at) / 1000);
+  }
+  function tones(notes, at = 0, step = .085, vol = .08, type = 'triangle') {
+    const a = audio();
+    if (!a) return;
+    notes.forEach((hz, i) => {
+      const t = a.currentTime + Math.max(0, at) / 1000 + i * step;
+      const osc = a.createOscillator();
+      osc.type = type;
+      osc.frequency.value = hz;
+      const gain = a.createGain();
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(vol, t + .015);
+      gain.gain.exponentialRampToValueAtTime(.0001, t + .55);
+      osc.connect(gain).connect(a.destination);
+      osc.start(t);
+      osc.stop(t + .6);
+    });
+  }
+  return {
+    card: at => tap(at, { vol: .28 }),
+    flip: at => tap(at, { pitch: 1.35, freq: 3300, vol: .16 }),
+    pick: () => tap(0, { pitch: .85, freq: 1500, vol: .15 }),
+    bump: () => tones([196, 147], 0, .07, .06, 'sine'),
+    run: at => tones([523.25, 659.25, 783.99, 1046.5], at, .075, .07),
+    win: at => tones([523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98], at, .11, .08),
+  };
+})();
+
+/* ---------------- Animation engine ----------------
+   Every action works the same way: snapshot() records where each card is,
+   the game state changes, render() redraws, and transition() makes each
+   card travel from its old place to its new one (FLIP). */
+function track(ms) { motionEnd = Math.max(motionEnd, performance.now() + ms); }
+function center(rect) { return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; }
+function stockRect() {
+  const stock = byId('deal').querySelector('.stock-cards');
+  return (stock.lastElementChild || stock).getBoundingClientRect();
+}
+function snapshot() {
+  const cards = new Map();
+  let font = '', radius = '';
+  for (const el of board.querySelectorAll('.card[data-id]')) {
+    cards.set(el.dataset.id, { el, rect: el.getBoundingClientRect(), shown: el.dataset.shown === 'true' });
+    if (!font) {
+      const style = getComputedStyle(el);
+      font = style.fontSize;
+      radius = style.borderTopLeftRadius;
+    }
+  }
+  return {
+    cards, font, radius,
+    stock: stockRect(),
+    slots: [...byId('completed').children].map(slot => slot.getBoundingClientRect()),
+    runs: game.runs,
+    stockIds: new Set(game.stock.map(card => String(card.id))),
+  };
+}
+function addCover(el, delay, duration, hide) {
+  const cover = document.createElement('span');
+  cover.className = 'flip-cover';
+  el.append(cover);
+  const [a, b] = hide ? [1, 0] : [0, 1];
+  const animation = cover.animate([
+    { opacity: a }, { opacity: a, offset: .5 }, { opacity: b, offset: .5 }, { opacity: b },
+  ], { delay, duration, fill: 'both' });
+  if (hide) animation.finished.then(() => cover.remove(), () => cover.remove());
+}
+function flyCard(el, from, to, { delay = 0, duration = 300, flip = false }) {
+  const start = center(from), end = center(to);
+  const dx = start.x - end.x, dy = start.y - end.y;
+  const sx = from.width / to.width, sy = from.height / to.height;
+  const easing = 'cubic-bezier(.2,.75,.25,1)';
+  el.style.zIndex = 40;
+  const animations = [el.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' }],
+    { delay, duration, easing, fill: 'backwards' })];
+  if (flip) {
+    animations.push(el.animate([
+      { scale: sx + ' ' + sy }, { scale: '0 ' + (sy + 1) / 2 * 1.06, offset: .5 }, { scale: '1 1' },
+    ], { delay, duration, easing: 'ease-in-out', fill: 'backwards' }));
+    addCover(el, delay, duration, true);
+  } else if (Math.abs(sx - 1) > .01 || Math.abs(sy - 1) > .01) {
+    animations.push(el.animate([{ scale: sx + ' ' + sy }, { scale: '1 1' }], { delay, duration, easing, fill: 'backwards' }));
+  }
+  Promise.all(animations.map(a => a.finished)).then(() => { el.style.zIndex = ''; }, () => {});
+  track(delay + duration);
+}
+function flipInPlace(el, delay, duration = 300) {
+  el.animate([{ scale: '1 1' }, { scale: '0 1.06', offset: .5 }, { scale: '1 1' }],
+    { delay, duration, easing: 'ease-in-out', fill: 'backwards' });
+  addCover(el, delay, duration, true);
+  sfx.flip(delay + duration / 2);
+  track(delay + duration);
+}
+function ghostOf(old, snap) {
+  const ghost = old.el.cloneNode(true);
+  ghost.classList.remove('mark', 'hint', 'in-flight');
+  ghost.classList.add('ghost');
+  ghost.removeAttribute('data-id');
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.tabIndex = -1;
+  ghost.querySelectorAll('.flip-cover').forEach(cover => cover.remove());
+  Object.assign(ghost.style, {
+    left: old.rect.left + 'px', top: old.rect.top + 'px',
+    width: old.rect.width + 'px', height: old.rect.height + 'px',
+    fontSize: snap.font, borderRadius: snap.radius, zIndex: '', translate: '', scale: '',
+  });
+  gameView.append(ghost);
+  return ghost;
+}
+function transition(snap, opts = {}) {
+  if (!snap) return;
+  if (motion.matches) {
+    if (opts.sound) sfx.card(0);
+    if (opts.collected?.length) sfx.run(0);
+    return;
+  }
+  const duration = opts.duration ?? 300;
+  const stagger = opts.stagger ?? 18;
+  const present = new Set();
+  const lands = [];
+  let order = 0;
+  for (const el of board.querySelectorAll('.card[data-id]')) {
+    const id = el.dataset.id;
+    present.add(id);
+    const old = snap.cards.get(id);
+    const rect = el.getBoundingClientRect();
+    const shown = el.dataset.shown === 'true';
+    const fromStock = !old && snap.stockIds.has(id);
+    const from = old ? old.rect : fromStock ? snap.stock : (snap.slots[Math.max(0, snap.runs - 1)] || snap.stock);
+    const a = center(from), b = center(rect);
+    const moved = Math.abs(a.x - b.x) > 1 || Math.abs(a.y - b.y) > 1 || Math.abs(from.width - rect.width) > 1;
+    const flip = shown && (old ? !old.shown : fromStock);
+    if (!moved) {
+      if (flip) flipInPlace(el, opts.flipDelay ?? duration * .55);
+      continue;
+    }
+    const delay = opts.delayFor ? opts.delayFor(el) : order++ * stagger;
+    flyCard(el, from, rect, { delay, duration, flip });
+    lands.push(delay + duration);
+  }
+  // Cards that left the board: completed runs fly to their slot, undone deals return to the stock.
+  const runs = opts.collected || [];
+  const runGhosts = runs.map(() => []);
+  let back = 0;
+  const leaving = [...snap.cards].filter(([id]) => !present.has(id));
+  for (const [id, old] of leaving.reverse()) {
+    const runIndex = runs.findIndex(run => run.ids.some(card => String(card) === id));
+    if (runIndex >= 0) {
+      const run = runs[runIndex];
+      const position = run.ids.findIndex(card => String(card) === id);
+      const slot = byId('completed').children[run.slot];
+      if (!slot) continue;
+      const target = slot.getBoundingClientRect();
+      const ghost = ghostOf(old, snap);
+      ghost.style.zIndex = 30 + (run.ids.length - position);
+      const delay = 80 + runIndex * 320 + (run.ids.length - 1 - position) * 30;
+      const start = center(old.rect), end = center(target);
+      const dx = end.x - start.x, dy = end.y - start.y;
+      ghost.animate([
+        { translate: '0px 0px', scale: '1 1' },
+        { translate: dx * .3 + 'px ' + (dy * .3 - 34) + 'px', scale: '1.07 1.07', offset: .35 },
+        { translate: dx + 'px ' + dy + 'px', scale: target.width / old.rect.width + ' ' + target.height / old.rect.height },
+      ], { delay, duration: 430, easing: 'cubic-bezier(.35,.1,.25,1)', fill: 'both' });
+      runGhosts[runIndex].push(ghost);
+      track(delay + 430);
+    } else if (game.stock.some(card => String(card.id) === id)) {
+      const target = stockRect();
+      const ghost = ghostOf(old, snap);
+      const delay = back++ * 28;
+      const start = center(old.rect), end = center(target);
+      ghost.animate([
+        { translate: '0px 0px', scale: '1 1' },
+        { scale: '0 ' + (1 + target.height / old.rect.height) / 2, offset: .5 },
+        { translate: (end.x - start.x) + 'px ' + (end.y - start.y) + 'px', scale: target.width / old.rect.width + ' ' + target.height / old.rect.height },
+      ], { delay, duration: 300, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' });
+      addCover(ghost, delay, 300, false);
+      setTimeout(() => ghost.remove(), delay + 320);
+      track(delay + 300);
+    }
+  }
+  runs.forEach((run, runIndex) => {
+    const slot = byId('completed').children[run.slot];
+    const land = 80 + runIndex * 320 + (run.ids.length - 1) * 30 + 430;
+    if (slot) {
+      slot.animate([{ opacity: 0, scale: '1.25' }, { opacity: 1, scale: '1' }],
+        { delay: land - 40, duration: 260, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'backwards' });
+      setTimeout(() => slot.classList.add('pop'), land - 40);
+    }
+    setTimeout(() => runGhosts[runIndex].forEach(ghost => ghost.remove()), land + 30);
+    sfx.run(land - 60);
+  });
+  if (opts.sound === 'deal') lands.forEach(time => sfx.card(time - 30));
+  else if (opts.sound === 'move' && lands.length) sfx.card(Math.max(...lands) - 40);
+}
+
+/* ---------------- Turn flow ---------------- */
 function beginMove() {
   history.push(structuredClone(game));
+  if (history.length > 500) history.shift();
   game.moves++;
   selected = null;
   highlights = [];
   notice = '';
 }
-function finishMove(focusColumn) {
-  if (game.runs === 8) {
-    stats.best[game.difficulty] = Math.max(points(), stats.best[game.difficulty] || 0);
-    if (game.daily) stats.daily[game.daily] = true;
-    notice = 'You won! All eight runs are complete.';
-    renderCalendar();
-  }
-  save();
-  render(focusColumn);
+function clearRuns() {
+  const collected = [];
+  game.columns.forEach(column => {
+    for (let start = fullRunStart(column); start >= 0; start = fullRunStart(column)) {
+      collected.push({ slot: game.runs, ids: column.slice(start).map(card => card.id) });
+      game.completed.push(column[start].suit);
+      column.splice(start);
+      game.runs++;
+      if (column.length) column.at(-1).shown = true;
+    }
+  });
+  return collected;
 }
-function move(from, index, to) {
+// Let the cards land, then sweep any finished K→A run to the foundation.
+function resolveRuns(focusColumn) {
+  if (!game.columns.some(column => fullRunStart(column) >= 0)) return finishTurn();
+  const current = game;
+  busy = true;
+  const pause = motion.matches ? 0 : Math.max(0, motionEnd - performance.now()) + 60;
+  setTimeout(() => {
+    busy = false;
+    if (current !== game) return;
+    const snap = snapshot();
+    const collected = clearRuns();
+    save();
+    render(focusColumn);
+    transition(snap, { collected, flipDelay: 380 });
+    finishTurn();
+  }, pause);
+}
+// Records the result of a won deal. Safe to call more than once.
+function recordWin() {
+  if (game.runs !== 8) return;
+  stats.best[game.difficulty] = Math.max(points(), stats.best[game.difficulty] || 0);
+  if (game.daily) stats.daily[game.daily] = true;
+  save();
+}
+function finishTurn() {
+  if (game.runs !== 8) return;
+  recordWin();
+  notice = 'You won! All eight runs are complete.';
+  renderStats();
+  renderNotice();
+  renderCalendar();
+  byId('hint').disabled = true;
+  queueVictory();
+}
+function move(from, index, to, snap) {
+  if (busy) return false;
   const source = game.columns[from], target = game.columns[to];
   if (from === to || !playable(source, index) || !fits(source[index], target)) return false;
+  snap ||= snapshot();
   beginMove();
   target.push(...source.splice(index));
   if (source.length) source.at(-1).shown = true;
-  clearRuns(target);
-  finishMove(to);
+  save();
+  render(to);
+  transition(snap, { sound: 'move', duration: 280, stagger: 16 });
+  resolveRuns(to);
   return true;
 }
-function choose(column, index) {
-  if (selected && move(selected.column, selected.index, column)) return;
-  const pile = game.columns[column];
-  if (selected?.column === column && selected.index === index) {
-    selected = null;
-    notice = '';
-  } else if (playable(pile, index)) {
-    selected = { column, index };
-    notice = 'Choose a destination column.';
-  } else {
-    notice = selected ? 'That run does not fit there.' : 'Choose a face-up card in a descending run.';
-  }
-  highlights = [];
-  render(undefined, [column, index]);
-}
 function deal() {
-  if (!game.stock.length || game.columns.some(column => !column.length)) return;
+  if (blocked() || !game.stock.length || game.columns.some(column => !column.length)) return;
+  const snap = snapshot();
   beginMove();
   for (const column of game.columns) {
     const card = game.stock.pop();
     card.shown = true;
     column.push(card);
-    clearRuns(column);
   }
-  finishMove();
-}
-function hint() {
-  const possible = [];
-  game.columns.forEach((source, from) => source.forEach((card, index) => {
-    if (!playable(source, index)) return;
-    game.columns.forEach((target, to) => {
-      if (from === to || !fits(card, target) || (!target.length && index === 0)) return;
-      possible.push({ from, index, to, priority: target.at(-1)?.suit === card.suit ? 0 : target.length ? 1 : 2 });
-    });
-  }));
-  possible.sort((a, b) => a.priority - b.priority);
-  const first = possible[0];
-  selected = null;
-  highlights = first ? [[first.from, first.index], [first.to, Math.max(0, game.columns[first.to].length - 1)]] : [];
-  notice = first ? 'Try moving column ' + (first.from + 1) + ' to column ' + (first.to + 1) + '.'
-    : !byId('deal').disabled ? 'Try dealing a new row.' : 'No move found. Try Undo or Restart.';
-  render();
-}
-function start(next) {
-  game = next;
-  history.length = 0;
-  selected = null;
-  highlights = [];
-  notice = '';
   save();
   render();
+  transition(snap, { stagger: 48, duration: 340, sound: 'deal' });
+  lockUntil = motionEnd - 250;
+  resolveRuns();
 }
+function bestTarget(from, index) {
+  const card = game.columns[from][index];
+  let best = -1, score = -1;
+  game.columns.forEach((target, to) => {
+    if (to === from || !fits(card, target)) return;
+    const value = !target.length ? (index === 0 ? -1 : 1) : target.at(-1).suit === card.suit ? 4 : 2;
+    if (value > score) { score = value; best = to; }
+  });
+  return best;
+}
+function reject(column, index) {
+  sfx.bump();
+  if (motion.matches) return;
+  const pile = board.children[column];
+  if (!pile) return;
+  [...pile.children].slice(index).forEach(el => el.animate([
+    { translate: '0 0' }, { translate: '-6px 0' }, { translate: '5px 0' }, { translate: '-3px 0' }, { translate: '0 0' },
+  ], { duration: 300, easing: 'ease-out' }));
+}
+
+/* ---------------- Tap / click ---------------- */
+let ignoreClick = false;
+function choose(column, index) {
+  if (ignoreClick || blocked()) return;
+  highlights = [];
+  const pile = game.columns[column];
+  if (selected) {
+    const from = selected;
+    selected = null;
+    if (from.column === column) {
+      if (from.index !== index && playable(pile, index)) {
+        selected = { column, index };
+        notice = 'Choose a destination column.';
+      } else notice = '';
+      return paintSelection();
+    }
+    if (move(from.column, from.index, column)) return;
+    notice = 'That run does not fit there.';
+    reject(from.column, from.index);
+    return paintSelection();
+  }
+  if (!pile.length) return;
+  if (!playable(pile, index)) {
+    notice = 'Choose a face-up card in a descending run.';
+    reject(column, index);
+    return paintSelection();
+  }
+  if (looks.autoMove) {
+    const to = bestTarget(column, index);
+    if (to >= 0 && move(column, index, to)) return;
+    notice = 'That run has nowhere to go yet.';
+    reject(column, index);
+    return paintSelection();
+  }
+  selected = { column, index };
+  notice = 'Choose a destination column.';
+  sfx.pick();
+  paintSelection();
+}
+function paintSelection() {
+  [...board.children].forEach((pile, col) => [...pile.children].forEach((card, index) => {
+    const marked = selected?.column === col && index >= selected.index;
+    card.classList.toggle('mark', marked);
+    card.classList.toggle('hint', highlights.some(([c, i]) => c === col && i === index));
+    card.setAttribute('aria-pressed', marked);
+  }));
+  renderNotice();
+}
+function hint() {
+  if (blocked()) return;
+  const options = [];
+  game.columns.forEach((source, from) => source.forEach((card, index) => {
+    if (!playable(source, index)) return;
+    const parent = source[index - 1];
+    const onRank = parent?.shown && parent.rank === card.rank + 1;
+    if (onRank && parent.suit === card.suit) return;
+    game.columns.forEach((target, to) => {
+      if (to === from || !fits(card, target) || (!target.length && index === 0)) return;
+      const same = target.at(-1)?.suit === card.suit;
+      if (onRank && !same) return;
+      let score = same ? 6 : target.length ? 3 : 1;
+      if (parent && !parent.shown) score += 3;
+      if (index === 0) score += 2;
+      options.push({ from, index, to, score });
+    });
+  }));
+  options.sort((a, b) => b.score - a.score);
+  const first = options[0];
+  selected = null;
+  board.querySelectorAll('.hint').forEach(el => el.classList.remove('hint'));
+  void board.offsetWidth;
+  if (first) {
+    const source = game.columns[first.from], target = game.columns[first.to];
+    highlights = source.slice(first.index).map((_, offset) => [first.from, first.index + offset]);
+    highlights.push([first.to, Math.max(0, target.length - 1)]);
+    const card = source[first.index];
+    notice = 'Move the ' + ranks[card.rank] + suits[card.suit] + (target.length
+      ? ' onto the ' + ranks[target.at(-1).rank] + suits[target.at(-1).suit] + '.' : ' to the empty column.');
+  } else {
+    highlights = [];
+    notice = !byId('deal').disabled ? 'No moves left on the table. Deal a new row.' : 'No move found. Try Undo or Restart.';
+    if (!byId('deal').disabled && !motion.matches) {
+      byId('deal').querySelector('.stock-cards').animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }],
+        { duration: 450, iterations: 2, easing: 'ease-in-out' });
+    }
+  }
+  paintSelection();
+}
+
+/* ---------------- Drag ---------------- */
+let drag = null;
+function liftRun(column, index, event) {
+  const cards = [...board.children[column].children].slice(index);
+  for (const card of cards) card.getAnimations({ subtree: true }).forEach(a => a.finish());
+  const origin = cards[0].getBoundingClientRect();
+  const style = getComputedStyle(cards[0]);
+  const layer = document.createElement('div');
+  layer.className = 'moving-run';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.inert = true;
+  Object.assign(layer.style, {
+    left: origin.left + 'px', top: origin.top + 'px',
+    transformOrigin: (event.clientX - origin.left) + 'px ' + (event.clientY - origin.top) + 'px',
+  });
+  for (const card of cards) {
+    const bounds = card.getBoundingClientRect();
+    const clone = card.cloneNode(true);
+    clone.classList.remove('mark', 'hint');
+    clone.querySelectorAll('.flip-cover').forEach(cover => cover.remove());
+    Object.assign(clone.style, {
+      top: bounds.top - origin.top + 'px', left: bounds.left - origin.left + 'px',
+      width: bounds.width + 'px', height: bounds.height + 'px',
+      fontSize: style.fontSize, borderRadius: style.borderTopLeftRadius, zIndex: '',
+    });
+    layer.append(clone);
+    card.classList.add('in-flight');
+  }
+  gameView.append(layer);
+  const lift = motion.matches ? null : layer.animate([{ scale: '1' }, { scale: '1.05' }], { duration: 140, easing: 'ease-out', fill: 'forwards' });
+  sfx.pick();
+  return { layer, cards, lift, x: 0, y: 0, tilt: 0 };
+}
+function paintDrag(run) {
+  run.layer.style.transform = 'translate3d(' + run.x + 'px,' + run.y + 'px,0) rotate(' + run.tilt.toFixed(2) + 'deg)';
+}
+function dragFrame() {
+  if (!drag?.run) return;
+  drag.run.tilt *= .84;
+  paintDrag(drag.run);
+  requestAnimationFrame(dragFrame);
+}
+function dropColumn(event) {
+  const piles = [...board.children];
+  if (event.clientY < board.getBoundingClientRect().top - 70) return;
+  const lead = drag.run.layer.firstElementChild.getBoundingClientRect();
+  const hits = [lead.left + lead.width / 2, event.clientX]
+    .map(x => piles.findIndex(pile => {
+      const r = pile.getBoundingClientRect();
+      return x >= r.left - 5 && x <= r.right + 5;
+    }))
+    .filter(column => column >= 0 && column !== drag.column);
+  const card = game.columns[drag.column][drag.index];
+  return hits.find(column => fits(card, game.columns[column])) ?? hits[0];
+}
+function dropSnapshot(run) {
+  run.lift?.cancel();
+  run.tilt = 0;
+  paintDrag(run);
+  const snap = snapshot();
+  for (const clone of run.layer.children) {
+    const entry = snap.cards.get(clone.dataset.id);
+    if (entry) entry.rect = clone.getBoundingClientRect();
+  }
+  run.layer.remove();
+  return snap;
+}
+board.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || blocked()) return;
+  const card = event.target.closest('.card[data-id]');
+  if (!card) return;
+  const column = Number(card.parentElement.dataset.column);
+  const index = Number(card.dataset.index);
+  if (!playable(game.columns[column], index)) return;
+  drag = { id: event.pointerId, column, index, x: event.clientX, y: event.clientY, lastX: event.clientX };
+});
+window.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const x = event.clientX - drag.x, y = event.clientY - drag.y;
+  if (!drag.run) {
+    if (Math.hypot(x, y) < 6) return;
+    if (blocked()) { drag = null; return; }
+    selected = null;
+    highlights = [];
+    paintSelection();
+    drag.run = liftRun(drag.column, drag.index, event);
+    try { board.setPointerCapture(event.pointerId); } catch {}
+    if (!motion.matches) requestAnimationFrame(dragFrame);
+  }
+  const run = drag.run;
+  run.x = x;
+  run.y = y;
+  if (!motion.matches) run.tilt = Math.max(-8, Math.min(8, run.tilt + (event.clientX - drag.lastX) * .3));
+  drag.lastX = event.clientX;
+  paintDrag(run);
+  const target = dropColumn(event);
+  const valid = target !== undefined && fits(game.columns[drag.column][drag.index], game.columns[target]);
+  for (const pile of board.children) pile.classList.toggle('drop-target', valid && Number(pile.dataset.column) === target);
+});
+function endDrag(event) {
+  if (drag?.id !== event.pointerId) return;
+  const current = drag;
+  const target = current.run && event.type === 'pointerup' ? dropColumn(event) : undefined;
+  drag = null;
+  if (!current.run) return;
+  ignoreClick = true;
+  setTimeout(() => { ignoreClick = false; }, 0);
+  for (const pile of board.children) pile.classList.remove('drop-target');
+  const snap = dropSnapshot(current.run);
+  if (target !== undefined && move(current.column, current.index, target, snap)) return;
+  render();
+  transition(snap, { duration: 260, stagger: 10 });
+  if (target !== undefined) sfx.bump();
+}
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+
+/* ---------------- Card faces ---------------- */
+const courtCache = new Map();
+function royalPortrait(rank, suit) {
+  const key = rank + ':' + suit;
+  if (courtCache.has(key)) return courtCache.get(key);
+  const canvas = document.createElement('canvas');
+  canvas.width = 120;
+  canvas.height = 152;
+  const ink = canvas.getContext('2d');
+  const red = suit % 2;
+  const robe = red ? '#962b46' : '#284967';
+  const gold = '#e5b958';
+  const path = (shape, fill, stroke = '#242336') => {
+    const line = new Path2D(shape);
+    ink.fillStyle = fill;
+    ink.fill(line);
+    if (stroke) {
+      ink.strokeStyle = stroke;
+      ink.lineWidth = 2;
+      ink.stroke(line);
+    }
+  };
+  const glow = ink.createLinearGradient(0, 0, 0, 152);
+  glow.addColorStop(0, red ? '#fbe8e2' : '#e6f1ee');
+  glow.addColorStop(1, red ? '#f0cfc7' : '#cfe1dc');
+  ink.fillStyle = glow;
+  ink.fillRect(0, 0, 120, 152);
+  for (const turn of [false, true]) {
+    ink.save();
+    if (turn) { ink.translate(120, 152); ink.rotate(Math.PI); }
+    path('M5 75 Q20 52 46 56 L74 56 Q101 54 115 76 L96 85 L23 85 Z', robe);
+    path('M31 62 L54 84 L72 84 L53 56 Z', gold);
+    path('M77 61 L85 53 L102 78 L94 84 Z', '#f3e8cb');
+    path('M41 32 Q37 15 58 15 Q83 16 80 40 L84 59 L72 62 L49 61 L38 55 Z', '#382823');
+    path('M49 33 Q59 38 73 31 L74 49 Q70 61 61 61 Q51 58 48 48 Z', '#eeb88b');
+    if (rank === 13) path('M48 49 L55 50 L61 55 L68 50 L74 48 L72 62 L62 67 L53 63 Z', '#442c2c');
+    path('M52 41 L57 40 L55 43 Z M65 40 L70 41 L67 43 Z', '#282635', null);
+    path('M58 48 L64 48 L63 50 L58 50 Z', '#b15e56', null);
+    if (rank === 11) {
+      path('M36 30 Q40 8 70 12 L85 23 L76 32 Q57 25 36 30 Z', robe);
+      path('M67 17 Q81 0 93 5 Q86 18 73 25 Z', gold);
+    } else {
+      path(rank === 12 ? 'M39 28 L36 15 L48 21 L59 7 L70 21 L83 15 L81 28 Z'
+        : 'M38 29 L36 10 L49 18 L59 7 L70 18 L84 10 L82 29 Z', gold);
+      path('M55 21 L60 15 L65 21 L60 26 Z', robe);
+    }
+    ink.fillStyle = robe;
+    ink.font = 'bold 20px Georgia';
+    ink.fillText(suits[suit], 9, 27);
+    ink.restore();
+  }
+  ink.strokeStyle = '#ae8249';
+  ink.lineWidth = 3;
+  ink.strokeRect(2, 2, 116, 148);
+  const image = canvas.toDataURL();
+  courtCache.set(key, image);
+  return image;
+}
+const pipRows = {
+  1: ['010'], 2: ['010', '010'], 3: ['010', '010', '010'], 4: ['101', '101'],
+  5: ['101', '010', '101'], 6: ['101', '101', '101'], 7: ['101', '010', '101', '101'],
+  8: ['101', '010', '101', '010', '101'], 9: ['101', '101', '010', '101', '101'],
+  10: ['101', '111', '111', '101'],
+};
+function faceArtwork(rank, suit, compact) {
+  const art = document.createElement('span');
+  art.className = 'face-art';
+  art.setAttribute('aria-hidden', 'true');
+  if (!compact && rank >= 11) {
+    const image = document.createElement('img');
+    image.alt = '';
+    image.draggable = false;
+    image.src = royalPortrait(rank, suit);
+    art.append(image);
+  } else if (!compact) {
+    art.classList.add('pips');
+    art.classList.toggle('ace', rank === 1);
+    for (const row of pipRows[rank]) {
+      const line = document.createElement('span');
+      for (const pip of row) {
+        const mark = document.createElement('span');
+        mark.textContent = pip === '1' ? suits[suit] : '';
+        line.append(mark);
+      }
+      art.append(line);
+    }
+  } else {
+    art.classList.add('large-pip');
+    art.textContent = suits[suit];
+  }
+  return art;
+}
+function cornerIndex(card, extra = '') {
+  const idx = document.createElement('span');
+  idx.className = 'idx' + extra;
+  idx.setAttribute('aria-hidden', 'true');
+  const suit = document.createElement('i');
+  suit.textContent = suits[card.suit];
+  idx.append(ranks[card.rank], suit);
+  return idx;
+}
+function cardFace(card, compact = looks.face === 'compact') {
+  return [cornerIndex(card), faceArtwork(card.rank, card.suit, compact), cornerIndex(card, ' br')];
+}
+
+/* ---------------- Rendering ---------------- */
 function renderStats() {
-  byId('mode').textContent = game.daily ? 'Daily · ' + game.daily : game.difficulty + (game.difficulty === 1 ? ' suit' : ' suits');
-  byId('moves').textContent = game.moves + ' moves';
+  byId('mode').textContent = game.daily ? 'Daily' : game.difficulty + (game.difficulty === 1 ? ' suit' : ' suits');
+  byId('moves').textContent = game.moves;
   byId('time').textContent = Math.floor(game.seconds / 60) + ':' + String(game.seconds % 60).padStart(2, '0');
-  byId('score').textContent = points() + ' points';
-  byId('best').textContent = 'Best win: ' + (stats.best[game.difficulty] ?? '—');
+  byId('score').textContent = points();
+  byId('continue').hidden = game.runs === 8;
+  byId('viewResult').hidden = game.runs !== 8;
+  byId('new').classList.toggle('primary', game.runs === 8);
+  byId('best').textContent = 'Best score: ' + (Math.max(0, ...Object.values(stats.best)) || '—');
 }
-function render(focusColumn, focusCard) {
+function renderNotice() {
+  byId('message').textContent = notice || (game.stock.length && game.columns.some(column => !column.length)
+    ? 'Fill the empty columns to deal the next row.' : '');
+}
+function render(focusColumn) {
   renderStats();
-  byId('runs').textContent = game.runs + '/8 runs';
-  byId('message').textContent = notice;
-  byId('deal').textContent = 'Deal row (' + game.stock.length / 10 + ')';
+  byId('runs').textContent = game.runs + ' of 8 runs';
+  renderNotice();
+  const rows = game.stock.length / 10;
+  const stock = byId('deal').querySelector('.stock-cards');
+  stock.dataset.empty = !rows;
+  stock.replaceChildren(...Array.from({ length: rows || 1 }, (_, index) => {
+    const card = document.createElement('span');
+    card.className = 'stock-card';
+    card.style.setProperty('--offset', index * 6 + 'px');
+    return card;
+  }));
+  byId('stockLabel').textContent = rows ? 'Deal · ' + rows + ' left' : 'Stock empty';
+  byId('deal').title = rows && game.columns.some(column => !column.length) ? 'Fill empty columns before dealing' : '';
+  byId('completed').replaceChildren(...Array.from({ length: 8 }, (_, index) => {
+    const suit = game.completed[index];
+    const slot = document.createElement('div');
+    slot.className = 'run-slot';
+    slot.setAttribute('role', 'listitem');
+    if (suit === undefined) {
+      slot.textContent = '·';
+      slot.setAttribute('aria-label', 'Empty completed run slot');
+    } else {
+      slot.classList.add('filled');
+      if (suit % 2) slot.classList.add('red');
+      slot.textContent = 'K' + suits[suit];
+      const range = document.createElement('small');
+      range.textContent = 'K–A';
+      slot.append(range);
+      slot.setAttribute('aria-label', 'Completed ' + suitNames[suit] + ' run');
+    }
+    return slot;
+  }));
   byId('deal').disabled = !game.stock.length || game.columns.some(column => !column.length);
   byId('undo').disabled = !history.length;
   byId('hint').disabled = game.runs === 8;
-  const columns = game.columns.map((column, position) => {
+  const piles = game.columns.map((column, position) => {
     const pile = document.createElement('div');
     pile.className = 'pile';
+    pile.dataset.column = position;
     const cards = column.length ? column : [null];
     for (const [index, card] of cards.entries()) {
       const button = document.createElement('button');
+      button.type = 'button';
       button.className = 'card';
-      button.dataset.shown = Boolean(!card || card.shown);
+      button.dataset.index = index;
+      if (card) {
+        button.dataset.id = card.id;
+        button.dataset.shown = card.shown;
+        button.dataset.playable = playable(column, index);
+      } else {
+        button.dataset.shown = 'true';
+        button.classList.add('empty');
+        button.textContent = '＋';
+      }
       const marked = selected?.column === position && index >= selected.index;
-      if (marked || highlights.some(([col, row]) => col === position && row === index)) button.classList.add('mark');
+      if (marked) button.classList.add('mark');
+      if (highlights.some(([col, row]) => col === position && row === index)) button.classList.add('hint');
       button.setAttribute('aria-pressed', marked);
-      const name = !card ? 'Empty' : card.shown ? ranks[card.rank] + suits[card.suit] : 'Face down';
+      const name = !card ? 'Empty column' : card.shown ? rankNames[card.rank] + ' of ' + suitNames[card.suit] : 'Face-down card';
       button.setAttribute('aria-label', name + ', column ' + (position + 1));
       if (card?.shown) {
-        button.textContent = name;
-        const suit = document.createElement('span');
-        suit.className = 'suit';
-        suit.setAttribute('aria-hidden', 'true');
-        suit.textContent = suits[card.suit];
-        button.append(suit);
+        button.append(...cardFace(card));
         if (card.suit % 2) button.classList.add('red');
       } else if (card) {
         button.tabIndex = -1;
-      } else {
-        button.classList.add('empty');
-        button.textContent = '＋';
       }
       button.addEventListener('click', () => choose(position, index));
       pile.append(button);
     }
     return pile;
   });
-  byId('board').replaceChildren(...columns);
-  if (focusCard) columns[focusCard[0]].children[focusCard[1]]?.focus();
-  else if (focusColumn !== undefined) columns[focusColumn].lastChild?.focus();
+  board.replaceChildren(...piles);
+  fitColumns();
+  if (focusColumn !== undefined) piles[focusColumn].lastChild?.focus({ preventScroll: true });
 }
+// Squeeze tall columns so the whole board stays on screen.
+function fitColumns() {
+  if (view !== 'game') return;
+  const sample = board.querySelector('.card');
+  const h = sample?.offsetHeight;
+  if (!h) return;
+  const cq = board.clientWidth / 100;
+  const up = h + Math.max(-87, Math.min(-7.75 * cq, -26));
+  const down = h + Math.max(-98, Math.min(-10.35 * cq, -30));
+  const top = board.getBoundingClientRect().top + scrollY;
+  const room = Math.max(h * 2.4, innerHeight - top - byId('tools').offsetHeight - 44);
+  for (const pile of board.children) {
+    const cards = game.columns[Number(pile.dataset.column)];
+    let nu = 0, nd = 0;
+    for (let i = 1; i < cards.length; i++) cards[i - 1].shown ? nu++ : nd++;
+    let u = up, d = down;
+    if (h + nu * u + nd * d > room) {
+      if (nu) u = Math.max(h * .24, Math.min(up, (room - h - nd * d) / nu));
+      if (nd && h + nu * u + nd * d > room) d = Math.max(h * .09, Math.min(down, (room - h - nu * u) / nd));
+    }
+    if (u < up - .5) pile.style.setProperty('--up-m', (u - h) + 'px'); else pile.style.removeProperty('--up-m');
+    if (d < down - .5) pile.style.setProperty('--down-m', (d - h) + 'px'); else pile.style.removeProperty('--down-m');
+  }
+}
+addEventListener('resize', () => requestAnimationFrame(fitColumns));
+
+function animateOpening() {
+  if (!openingDeal || view !== 'game') return;
+  openingDeal = false;
+  if (motion.matches) return;
+  const ids = new Set(game.columns.flat().map(card => String(card.id)));
+  transition({ cards: new Map(), stock: stockRect(), slots: [], runs: 0, stockIds: ids }, {
+    duration: 330,
+    delayFor: el => (Number(el.dataset.index) * 10 + Number(el.parentElement.dataset.column)) * 20,
+    sound: 'deal',
+  });
+  lockUntil = motionEnd - 200;
+}
+
+/* ---------------- Win ---------------- */
+function showResult(celebrate = false) {
+  if (game.runs !== 8) return;
+  const dialog = byId('winDialog');
+  byId('winScore').textContent = points().toLocaleString();
+  byId('winMoves').textContent = game.moves;
+  byId('winTime').textContent = byId('time').textContent;
+  const confetti = byId('confetti');
+  confetti.replaceChildren();
+  if (!dialog.open) dialog.showModal();
+  if (celebrate && !motion.matches) {
+    for (let index = 0; index < 56; index++) {
+      const bit = document.createElement('i');
+      bit.style.setProperty('--x', (index * 37 % 101) + '%');
+      bit.style.setProperty('--delay', (index % 10) * 70 + 'ms');
+      bit.style.setProperty('--dur', 1.3 + (index % 5) * .18 + 's');
+      bit.style.setProperty('--w', 5 + index % 4 * 2 + 'px');
+      bit.style.setProperty('--r', index % 3 ? '1px' : '50%');
+      bit.style.setProperty('--drift', ((index % 2 ? 1 : -1) * (25 + index % 7 * 12)) + 'px');
+      bit.style.setProperty('--color', ['#f1c66e', '#4a9a7d', '#e68c99', '#82b5da', '#c69ae6'][index % 5]);
+      confetti.append(bit);
+    }
+  }
+}
+async function queueVictory() {
+  const wonGame = game;
+  await wait(Math.max(0, motionEnd - performance.now()) + 250);
+  if (view === 'game' && wonGame === game && game.runs === 8) {
+    sfx.win(0);
+    showResult(true);
+  }
+}
+
+/* ---------------- Game lifecycle ---------------- */
+function start(next) {
+  openingDeal = true;
+  game = next;
+  history.length = 0;
+  selected = null;
+  highlights = [];
+  notice = '';
+  busy = false;
+  save();
+  render();
+}
+function newGame() { return makeGame(String(Date.now()) + Math.random(), Number(byId('difficulty').value)); }
+function ask(text, okLabel) {
+  const dialog = byId('confirmDialog');
+  byId('confirmText').textContent = text;
+  byId('confirmOk').textContent = okLabel;
+  dialog.returnValue = '';
+  dialog.showModal();
+  return new Promise(resolve => { dialog.onclose = () => resolve(dialog.returnValue === 'ok'); });
+}
+async function canReplace(label = 'Replace') {
+  if (!game.moves || game.runs === 8) return true;
+  return ask('Your current deal is still in progress. Starting over will replace it.', label);
+}
+
+/* ---------------- Daily calendar ---------------- */
 let dailyDate = dateKey(new Date());
 let month = new Date();
 month.setDate(1);
@@ -319,60 +1214,147 @@ function changeMonth(delta) {
   dailyDate = dateKey(month);
   renderCalendar();
 }
-function newGame() { return makeGame(String(Date.now()) + Math.random(), Number(byId('difficulty').value)); }
-function canReplace() {
-  return !game.moves || game.runs === 8 || confirm('Replace your current Solitaire deal?');
+
+/* ---------------- Views & customization ---------------- */
+const appearance = {
+  felt: [['pine', 'Emerald felt'], ['ink', 'Midnight blue'], ['plum', 'Burgundy']],
+  face: [['large', 'Illustrated courts'], ['compact', 'Large suit symbols']],
+  back: [['blue', 'Indigo lattice'], ['ruby', 'Berry weave'], ['gold', 'Bronze lines']],
+};
+function showView(next) {
+  if (next === 'style' && view !== 'style') styleReturn = view;
+  view = next;
+  for (const panel of document.querySelectorAll('.view')) panel.hidden = panel.id !== view;
+  byId('appHead').hidden = byId('navigation').hidden = view === 'game';
+  for (const button of document.querySelectorAll('nav [data-view]')) {
+    button.setAttribute('aria-current', button.dataset.view === (view === 'style' ? 'settings' : view));
+  }
+  if (view === 'style') renderLooks();
+  window.scrollTo(0, 0);
+  if (view === 'game') {
+    fitColumns();
+    animateOpening();
+  }
 }
-byId('new').onclick = () => { if (canReplace()) start(newGame()); };
-byId('restart').onclick = () => {
-  if (canReplace()) start(makeGame(game.seed, game.difficulty, game.daily));
+function renderLooks() {
+  for (const button of document.querySelectorAll('[data-category]')) {
+    button.setAttribute('aria-pressed', button.dataset.category === category);
+  }
+  byId('swatches').replaceChildren(...appearance[category].map(([value, name]) => {
+    const button = document.createElement('button');
+    button.className = 'swatch';
+    button.dataset.value = value;
+    button.setAttribute('aria-pressed', looks[category] === value);
+    const sample = document.createElement('span');
+    sample.className = 'sample ' + (category === 'felt' ? value : looks.felt);
+    sample.setAttribute('aria-hidden', 'true');
+    for (const rank of [13, 9]) {
+      const card = document.createElement('i');
+      if (category === 'back') card.className = 'sample-back ' + value;
+      else {
+        const suit = rank === 13 ? 1 : 0;
+        if (suit) card.className = 'red';
+        card.append(...cardFace({ rank, suit }, category === 'face' ? value === 'compact' : looks.face === 'compact'));
+      }
+      sample.append(card);
+    }
+    button.append(sample, name);
+    button.addEventListener('click', () => {
+      gameView.dataset[category] = looks[category] = value;
+      save();
+      render();
+      renderLooks();
+      byId('swatches').querySelector('[aria-pressed="true"]').focus();
+    });
+    return button;
+  }));
+}
+
+/* ---------------- Wiring ---------------- */
+for (const button of document.querySelectorAll('[data-view]')) {
+  button.addEventListener('click', () => {
+    if (button.dataset.view === 'settings') byId('settingsTitle').textContent = 'Options';
+    showView(button.dataset.view);
+  });
+}
+for (const button of document.querySelectorAll('[data-category]')) {
+  button.addEventListener('click', () => { category = button.dataset.category; renderLooks(); });
+}
+byId('doneStyle').onclick = () => showView(styleReturn);
+byId('todayLabel').textContent = new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
+byId('continue').onclick = () => { if (game.runs < 8) showView('game'); };
+byId('viewResult').onclick = () => showResult();
+byId('winHome').onclick = () => { byId('winDialog').close(); showView('home'); };
+byId('winNew').onclick = () => { byId('winDialog').close(); byId('new').click(); };
+byId('new').onclick = () => {
+  byId('settingsTitle').textContent = 'New game';
+  showView('settings');
+};
+byId('startNew').onclick = async () => {
+  if (!await canReplace('New deal')) return;
+  start(newGame());
+  showView('game');
+};
+byId('restart').onclick = async () => {
+  if (blocked() || !await canReplace('Restart')) return;
+  start(makeGame(game.seed, game.difficulty, game.daily));
+  animateOpening();
 };
 byId('undo').onclick = () => {
-  if (!history.length) return;
+  if (!history.length || blocked()) return;
+  const snap = snapshot();
   const elapsed = game.seconds;
   game = history.pop();
+  game.completed = runSuits(game);
   game.seconds = elapsed;
   selected = null;
   highlights = [];
   notice = 'Last move undone.';
   save();
   render();
+  transition(snap, { duration: 270, stagger: 12, sound: 'move' });
 };
 byId('hint').onclick = hint;
 byId('deal').onclick = deal;
-byId('dailyLink').onclick = () => { byId('daily').open = true; };
 byId('previous').onclick = () => changeMonth(-1);
 byId('next').onclick = () => changeMonth(1);
-byId('playDaily').onclick = () => {
+byId('playDaily').onclick = async () => {
   if (game.daily === dailyDate && game.runs < 8) {
-    byId('table').scrollIntoView({ block: 'start' });
+    showView('game');
     return;
   }
-  if (!canReplace()) return;
+  if (!await canReplace('Play daily')) return;
   start(makeGame('spider-daily-1-' + dailyDate, 1, dailyDate));
-  byId('table').scrollIntoView({ block: 'start' });
+  showView('game');
 };
-for (const key of Object.keys(looks)) {
-  const input = byId(key);
-  if (!input) continue;
-  input.value = looks[key];
-  byId('table').dataset[key] = input.value;
-  input.onchange = () => {
-    byId('table').dataset[key] = looks[key] = input.value;
-    save();
-  };
-}
+byId('soundToggle').checked = looks.sound;
+byId('soundToggle').onchange = event => { looks.sound = event.target.checked; save(); if (looks.sound) sfx.card(0); };
+byId('autoMove').checked = looks.autoMove;
+byId('autoMove').onchange = event => { looks.autoMove = event.target.checked; selected = null; save(); };
+for (const key of Object.keys(appearance)) gameView.dataset[key] = looks[key];
+
 if (game) {
+  ensureIds(game);
+  history.forEach(ensureIds);
+  game.completed = runSuits(game);
+  // A save can land between placing a card and collecting its run (e.g. the page closed
+  // mid-animation). Finish that collection now.
+  if (clearRuns().length) save();
+  // Any finished deal gets its result recorded, including older saves that reached
+  // 8/8 without one. recordWin() only ever raises the best score, so this is safe to repeat.
+  recordWin();
   byId('difficulty').value = game.difficulty;
   notice = game.runs === 8 ? 'You won! All eight runs are complete.' : 'Saved game resumed.';
 } else {
+  openingDeal = true;
   game = newGame();
   save();
 }
 render();
 renderCalendar();
+showView('home');
 setInterval(() => {
-  if (document.hidden || !game.moves || game.runs === 8) return;
+  if (document.hidden || view !== 'game' || !game.moves || game.runs === 8) return;
   game.seconds++;
   renderStats();
   if (game.seconds % 10 === 0) save();

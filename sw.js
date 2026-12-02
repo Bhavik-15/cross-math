@@ -1,7 +1,7 @@
 /* Offline support. When online, the newest game is always fetched first;
    the saved copy is used only if the network fails or is very slow. */
 const PREFIX = 'crossmath-'; // other sites on the same address keep their own caches
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const FILES = [
   './',
   'spider.html',
