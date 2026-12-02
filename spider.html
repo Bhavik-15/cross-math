@@ -118,6 +118,28 @@ nav button[aria-current=true]{background:#e0eadc;color:#214a3d;font-weight:750}
 #settings details p{margin-top:8px;line-height:1.55}
 @media(min-width:650px){#home{min-height:505px}.swatches{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:360px){.stats{font-size:.7rem}#game .view-head button{padding:8px 6px}.daily-card{gap:8px;padding:12px}}
+
+.face-art{position:absolute;inset:25% 8% 7%;display:grid;place-items:center;overflow:hidden;pointer-events:none;color:#1e2636}
+.face-art.red{color:#a62149}.face-art img{display:block;width:100%;height:100%;object-fit:contain}
+.face-art.pips{display:flex;flex-direction:column;justify-content:space-evenly}
+.pips>span{display:grid;width:100%;grid-template-columns:repeat(3,1fr);text-align:center;font-size:.67em;line-height:1}
+.pips.ace>span{font-size:1.65em}.face-art.large-pip{font-size:1.55em}
+.card:not(.empty)[data-shown=true]{background:linear-gradient(150deg,#fffefa,#fff4da)}
+.card[data-shown=false]::after,.stock-card::after,.sample-back::after{content:'';position:absolute;inset:11%;border:1px solid #f8e3a7a0;border-radius:35% 12%;background:radial-gradient(ellipse,#f6d38f9e 0 14%,transparent 17% 30%,#f6d38f72 32% 36%,transparent 38%)}
+[data-empty=true] .stock-card::after{display:none}
+.sample i{position:relative;align-content:start;text-align:left;padding:2px;font-size:.85rem}
+.home-actions button:only-child,.home-actions:has(#continue[hidden]):has(#viewResult[hidden]) #new{grid-column:1/-1}
+#winDialog{width:min(92vw,390px);max-width:100%;overflow:hidden;padding:28px 22px;border:1px solid #e8ca88;border-radius:24px;background:#fcf6e6;color:#203b32;text-align:center;box-shadow:0 14px 60px #122d316b}
+#winDialog::backdrop{background:#142a28bc}
+.win-medal{margin:0 auto 12px;width:66px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 25% 20%,#fff2ba,#e0a746);color:#244b3c;border:4px double #95692e;font:2rem Georgia,serif}
+.win-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0;color:#3b5146}
+.win-stats strong{display:block;font-size:1.2rem}
+.win-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#confetti i{position:absolute;top:-15px;left:var(--x);width:7px;height:11px;background:var(--color);animation:win-fall 1.45s var(--delay) ease-in both}
+@keyframes win-fall{0%{transform:translateY(-12px) rotate(0);opacity:1}100%{transform:translate(var(--drift),340px) rotate(630deg);opacity:0}}
+#winDialog[open]:has(#confetti i){animation:win-in .32s cubic-bezier(.17,.77,.3,1) both}
+@keyframes win-in{from{opacity:0;transform:translateY(15px) scale(.93)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -125,7 +147,7 @@ nav button[aria-current=true]{background:#e0eadc;color:#214a3d;font-weight:750}
 <header class="app-head" id="appHead"><a href="./">Cross Math</a><span class="suit-logo" aria-hidden="true">♠</span></header>
 <section class="view" id="home">
   <div class="welcome"><div><h1>Spider<br>Solitaire</h1><p class="best-home" id="best"></p></div><div class="deck-art" aria-hidden="true"><span>♣</span><span>♠</span></div></div>
-  <div class="home-actions"><button id="continue" class="primary">Continue game</button><button id="new">New game</button></div>
+  <div class="home-actions"><button id="continue" class="primary">Continue game</button><button id="viewResult" hidden>Last result</button><button id="new">New game</button></div>
   <button class="daily-card" data-view="daily"><span class="daily-symbol" aria-hidden="true">✦</span><span><strong>Daily challenge</strong><small id="todayLabel"></small></span><span>Open</span></button>
 </section>
 <section class="view" id="game" hidden>
@@ -167,6 +189,12 @@ nav button[aria-current=true]{background:#e0eadc;color:#214a3d;font-weight:750}
   <button data-view="settings"><span aria-hidden="true">⚙</span>Options</button>
 </nav>
 </main>
+<dialog id="winDialog" aria-labelledby="winTitle">
+  <div id="confetti" aria-hidden="true"></div><div class="win-medal" aria-hidden="true">♠</div>
+  <h2 id="winTitle">Deal complete</h2><p>All eight runs cleared</p>
+  <div class="win-stats"><span><strong id="winScore"></strong>Score</span><span><strong id="winMoves"></strong>Moves</span><span><strong id="winTime"></strong>Time</span></div>
+  <div class="win-actions"><button id="winHome">Home</button><button id="winNew" class="primary" autofocus>New game</button></div>
+</dialog>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
@@ -290,21 +318,23 @@ function animateOpening() {
   });
 }
 
-function animateCollected(runs, delay = 0) {
-  for (const [index, run] of runs.entries()) {
-    const slot = byId('completed').children[run.slot];
-    const end = slot.getBoundingClientRect();
-    const wait = delay + index * 70;
-    fly(slot, run.origin, end, wait, 300);
-    revealAfter(slot, wait + 270);
-  }
+function fullRunStart(column) {
+  const start = column.length - 13;
+  return start >= 0 && column[start].rank === 13 && playable(column, start) ? start : -1;
 }
+
+function animateCollected(runs) {
+  return runs.filter(entry => entry.stack).map((entry, index) => {
+    const slot = byId('completed').children[entry.slot];
+    return settleRun(entry.stack, slot.getBoundingClientRect(), [slot], 420, 100 + index * 65, true);
+  });
+}
+
 function clearRuns(column, position, collected) {
-  while (column.length >= 13) {
-    const start = column.length - 13;
-    if (column[start].rank !== 13 || !playable(column, start)) break;
-    const origin = byId('board').children[position]?.lastChild?.getBoundingClientRect();
-    collected.push({ origin, slot: game.runs });
+  for (let start = fullRunStart(column); start >= 0; start = fullRunStart(column)) {
+    const stack = !motion.matches && collected.every(run => run.position !== position)
+      ? liftRun(position, start) : null;
+    collected.push({stack, position, slot: game.runs});
     game.completed.push(column[start].suit);
     column.splice(start);
     game.runs++;
@@ -348,12 +378,11 @@ function liftRun(column, index) {
       height: bounds.height + 'px',
       fontSize: getComputedStyle(card).fontSize,
     });
-    const suit = card.querySelector('.suit');
-    if (suit) clone.querySelector('.suit').style.fontSize = getComputedStyle(suit).fontSize;
+    
     layer.append(clone);
   }
   byId('table').append(layer);
-  return {layer, cards, origin, x: 0, y: 0};
+  return {layer, cards, origin, height: cards.at(-1).getBoundingClientRect().bottom - origin.top, x: 0, y: 0};
 }
 
 function positionRun(run, x, y) {
@@ -362,7 +391,7 @@ function positionRun(run, x, y) {
   run.layer.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
 }
 
-function settleRun(run, landing, hiddenCards, duration = 200) {
+function settleRun(run, landing, hiddenCards, duration = 200, delay = 0, collecting = false) {
   const finish = () => {
     run.layer.remove();
     for (const card of hiddenCards) card.classList.remove('in-flight');
@@ -373,13 +402,18 @@ function settleRun(run, landing, hiddenCards, duration = 200) {
   }
   for (const card of hiddenCards) card.classList.add('in-flight');
   const from = run.layer.style.transform || 'translate3d(0px,0px,0)';
+  const widthScale = landing.width / run.origin.width;
+  const heightScale = collecting ? landing.height / run.height : widthScale;
   const to = 'translate3d(' + (landing.left - run.origin.left) + 'px,' +
-    (landing.top - run.origin.top) + 'px,0) scale(' + landing.width / run.origin.width + ')';
-  motionEnd = performance.now() + duration;
-  const animation = run.layer.animate([{transform: from}, {transform: to}], {
-    duration, easing: 'cubic-bezier(.2,.65,.25,1)', fill: 'forwards',
+    (landing.top - run.origin.top) + 'px,0) scale(' + widthScale + ',' + heightScale + ')';
+  motionEnd = Math.max(motionEnd, performance.now() + delay + duration);
+  const animation = run.layer.animate([
+    {transform: from, opacity: 1},
+    {transform: to, opacity: collecting ? .25 : 1},
+  ], {
+    duration, delay, easing: 'cubic-bezier(.2,.65,.25,1)', fill: 'forwards',
   });
-  animation.onfinish = animation.oncancel = finish;
+  return animation.finished.then(finish, finish);
 }
 
 let drag = null;
@@ -453,11 +487,12 @@ function move(from, index, to, draggedRun) {
   beginMove();
   target.push(...source.splice(index));
   if (source.length) source.at(-1).shown = true;
+  if (fullRunStart(target) >= 0 && !motion.matches) render();
   clearRuns(target, to, collected);
   finishMove(to);
   if (collected.length) {
-    const slot = byId('completed').children[collected[0].slot];
-    if (run) settleRun(run, slot.getBoundingClientRect(), [slot], 245);
+    if (run) run.layer.remove();
+    queueVictory(animateCollected(collected));
   } else if (run) {
     const cards = [...board.children[to].children].slice(destination);
     settleRun(run, cards[0].getBoundingClientRect(), cards);
@@ -489,20 +524,21 @@ function deal() {
   const collected = [];
   const landings = game.columns.map(column => column.length);
   beginMove();
-  for (const [position, column] of game.columns.entries()) {
+  for (const column of game.columns) {
     const card = game.stock.pop();
     card.shown = true;
     column.push(card);
-    clearRuns(column, position, collected);
   }
+  if (!motion.matches && game.columns.some(column => fullRunStart(column) >= 0)) render();
+  for (const [position, column] of game.columns.entries()) clearRuns(column, position, collected);
   finishMove();
   landings.forEach((index, position) => {
+    if (collected.some(run => run.position === position)) return;
     const card = boardCard(position, index);
-    const end = card || byId('board').children[position].lastChild;
-    fly(back, origin, end.getBoundingClientRect(), position * 41, 240);
-    if (card) revealAfter(card, position * 41 + 220);
+    fly(back, origin, card.getBoundingClientRect(), position * 41, 240);
+    revealAfter(card, position * 41 + 220);
   });
-  animateCollected(collected, 620);
+  queueVictory(animateCollected(collected));
 }
 function hint() {
   if (performance.now() < motionEnd) return;
@@ -532,11 +568,134 @@ function start(next) {
   save();
   render();
 }
+const courtCache = new Map();
+
+function royalPortrait(rank, suit) {
+  const key = rank + ':' + suit;
+  if (courtCache.has(key)) return courtCache.get(key);
+  const canvas = document.createElement('canvas');
+  canvas.width = 120;
+  canvas.height = 152;
+  const ink = canvas.getContext('2d');
+  const red = suit % 2;
+  const robe = red ? '#962b46' : '#284967';
+  const gold = '#e5b958';
+  const path = (shape, fill, stroke = '#242336') => {
+    const line = new Path2D(shape);
+    ink.fillStyle = fill;
+    ink.fill(line);
+    if (stroke) {
+      ink.strokeStyle = stroke;
+      ink.lineWidth = 2;
+      ink.stroke(line);
+    }
+  };
+  ink.fillStyle = red ? '#f6ddd7' : '#dceae7';
+  ink.fillRect(0, 0, 120, 152);
+  for (const turn of [false, true]) {
+    ink.save();
+    if (turn) { ink.translate(120, 152); ink.rotate(Math.PI); }
+    path('M5 75 Q20 52 46 56 L74 56 Q101 54 115 76 L96 85 L23 85 Z', robe);
+    path('M31 62 L54 84 L72 84 L53 56 Z', gold);
+    path('M77 61 L85 53 L102 78 L94 84 Z', '#f3e8cb');
+    path('M41 32 Q37 15 58 15 Q83 16 80 40 L84 59 L72 62 L49 61 L38 55 Z', '#382823');
+    path('M49 33 Q59 38 73 31 L74 49 Q70 61 61 61 Q51 58 48 48 Z', '#eeb88b');
+    if (rank === 13) path('M48 49 L55 50 L61 55 L68 50 L74 48 L72 62 L62 67 L53 63 Z', '#442c2c');
+    path('M52 41 L57 40 L55 43 Z M65 40 L70 41 L67 43 Z', '#282635', null);
+    path('M58 48 L64 48 L63 50 L58 50 Z', '#b15e56', null);
+    if (rank === 11) {
+      path('M36 30 Q40 8 70 12 L85 23 L76 32 Q57 25 36 30 Z', robe);
+      path('M67 17 Q81 0 93 5 Q86 18 73 25 Z', gold);
+    } else {
+      path(rank === 12 ? 'M39 28 L36 15 L48 21 L59 7 L70 21 L83 15 L81 28 Z'
+        : 'M38 29 L36 10 L49 18 L59 7 L70 18 L84 10 L82 29 Z', gold);
+      path('M55 21 L60 15 L65 21 L60 26 Z', robe);
+    }
+    ink.fillStyle = robe;
+    ink.font = 'bold 20px Georgia';
+    ink.fillText(suits[suit], 9, 27);
+    ink.restore();
+  }
+  ink.strokeStyle = '#ae8249';
+  ink.lineWidth = 3;
+  ink.strokeRect(2, 2, 116, 148);
+  const image = canvas.toDataURL();
+  courtCache.set(key, image);
+  return image;
+}
+
+const pipRows = {
+  1: ['010'], 2: ['010','010'], 3: ['010','010','010'], 4: ['101','101'],
+  5: ['101','010','101'], 6: ['101','101','101'], 7: ['101','010','101','101'],
+  8: ['101','010','101','010','101'], 9: ['101','101','010','101','101'],
+  10: ['101','111','111','101'],
+};
+
+function faceArtwork(rank, suit, compact = looks.face === 'compact') {
+  const art = document.createElement('span');
+  art.className = 'face-art' + (suit % 2 ? ' red' : '');
+  art.setAttribute('aria-hidden', 'true');
+  if (!compact && rank >= 11) {
+    const image = document.createElement('img');
+    image.alt = '';
+    image.src = royalPortrait(rank, suit);
+    art.append(image);
+  } else if (!compact) {
+    art.classList.add('pips');
+    art.classList.toggle('ace', rank === 1);
+    for (const row of pipRows[rank]) {
+      const line = document.createElement('span');
+      for (const pip of row) {
+        const mark = document.createElement('span');
+        mark.textContent = pip === '1' ? suits[suit] : '';
+        line.append(mark);
+      }
+      art.append(line);
+    }
+  } else {
+    art.classList.add('large-pip');
+    art.textContent = suits[suit];
+  }
+  return art;
+}
+
+function showResult(celebrate = false) {
+  if (game.runs !== 8) return;
+  const dialog = byId('winDialog');
+  byId('winScore').textContent = points().toLocaleString();
+  byId('winMoves').textContent = game.moves;
+  byId('winTime').textContent = byId('time').textContent;
+  const confetti = byId('confetti');
+  confetti.replaceChildren();
+  if (!dialog.open) dialog.showModal();
+  if (celebrate && !motion.matches) {
+    for (let index = 0; index < 32; index++) {
+      const bit = document.createElement('i');
+      bit.style.setProperty('--x', (index * 37 % 101) + '%');
+      bit.style.setProperty('--delay', (index % 8) * 65 + 'ms');
+      bit.style.setProperty('--drift', ((index % 2 ? 1 : -1) * (25 + index % 7 * 10)) + 'px');
+      bit.style.setProperty('--color', ['#f1c66e','#4a9a7d','#e68c99','#82b5da'][index % 4]);
+      confetti.append(bit);
+    }
+  }
+}
+
+async function queueVictory(collections) {
+  if (game.runs !== 8) return;
+  const wonGame = game;
+  const waitForCards = new Promise(resolve => setTimeout(resolve, Math.max(0, motionEnd - performance.now())));
+  await Promise.all([...collections, waitForCards]);
+  if (view === 'game' && wonGame === game && game.runs === 8) showResult(true);
+}
+
 function renderStats() {
   byId('mode').textContent = game.daily ? 'Daily' : game.difficulty + (game.difficulty === 1 ? ' suit' : ' suits');
   byId('moves').textContent = game.moves;
   byId('time').textContent = Math.floor(game.seconds / 60) + ':' + String(game.seconds % 60).padStart(2, '0');
   byId('score').textContent = points();
+  byId('continue').hidden = game.runs === 8;
+  byId('viewResult').hidden = game.runs !== 8;
+  byId('new').classList.toggle('primary', game.runs === 8);
   byId('best').textContent = 'Best score: ' + (Math.max(0, ...Object.values(stats.best)) || '—');
 }
 function renderNotice() {
@@ -598,11 +757,7 @@ function render(focusColumn) {
       button.setAttribute('aria-label', name + ', column ' + (position + 1));
       if (card?.shown) {
         button.textContent = name;
-        const suit = document.createElement('span');
-        suit.className = 'suit';
-        suit.setAttribute('aria-hidden', 'true');
-        suit.textContent = suits[card.suit];
-        button.append(suit);
+        button.append(faceArtwork(card.rank, card.suit));
         if (card.suit % 2) button.classList.add('red');
       } else if (card) {
         button.tabIndex = -1;
@@ -668,7 +823,7 @@ let styleReturn = 'home';
 let category = 'felt';
 const appearance = {
   felt: [['pine', 'Sage felt'], ['ink', 'Blue mist'], ['plum', 'Rose linen']],
-  face: [['large', 'Large suits'], ['compact', 'Compact ranks']],
+  face: [['large', 'Illustrated courts'], ['compact', 'Large suit symbols']],
   back: [['blue', 'Indigo lattice'], ['ruby', 'Berry weave'], ['gold', 'Bronze lines']],
 };
 function showView(next) {
@@ -698,13 +853,18 @@ function renderLooks() {
     for (const rank of ['K', '9']) {
       const card = document.createElement('i');
       if (category === 'back') card.className = 'sample-back ' + value;
-      else card.textContent = category === 'face' && value === 'compact' ? rank + '♠' : rank === 'K' ? '♥' : '♠';
+      else {
+        const suit = rank === 'K' ? 1 : 0;
+        card.textContent = rank + suits[suit];
+        card.append(faceArtwork(rank === 'K' ? 13 : 9, suit, category === 'face' && value === 'compact'));
+      }
       sample.append(card);
     }
     button.append(sample, name);
     button.addEventListener('click', () => {
       byId('table').dataset[category] = looks[category] = value;
       save();
+      render();
       renderLooks();
       byId('swatches').querySelector('[aria-pressed="true"]').focus();
     });
@@ -722,7 +882,10 @@ for (const button of document.querySelectorAll('[data-category]')) {
 }
 byId('doneStyle').onclick = () => showView(styleReturn);
 byId('todayLabel').textContent = new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
-byId('continue').onclick = () => showView('game');
+byId('continue').onclick = () => { if (game.runs < 8) showView('game'); };
+byId('viewResult').onclick = () => showResult();
+byId('winHome').onclick = () => { byId('winDialog').close(); showView('home'); };
+byId('winNew').onclick = () => { byId('winDialog').close(); byId('new').click(); };
 byId('new').onclick = () => {
   byId('settingsTitle').textContent = 'New game';
   showView('settings');
