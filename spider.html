@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17223c">
+<title>Spider Solitaire · Cross Math</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#11192b;color:#f6f2eb;font:16px system-ui,sans-serif}
+main{width:min(100% - 24px,950px);margin:24px auto 48px}
+header,.controls,.stats,.daily-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,.daily-head{justify-content:space-between}
+a{color:#f9d692}
+h1{font:clamp(2rem,6vw,3.6rem) Georgia,serif;margin:16px 0}
+h2{font-size:1.2rem;margin:0}
+button,select{font:inherit;color:inherit;border:1px solid #64708a;border-radius:9px;background:#263451;padding:8px 11px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ffd789;outline-offset:2px}
+.primary{background:#ffd789;color:#192133;border-color:#ffd789;font-weight:700}
+.stats{font-variant-numeric:tabular-nums;margin:18px 0;color:#e0d7c4}
+.table{--felt:#1e514c;background:radial-gradient(ellipse at top,#ffffff19,transparent 65%),var(--felt);border:1px solid #ffffff35;border-radius:18px;padding:clamp(6px,2vw,18px);min-height:330px}
+.table[data-felt="ink"]{--felt:#222e59}
+.table[data-felt="plum"]{--felt:#533452}
+#board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,1vw,8px);margin-top:16px;align-items:start}
+.pile{min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.card{flex:none;width:100%;aspect-ratio: .72;background:#fff5de;color:#222635;border:1px solid #596072;border-radius:clamp(3px,1vw,8px);padding:3px 1px;position:relative;text-align:left;display:grid;align-content:start;font-size:clamp(.67rem,2.25vw,1.15rem);font-weight:750;line-height:1;box-shadow:0 2px 3px #0005}
+.card + .card{margin-top:calc(-1 * min(7.25vw,68px))}
+.card[data-shown="false"] + .card{margin-top:calc(-1 * min(9.7vw,90px))}
+.card .suit{place-self:center;margin-top:17%;font-size:1.35em}
+[data-face="compact"] .suit{display:none}
+[data-face="compact"] .card{text-align:center;font-family:Georgia,serif}
+.card.red{color:#ae294b}
+.card[data-shown="false"]{background:repeating-linear-gradient(135deg,#ffffff16 0 2px,transparent 2px 6px),#244987;border-color:#b8c8e8}
+[data-back="ruby"] .card[data-shown="false"]{background:repeating-linear-gradient(45deg,#ffffff15 0 2px,transparent 2px 7px),#86345c}
+[data-back="gold"] .card[data-shown="false"]{background:repeating-linear-gradient(90deg,#ffffff25 0 2px,transparent 2px 7px),#826537}
+.card.empty{background:#101a2655;border:1px dashed #ffffff70;box-shadow:none;color:#fff;text-align:center}
+.card.mark{outline:2px solid #ffd789;outline-offset:-2px}
+.card:focus-visible{z-index:1}
+#message{min-height:2.6em;margin:12px 0 0}
+details{margin-top:14px;border:1px solid #ffffff30;border-radius:12px;padding:12px}
+summary{cursor:pointer;font-weight:700}
+.options{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.options label{display:grid;gap:5px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px;text-align:center}
+.calendar button{padding:8px 0}
+.calendar button[aria-pressed="true"]{background:#ffd789;color:#192133}
+.calendar small{color:#ebd6ab}
+@media(max-width:440px){main{width:calc(100% - 14px)}.card{box-shadow:none}.stats{font-size:.82rem}.controls{gap:5px}.controls button,.controls select{font-size:.84rem;padding:7px}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="./">← Cross Math</a><a href="#daily" id="dailyLink">Daily challenges</a></header>
+<h1>Spider Solitaire</h1>
+<div class="controls">
+<label for="difficulty">Suits</label><select id="difficulty"><option>1</option><option>2</option><option>4</option></select>
+<button id="new" class="primary">New deal</button><button id="restart">Restart</button><button id="undo">Undo</button><button id="hint">Hint</button>
+</div>
+<div class="stats"><span id="mode"></span><span id="moves"></span><span id="time"></span><span id="score"></span><span id="best"></span></div>
+<section class="table" id="table" aria-label="Solitaire table">
+<div class="controls"><button id="deal">Deal row</button><strong id="runs"></strong></div>
+<div id="board" aria-label="Ten card columns"></div>
+<p id="message" role="status"></p>
+</section>
+<details id="daily"><summary>Daily challenges</summary>
+<div class="daily-head"><button id="previous" aria-label="Previous month">←</button><h2 id="month"></h2><button id="next" aria-label="Next month">→</button></div>
+<div class="calendar" id="calendar"></div>
+<p id="dailyProgress"></p><button id="playDaily" class="primary">Play daily deal</button>
+</details>
+<details><summary>Customize cards and table</summary>
+<div class="options">
+<label>Table<select id="felt"><option value="pine">Pine</option><option value="ink">Ink</option><option value="plum">Plum</option></select></label>
+<label>Card face<select id="face"><option value="large">Large suit</option><option value="compact">Compact</option></select></label>
+<label>Card back<select id="back"><option value="blue">Blue lattice</option><option value="ruby">Ruby diagonal</option><option value="gold">Gold stripe</option></select></label>
+</div></details>
+<details><summary>How to play</summary>
+<p>Build eight same-suit runs from King down to Ace. Select a face-up card to move it and any descending, same-suit cards beneath it. Move them onto a card one rank higher, or into an empty column. Deal a new row when all columns contain cards.</p>
+</details>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const suits = ['♠', '♥', '♣', '♦'];
+const ranks = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const storageKey = 'cross-math-spider-v1';
+function load() {
+  try { return JSON.parse(localStorage.getItem(storageKey)) || {}; }
+  catch { return {}; }
+}
+const stored = load();
+const stats = stored.stats || { best: {}, daily: {} };
+const looks = stored.looks || { felt: 'pine', face: 'large', back: 'blue' };
+const history = stored.history || [];
+let game = stored.game;
+let selected = null;
+let highlights = [];
+let notice = '';
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify({ game, history, stats, looks })); }
+  catch { /* Play can continue in memory. */ }
+}
+function dateKey(date) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map(value => String(value).padStart(2, '0')).join('-');
+}
+function seeded(seed) {
+  let value = 2166136261;
+  for (const letter of seed) value = Math.imul(value ^ letter.charCodeAt(0), 16777619);
+  return () => {
+    value = (Math.imul(1664525, value) + 1013904223) >>> 0;
+    return value / 4294967296;
+  };
+}
+function makeGame(seed, difficulty, daily = '') {
+  const random = seeded(seed);
+  const stock = Array.from({ length: 104 }, (_, index) => ({
+    rank: index % 13 + 1, suit: Math.floor(index / 13) % difficulty, shown: false,
+  }));
+  for (let index = stock.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [stock[index], stock[other]] = [stock[other], stock[index]];
+  }
+  const columns = Array.from({ length: 10 }, (_, index) => {
+    const column = stock.splice(0, index < 4 ? 6 : 5);
+    column.at(-1).shown = true;
+    return column;
+  });
+  return { seed, difficulty, daily, columns, stock, runs: 0, moves: 0, seconds: 0 };
+}
+function playable(column, index) {
+  if (!column[index]?.shown) return false;
+  return column.slice(index + 1).every((card, offset) => {
+    const before = column[index + offset];
+    return card.shown && card.suit === before.suit && card.rank === before.rank - 1;
+  });
+}
+function fits(card, column) {
+  return !column.length || column.at(-1).rank === card.rank + 1;
+}
+function clearRuns(column) {
+  while (column.length >= 13) {
+    const start = column.length - 13;
+    if (column[start].rank !== 13 || !playable(column, start)) break;
+    column.splice(start);
+    game.runs++;
+    if (column.length) column.at(-1).shown = true;
+  }
+}
+function points() { return Math.max(0, 500 + game.runs * 100 - game.moves); }
+function beginMove() {
+  history.push(structuredClone(game));
+  game.moves++;
+  selected = null;
+  highlights = [];
+  notice = '';
+}
+function finishMove(focusColumn) {
+  if (game.runs === 8) {
+    stats.best[game.difficulty] = Math.max(points(), stats.best[game.difficulty] || 0);
+    if (game.daily) stats.daily[game.daily] = true;
+    notice = 'You won! All eight runs are complete.';
+    renderCalendar();
+  }
+  save();
+  render(focusColumn);
+}
+function move(from, index, to) {
+  const source = game.columns[from], target = game.columns[to];
+  if (from === to || !playable(source, index) || !fits(source[index], target)) return false;
+  beginMove();
+  target.push(...source.splice(index));
+  if (source.length) source.at(-1).shown = true;
+  clearRuns(target);
+  finishMove(to);
+  return true;
+}
+function choose(column, index) {
+  if (selected && move(selected.column, selected.index, column)) return;
+  const pile = game.columns[column];
+  if (selected?.column === column && selected.index === index) {
+    selected = null;
+    notice = '';
+  } else if (playable(pile, index)) {
+    selected = { column, index };
+    notice = 'Choose a destination column.';
+  } else {
+    notice = selected ? 'That run does not fit there.' : 'Choose a face-up card in a descending run.';
+  }
+  highlights = [];
+  render(undefined, [column, index]);
+}
+function deal() {
+  if (!game.stock.length || game.columns.some(column => !column.length)) return;
+  beginMove();
+  for (const column of game.columns) {
+    const card = game.stock.pop();
+    card.shown = true;
+    column.push(card);
+    clearRuns(column);
+  }
+  finishMove();
+}
+function hint() {
+  const possible = [];
+  game.columns.forEach((source, from) => source.forEach((card, index) => {
+    if (!playable(source, index)) return;
+    game.columns.forEach((target, to) => {
+      if (from === to || !fits(card, target) || (!target.length && index === 0)) return;
+      possible.push({ from, index, to, priority: target.at(-1)?.suit === card.suit ? 0 : target.length ? 1 : 2 });
+    });
+  }));
+  possible.sort((a, b) => a.priority - b.priority);
+  const first = possible[0];
+  selected = null;
+  highlights = first ? [[first.from, first.index], [first.to, Math.max(0, game.columns[first.to].length - 1)]] : [];
+  notice = first ? 'Try moving column ' + (first.from + 1) + ' to column ' + (first.to + 1) + '.'
+    : !byId('deal').disabled ? 'Try dealing a new row.' : 'No move found. Try Undo or Restart.';
+  render();
+}
+function start(next) {
+  game = next;
+  history.length = 0;
+  selected = null;
+  highlights = [];
+  notice = '';
+  save();
+  render();
+}
+function renderStats() {
+  byId('mode').textContent = game.daily ? 'Daily · ' + game.daily : game.difficulty + (game.difficulty === 1 ? ' suit' : ' suits');
+  byId('moves').textContent = game.moves + ' moves';
+  byId('time').textContent = Math.floor(game.seconds / 60) + ':' + String(game.seconds % 60).padStart(2, '0');
+  byId('score').textContent = points() + ' points';
+  byId('best').textContent = 'Best win: ' + (stats.best[game.difficulty] ?? '—');
+}
+function render(focusColumn, focusCard) {
+  renderStats();
+  byId('runs').textContent = game.runs + '/8 runs';
+  byId('message').textContent = notice;
+  byId('deal').textContent = 'Deal row (' + game.stock.length / 10 + ')';
+  byId('deal').disabled = !game.stock.length || game.columns.some(column => !column.length);
+  byId('undo').disabled = !history.length;
+  byId('hint').disabled = game.runs === 8;
+  const columns = game.columns.map((column, position) => {
+    const pile = document.createElement('div');
+    pile.className = 'pile';
+    const cards = column.length ? column : [null];
+    for (const [index, card] of cards.entries()) {
+      const button = document.createElement('button');
+      button.className = 'card';
+      button.dataset.shown = Boolean(!card || card.shown);
+      const marked = selected?.column === position && index >= selected.index;
+      if (marked || highlights.some(([col, row]) => col === position && row === index)) button.classList.add('mark');
+      button.setAttribute('aria-pressed', marked);
+      const name = !card ? 'Empty' : card.shown ? ranks[card.rank] + suits[card.suit] : 'Face down';
+      button.setAttribute('aria-label', name + ', column ' + (position + 1));
+      if (card?.shown) {
+        button.textContent = name;
+        const suit = document.createElement('span');
+        suit.className = 'suit';
+        suit.setAttribute('aria-hidden', 'true');
+        suit.textContent = suits[card.suit];
+        button.append(suit);
+        if (card.suit % 2) button.classList.add('red');
+      } else if (card) {
+        button.tabIndex = -1;
+      } else {
+        button.classList.add('empty');
+        button.textContent = '＋';
+      }
+      button.addEventListener('click', () => choose(position, index));
+      pile.append(button);
+    }
+    return pile;
+  });
+  byId('board').replaceChildren(...columns);
+  if (focusCard) columns[focusCard[0]].children[focusCard[1]]?.focus();
+  else if (focusColumn !== undefined) columns[focusColumn].lastChild?.focus();
+}
+let dailyDate = dateKey(new Date());
+let month = new Date();
+month.setDate(1);
+function renderCalendar() {
+  const calendar = byId('calendar');
+  calendar.replaceChildren();
+  const year = month.getFullYear(), number = month.getMonth();
+  const today = dateKey(new Date());
+  byId('month').textContent = month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  byId('next').disabled = year === new Date().getFullYear() && number === new Date().getMonth();
+  for (const label of ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']) {
+    const day = document.createElement('small');
+    day.textContent = label;
+    calendar.append(day);
+  }
+  for (let offset = 0; offset < month.getDay(); offset++) calendar.append(document.createElement('span'));
+  let completed = 0;
+  const days = new Date(year, number + 1, 0).getDate();
+  for (let day = 1; day <= days; day++) {
+    const key = dateKey(new Date(year, number, day));
+    const won = Boolean(stats.daily[key]);
+    if (won) completed++;
+    const button = document.createElement('button');
+    button.textContent = won ? day + ' ✓' : day;
+    button.disabled = key > today;
+    button.setAttribute('aria-pressed', key === dailyDate);
+    button.addEventListener('click', () => {
+      dailyDate = key;
+      renderCalendar();
+      calendar.querySelector('[aria-pressed="true"]').focus();
+    });
+    calendar.append(button);
+  }
+  byId('dailyProgress').textContent = completed + ' of ' + days + ' complete';
+  byId('playDaily').textContent = 'Play daily deal · ' + dailyDate;
+}
+function changeMonth(delta) {
+  month = new Date(month.getFullYear(), month.getMonth() + delta, 1);
+  dailyDate = dateKey(month);
+  renderCalendar();
+}
+function newGame() { return makeGame(String(Date.now()) + Math.random(), Number(byId('difficulty').value)); }
+function canReplace() {
+  return !game.moves || game.runs === 8 || confirm('Replace your current Solitaire deal?');
+}
+byId('new').onclick = () => { if (canReplace()) start(newGame()); };
+byId('restart').onclick = () => {
+  if (canReplace()) start(makeGame(game.seed, game.difficulty, game.daily));
+};
+byId('undo').onclick = () => {
+  if (!history.length) return;
+  const elapsed = game.seconds;
+  game = history.pop();
+  game.seconds = elapsed;
+  selected = null;
+  highlights = [];
+  notice = 'Last move undone.';
+  save();
+  render();
+};
+byId('hint').onclick = hint;
+byId('deal').onclick = deal;
+byId('dailyLink').onclick = () => { byId('daily').open = true; };
+byId('previous').onclick = () => changeMonth(-1);
+byId('next').onclick = () => changeMonth(1);
+byId('playDaily').onclick = () => {
+  if (game.daily === dailyDate && game.runs < 8) {
+    byId('table').scrollIntoView({ block: 'start' });
+    return;
+  }
+  if (!canReplace()) return;
+  start(makeGame('spider-daily-1-' + dailyDate, 1, dailyDate));
+  byId('table').scrollIntoView({ block: 'start' });
+};
+for (const key of Object.keys(looks)) {
+  const input = byId(key);
+  if (!input) continue;
+  input.value = looks[key];
+  byId('table').dataset[key] = input.value;
+  input.onchange = () => {
+    byId('table').dataset[key] = looks[key] = input.value;
+    save();
+  };
+}
+if (game) {
+  byId('difficulty').value = game.difficulty;
+  notice = game.runs === 8 ? 'You won! All eight runs are complete.' : 'Saved game resumed.';
+} else {
+  game = newGame();
+  save();
+}
+render();
+renderCalendar();
+setInterval(() => {
+  if (document.hidden || !game.moves || game.runs === 8) return;
+  game.seconds++;
+  renderStats();
+  if (game.seconds % 10 === 0) save();
+}, 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+window.addEventListener('pagehide', save);
+</script>
+</body>
+</html>
