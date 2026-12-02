@@ -52,7 +52,24 @@ nav button[aria-current=true]{background:#e0eadc;color:#214a3d;font-weight:750}
 .table[data-felt=ink]{--felt:#c6d3e8}
 .table[data-felt=plum]{--felt:#e2c8d7}
 .stock-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#304238}
-#deal{color:#fff;background:#263b54;border-color:#d8e1ee;box-shadow:2px 2px #6088a6,4px 4px #a0b4c6;font-weight:700}
+#deal{display:grid;justify-items:center;gap:4px;padding:0;border:0;background:none;opacity:1;font-weight:750;color:#243c30;font-size:.75rem}
+#deal:disabled{cursor:default}
+#deal:disabled .stock-cards{opacity:.58}
+.stock-cards{position:relative;display:block;width:clamp(55px,15vw,88px);height:clamp(38px,10vw,59px)}
+.stock-card{position:absolute;top:0;left:var(--offset,0px);width:64%;height:100%;border:2px solid #fff4da;border-radius:5px;box-shadow:0 2px 4px #15291e55}
+.stock-card,.stock-cards[data-empty=false] .stock-card{background:repeating-linear-gradient(45deg,#ffffff30 0 1px,transparent 1px 5px),#264b7d}
+[data-back=ruby] .stock-cards .stock-card,[data-back=ruby] .flying-card.stock-card{background:repeating-linear-gradient(45deg,#ffffff27 0 1px,transparent 1px 7px),#873451}
+[data-back=gold] .stock-cards .stock-card,[data-back=gold] .flying-card.stock-card{background:repeating-linear-gradient(90deg,#ffffff2d 0 2px,transparent 2px 7px),#76542b}
+.stock-cards[data-empty=true] .stock-card{border:1px dashed #486657;background:transparent;box-shadow:none}
+#completed{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;width:min(100%,360px)}
+.run-slot{display:grid;place-content:center;text-align:center;min-width:0;aspect-ratio:.77;border:1px dashed #496a57;border-radius:5px;color:#3c5949;font:bold clamp(.69rem,2.5vw,1.1rem) Georgia,serif}
+.run-slot.filled{background:#fffaf0;border:1px solid #715c40;color:#263147;box-shadow:0 2px 3px #253b3433}
+.run-slot.red{color:#ad234d}
+.run-slot small{font:700 .55em system-ui,sans-serif}
+.foundation{flex:1;min-width:0;display:grid;gap:4px;font-size:.75rem}
+.flying-card{position:fixed;z-index:10;pointer-events:none;margin:0!important;transform-origin:top left}.flying-card .suit{font-size:1.4em}
+.game-tools{position:sticky;bottom:0;background:#edf0e6;padding-bottom:max(13px,env(safe-area-inset-bottom))}
+
 #board{container-type:inline-size;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,.8vw,7px);margin-top:16px;align-items:start}
 .pile{min-width:0;display:flex;flex-direction:column}
 .card{flex:none;width:100%;aspect-ratio:.73;border:1px solid #5b625d;background:#fffdf5;color:#1e2636;border-radius:clamp(3px,.8vw,8px);box-shadow:0 2px 3px #1e323149;display:grid;align-content:start;position:relative;padding:2px 1px;font:bold clamp(.64rem,2.8cqw,1.2rem)/1.05 Georgia,serif;text-align:left}
@@ -114,7 +131,10 @@ nav button[aria-current=true]{background:#e0eadc;color:#214a3d;font-weight:750}
     <div><small>Score</small><span id="score"></span></div>
   </div>
   <div class="table" id="table" aria-label="Solitaire table">
-    <div class="stock-bar"><strong id="runs"></strong><button id="deal">Deal row</button></div>
+    <div class="stock-bar">
+      <div class="foundation"><strong id="runs"></strong><div id="completed" role="list" aria-label="Completed suits"></div></div>
+      <button id="deal"><span class="stock-cards" aria-hidden="true"></span><span id="stockLabel">Deal row</span></button>
+    </div>
     <div id="board" aria-label="Ten card columns"></div><p id="message" role="status"></p>
   </div>
   <div class="game-tools"><button id="restart">Restart</button><button id="undo">Undo</button><button id="hint">Hint</button></div>
@@ -156,6 +176,7 @@ const stats = stored.stats || { best: {}, daily: {} };
 const looks = stored.looks || { felt: 'pine', face: 'large', back: 'blue' };
 const history = stored.history || [];
 let game = stored.game;
+if (game) game.completed = runSuits(game);
 let selected = null;
 let highlights = [];
 let notice = '';
@@ -189,7 +210,7 @@ function makeGame(seed, difficulty, daily = '') {
     column.at(-1).shown = true;
     return column;
   });
-  return { seed, difficulty, daily, columns, stock, runs: 0, moves: 0, seconds: 0 };
+  return { seed, difficulty, daily, columns, stock, completed: [], runs: 0, moves: 0, seconds: 0 };
 }
 function playable(column, index) {
   if (!column[index]?.shown) return false;
@@ -201,10 +222,84 @@ function playable(column, index) {
 function fits(card, column) {
   return !column.length || column.at(-1).rank === card.rank + 1;
 }
-function clearRuns(column) {
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let openingDeal = false;
+let motionEnd = 0;
+
+function runSuits(saved) {
+  if (Array.isArray(saved.completed)) return saved.completed;
+  // Older saves counted runs without storing their suits. Each removed run contains one king.
+  const remaining = [...saved.stock, ...saved.columns.flat()];
+  return Array.from({length: saved.difficulty}, (_, suit) => {
+    const kings = remaining.filter(card => card.rank === 13 && card.suit === suit).length;
+    return Array(Math.max(0, 8 / saved.difficulty - kings)).fill(suit);
+  }).flat().slice(0, saved.runs);
+}
+
+function boardCard(column, index) {
+  return byId('board').children[column]?.children[index];
+}
+
+function fly(card, from, to, delay, duration) {
+  if (!from?.width || !to?.width || motion.matches || !card.animate) return;
+  const ghost = card.cloneNode(true);
+  ghost.classList.add('flying-card');
+  ghost.removeAttribute('id');
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  Object.assign(ghost.style, {
+    left: from.left + 'px', top: from.top + 'px',
+    width: from.width + 'px', height: from.height + 'px',
+  });
+  byId('table').append(ghost);
+  const animation = ghost.animate([
+    { transform: 'translate(0, 0)', opacity: 1 },
+    { transform: 'translate(' + (to.left - from.left) + 'px, ' + (to.top - from.top) +
+      'px) scale(' + to.width / from.width + ', ' + to.height / from.height + ')', opacity: 1 },
+  ], {delay, duration, easing: 'cubic-bezier(.23,.73,.26,1)', fill: 'forwards'});
+  motionEnd = Math.max(motionEnd, performance.now() + delay + duration);
+  animation.onfinish = animation.oncancel = () => ghost.remove();
+}
+
+function revealAfter(card, delay) {
+  if (card?.animate && !motion.matches) {
+    card.animate([{opacity: 0}, {opacity: 1}], {delay, duration: 90, fill: 'backwards'});
+  }
+}
+
+function animateOpening() {
+  if (!openingDeal || view !== 'game') return;
+  openingDeal = false;
+  if (motion.matches) return;
+  const stock = byId('deal').querySelector('.stock-cards');
+  const back = stock.lastElementChild;
+  const origin = back.getBoundingClientRect();
+  game.columns.forEach((column, col) => {
+    column.forEach((_, row) => {
+      const card = boardCard(col, row);
+      const delay = (row * 10 + col) * 13;
+      fly(back, origin, card.getBoundingClientRect(), delay, 230);
+      revealAfter(card, delay + 210);
+    });
+  });
+}
+
+function animateCollected(runs, delay = 0) {
+  for (const [index, run] of runs.entries()) {
+    const slot = byId('completed').children[run.slot];
+    const end = slot.getBoundingClientRect();
+    const wait = delay + index * 70;
+    fly(slot, run.origin, end, wait, 300);
+    revealAfter(slot, wait + 270);
+  }
+}
+function clearRuns(column, position, collected) {
   while (column.length >= 13) {
     const start = column.length - 13;
     if (column[start].rank !== 13 || !playable(column, start)) break;
+    const origin = byId('board').children[position]?.lastChild?.getBoundingClientRect();
+    collected.push({ origin, slot: game.runs });
+    game.completed.push(column[start].suit);
     column.splice(start);
     game.runs++;
     if (column.length) column.at(-1).shown = true;
@@ -231,14 +326,32 @@ function finishMove(focusColumn) {
 function move(from, index, to) {
   const source = game.columns[from], target = game.columns[to];
   if (from === to || !playable(source, index) || !fits(source[index], target)) return false;
+  const moving = source.slice(index).map((_, offset) => {
+    const card = boardCard(from, index + offset);
+    return { card, origin: card?.getBoundingClientRect() };
+  });
+  const destination = target.length;
+  const collected = [];
   beginMove();
   target.push(...source.splice(index));
   if (source.length) source.at(-1).shown = true;
-  clearRuns(target);
+  clearRuns(target, to, collected);
   finishMove(to);
+  if (collected.length) {
+    animateCollected(collected);
+  } else {
+    moving.forEach(({card, origin}, offset) => {
+      const landing = boardCard(to, destination + offset);
+      if (landing) {
+        fly(card, origin, landing.getBoundingClientRect(), 0, 190);
+        revealAfter(landing, 170);
+      }
+    });
+  }
   return true;
 }
 function choose(column, index) {
+  if (performance.now() < motionEnd) return;
   if (selected && move(selected.column, selected.index, column)) return;
   const pile = game.columns[column];
   if (selected?.column === column && selected.index === index) {
@@ -254,17 +367,31 @@ function choose(column, index) {
   render(undefined, [column, index]);
 }
 function deal() {
+  if (performance.now() < motionEnd) return;
   if (!game.stock.length || game.columns.some(column => !column.length)) return;
+  const stock = byId('deal').querySelector('.stock-cards');
+  const back = stock.lastElementChild;
+  const origin = back.getBoundingClientRect();
+  const collected = [];
+  const landings = game.columns.map(column => column.length);
   beginMove();
-  for (const column of game.columns) {
+  for (const [position, column] of game.columns.entries()) {
     const card = game.stock.pop();
     card.shown = true;
     column.push(card);
-    clearRuns(column);
+    clearRuns(column, position, collected);
   }
   finishMove();
+  landings.forEach((index, position) => {
+    const card = boardCard(position, index);
+    const end = card || byId('board').children[position].lastChild;
+    fly(back, origin, end.getBoundingClientRect(), position * 41, 240);
+    if (card) revealAfter(card, position * 41 + 220);
+  });
+  animateCollected(collected, 620);
 }
 function hint() {
+  if (performance.now() < motionEnd) return;
   const possible = [];
   game.columns.forEach((source, from) => source.forEach((card, index) => {
     if (!playable(source, index)) return;
@@ -282,6 +409,7 @@ function hint() {
   render();
 }
 function start(next) {
+  openingDeal = true;
   game = next;
   history.length = 0;
   selected = null;
@@ -300,8 +428,39 @@ function renderStats() {
 function render(focusColumn, focusCard) {
   renderStats();
   byId('runs').textContent = game.runs + '/8 runs';
-  byId('message').textContent = notice;
-  byId('deal').textContent = 'Deal row (' + game.stock.length / 10 + ')';
+  byId('message').textContent = notice || (game.stock.length && game.columns.some(column => !column.length)
+    ? 'Fill the empty columns to deal the next row.' : '');
+  const rows = game.stock.length / 10;
+  const stock = byId('deal').querySelector('.stock-cards');
+  stock.dataset.empty = !rows;
+  stock.replaceChildren(...Array.from({length: rows || 1}, (_, index) => {
+    const card = document.createElement('span');
+    card.className = 'stock-card';
+    card.style.setProperty('--offset', index * 5 + 'px');
+    return card;
+  }));
+  byId('stockLabel').textContent = rows ? 'Deal · ' + rows : 'Stock empty';
+  byId('deal').title = rows && game.columns.some(column => !column.length)
+    ? 'Fill empty columns before dealing' : '';
+  byId('completed').replaceChildren(...Array.from({length: 8}, (_, index) => {
+    const suit = game.completed[index];
+    const slot = document.createElement('div');
+    slot.className = 'run-slot';
+    slot.setAttribute('role', 'listitem');
+    if (suit === undefined) {
+      slot.textContent = '·';
+      slot.setAttribute('aria-label', 'Empty completed run slot');
+    } else {
+      slot.classList.add('filled');
+      if (suit % 2) slot.classList.add('red');
+      slot.textContent = 'K' + suits[suit];
+      const range = document.createElement('small');
+      range.textContent = 'K–A';
+      slot.append(range);
+      slot.setAttribute('aria-label', 'Completed ' + ['spades', 'hearts', 'clubs', 'diamonds'][suit] + ' run');
+    }
+    return slot;
+  }));
   byId('deal').disabled = !game.stock.length || game.columns.some(column => !column.length);
   byId('undo').disabled = !history.length;
   byId('hint').disabled = game.runs === 8;
@@ -404,6 +563,7 @@ function showView(next) {
   }
   if (view === 'style') renderLooks();
   window.scrollTo(0, 0);
+  animateOpening();
 }
 function renderLooks() {
   for (const button of document.querySelectorAll('[data-category]')) {
@@ -456,12 +616,16 @@ byId('startNew').onclick = () => {
 };
 
 byId('restart').onclick = () => {
-  if (canReplace()) start(makeGame(game.seed, game.difficulty, game.daily));
+  if (performance.now() >= motionEnd && canReplace()) {
+    start(makeGame(game.seed, game.difficulty, game.daily));
+    animateOpening();
+  }
 };
 byId('undo').onclick = () => {
-  if (!history.length) return;
+  if (!history.length || performance.now() < motionEnd) return;
   const elapsed = game.seconds;
   game = history.pop();
+  game.completed = runSuits(game);
   game.seconds = elapsed;
   selected = null;
   highlights = [];
@@ -489,6 +653,7 @@ if (game) {
   byId('difficulty').value = game.difficulty;
   notice = game.runs === 8 ? 'You won! All eight runs are complete.' : 'Saved game resumed.';
 } else {
+  openingDeal = true;
   game = newGame();
   save();
 }
