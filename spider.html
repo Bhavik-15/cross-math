@@ -71,7 +71,13 @@ nav button[aria-current=true]{background:#e0eadc;color:#214a3d;font-weight:750}
 .game-tools{position:sticky;bottom:0;background:#edf0e6;padding-bottom:max(13px,env(safe-area-inset-bottom))}
 
 #board{container-type:inline-size;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,.8vw,7px);margin-top:16px;align-items:start}
-.pile{min-width:0;display:flex;flex-direction:column}
+.pile{min-width:0;min-height:100%;display:flex;flex-direction:column}
+#board .card[data-shown=true]:not(.empty){touch-action:none;cursor:grab}
+.card.in-flight,.run-slot.in-flight{visibility:hidden}
+.moving-run{position:fixed;z-index:12;top:0;left:0;pointer-events:none;transform-origin:top left;will-change:transform}
+.moving-run .card{position:absolute;margin:0!important;box-shadow:0 4px 9px #14281d48}
+.drop-target .card:last-child{outline:2px solid #267355;outline-offset:-2px}
+#board .card.mark:focus-visible{outline:3px solid #a76113;outline-offset:-3px}
 .card{flex:none;width:100%;aspect-ratio:.73;border:1px solid #5b625d;background:#fffdf5;color:#1e2636;border-radius:clamp(3px,.8vw,8px);box-shadow:0 2px 3px #1e323149;display:grid;align-content:start;position:relative;padding:2px 1px;font:bold clamp(.64rem,2.8cqw,1.2rem)/1.05 Georgia,serif;text-align:left}
 .card + .card{margin-top:clamp(-87px,-7.75cqw,-26px)}
 .card[data-shown=false] + .card{margin-top:clamp(-98px,-10.35cqw,-30px)}
@@ -153,7 +159,7 @@ nav button[aria-current=true]{background:#e0eadc;color:#214a3d;font-weight:750}
   <header class="view-head"><h2 id="settingsTitle">Options</h2></header>
   <label for="difficulty">Suits in a new deal <select id="difficulty"><option>1</option><option>2</option><option>4</option></select></label>
   <div class="controls"><button id="startNew" class="primary">Start deal</button><button data-view="style">Customize</button></div>
-  <details><summary>How to play</summary><p>Build eight same-suit runs from King down to Ace. Select a face-up card to move it and any descending, same-suit cards beneath it. Move them onto a card one rank higher, or into an empty column. Deal a new row when all columns contain cards.</p></details>
+  <details><summary>How to play</summary><p>Build eight same-suit runs from King down to Ace. Drag a face-up card and any descending, same-suit cards beneath it, or tap the card and then its destination. Move them onto a card one rank higher, or into an empty column. Deal a new row when all columns contain cards.</p></details>
 </section>
 <nav id="navigation" aria-label="Solitaire navigation">
   <button data-view="home"><span aria-hidden="true">♠</span>Home</button>
@@ -323,13 +329,125 @@ function finishMove(focusColumn) {
   save();
   render(focusColumn);
 }
-function move(from, index, to) {
+function liftRun(column, index) {
+  const cards = [...byId('board').children[column].children].slice(index);
+  const origin = cards[0].getBoundingClientRect();
+  const layer = document.createElement('div');
+  layer.className = 'moving-run';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.inert = true;
+  Object.assign(layer.style, {left: origin.left + 'px', top: origin.top + 'px'});
+  for (const card of cards) {
+    const bounds = card.getBoundingClientRect();
+    const clone = card.cloneNode(true);
+    clone.classList.remove('mark');
+    Object.assign(clone.style, {
+      top: bounds.top - origin.top + 'px',
+      left: bounds.left - origin.left + 'px',
+      width: bounds.width + 'px',
+      height: bounds.height + 'px',
+      fontSize: getComputedStyle(card).fontSize,
+    });
+    const suit = card.querySelector('.suit');
+    if (suit) clone.querySelector('.suit').style.fontSize = getComputedStyle(suit).fontSize;
+    layer.append(clone);
+  }
+  byId('table').append(layer);
+  return {layer, cards, origin, x: 0, y: 0};
+}
+
+function positionRun(run, x, y) {
+  run.x = x;
+  run.y = y;
+  run.layer.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+}
+
+function settleRun(run, landing, hiddenCards, duration = 200) {
+  const finish = () => {
+    run.layer.remove();
+    for (const card of hiddenCards) card.classList.remove('in-flight');
+  };
+  if (motion.matches || !run.layer.animate) {
+    finish();
+    return;
+  }
+  for (const card of hiddenCards) card.classList.add('in-flight');
+  const from = run.layer.style.transform || 'translate3d(0px,0px,0)';
+  const to = 'translate3d(' + (landing.left - run.origin.left) + 'px,' +
+    (landing.top - run.origin.top) + 'px,0) scale(' + landing.width / run.origin.width + ')';
+  motionEnd = performance.now() + duration;
+  const animation = run.layer.animate([{transform: from}, {transform: to}], {
+    duration, easing: 'cubic-bezier(.2,.65,.25,1)', fill: 'forwards',
+  });
+  animation.onfinish = animation.oncancel = finish;
+}
+
+let drag = null;
+let ignoreClick = false;
+const board = byId('board');
+
+board.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || performance.now() < motionEnd) return;
+  const card = event.target.closest('.card');
+  if (!card) return;
+  const column = Number(card.parentElement.dataset.column);
+  const index = Number(card.dataset.index);
+  if (!playable(game.columns[column], index)) return;
+  drag = {id: event.pointerId, column, index, x: event.clientX, y: event.clientY};
+});
+
+window.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const x = event.clientX - drag.x, y = event.clientY - drag.y;
+  if (!drag.run) {
+    if (Math.hypot(x, y) < 6) return;
+    drag.run = liftRun(drag.column, drag.index);
+    for (const card of drag.run.cards) card.classList.add('in-flight');
+    board.setPointerCapture(event.pointerId);
+  }
+  positionRun(drag.run, x, y);
+  const target = dropColumn(event);
+  const valid = target !== undefined && target !== drag.column &&
+    fits(game.columns[drag.column][drag.index], game.columns[target]);
+  for (const pile of board.children) pile.classList.toggle('drop-target', valid && Number(pile.dataset.column) === target);
+});
+
+function dropColumn(event) {
+  const pile = document.elementFromPoint(event.clientX, event.clientY)?.closest('#board .pile');
+  if (pile) return Number(pile.dataset.column);
+}
+
+function endDrag(event) {
+  if (drag?.id !== event.pointerId) return;
+  const current = drag;
+  drag = null;
+  if (!current.run) return;
+  ignoreClick = true;
+  setTimeout(() => { ignoreClick = false; }, 0);
+  for (const pile of board.children) pile.classList.remove('drop-target');
+  const target = event.type === 'pointerup' ? dropColumn(event) : undefined;
+  if (target !== undefined && move(current.column, current.index, target, current.run)) return;
+  const original = current.run.cards[0].getBoundingClientRect();
+  settleRun(current.run, original, current.run.cards, 155);
+}
+
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+
+function paintSelection() {
+  for (const [col, pile] of [...board.children].entries()) {
+    for (const [index, card] of [...pile.children].entries()) {
+      const marked = selected?.column === col && index >= selected.index;
+      card.classList.toggle('mark', marked || highlights.some(([c, i]) => c === col && i === index));
+      card.setAttribute('aria-pressed', marked);
+    }
+  }
+  renderNotice();
+}
+function move(from, index, to, draggedRun) {
   const source = game.columns[from], target = game.columns[to];
   if (from === to || !playable(source, index) || !fits(source[index], target)) return false;
-  const moving = source.slice(index).map((_, offset) => {
-    const card = boardCard(from, index + offset);
-    return { card, origin: card?.getBoundingClientRect() };
-  });
+  const run = draggedRun || (motion.matches ? null : liftRun(from, index));
   const destination = target.length;
   const collected = [];
   beginMove();
@@ -338,20 +456,16 @@ function move(from, index, to) {
   clearRuns(target, to, collected);
   finishMove(to);
   if (collected.length) {
-    animateCollected(collected);
-  } else {
-    moving.forEach(({card, origin}, offset) => {
-      const landing = boardCard(to, destination + offset);
-      if (landing) {
-        fly(card, origin, landing.getBoundingClientRect(), 0, 190);
-        revealAfter(landing, 170);
-      }
-    });
+    const slot = byId('completed').children[collected[0].slot];
+    if (run) settleRun(run, slot.getBoundingClientRect(), [slot], 245);
+  } else if (run) {
+    const cards = [...board.children[to].children].slice(destination);
+    settleRun(run, cards[0].getBoundingClientRect(), cards);
   }
   return true;
 }
 function choose(column, index) {
-  if (performance.now() < motionEnd) return;
+  if (ignoreClick || performance.now() < motionEnd) return;
   if (selected && move(selected.column, selected.index, column)) return;
   const pile = game.columns[column];
   if (selected?.column === column && selected.index === index) {
@@ -364,7 +478,7 @@ function choose(column, index) {
     notice = selected ? 'That run does not fit there.' : 'Choose a face-up card in a descending run.';
   }
   highlights = [];
-  render(undefined, [column, index]);
+  paintSelection();
 }
 function deal() {
   if (performance.now() < motionEnd) return;
@@ -406,7 +520,7 @@ function hint() {
   highlights = first ? [[first.from, first.index], [first.to, Math.max(0, game.columns[first.to].length - 1)]] : [];
   notice = first ? 'Try moving column ' + (first.from + 1) + ' to column ' + (first.to + 1) + '.'
     : !byId('deal').disabled ? 'Try dealing a new row.' : 'No move found. Try Undo or Restart.';
-  render();
+  paintSelection();
 }
 function start(next) {
   openingDeal = true;
@@ -425,11 +539,14 @@ function renderStats() {
   byId('score').textContent = points();
   byId('best').textContent = 'Best score: ' + (Math.max(0, ...Object.values(stats.best)) || '—');
 }
-function render(focusColumn, focusCard) {
-  renderStats();
-  byId('runs').textContent = game.runs + '/8 runs';
+function renderNotice() {
   byId('message').textContent = notice || (game.stock.length && game.columns.some(column => !column.length)
     ? 'Fill the empty columns to deal the next row.' : '');
+}
+function render(focusColumn) {
+  renderStats();
+  byId('runs').textContent = game.runs + '/8 runs';
+  renderNotice();
   const rows = game.stock.length / 10;
   const stock = byId('deal').querySelector('.stock-cards');
   stock.dataset.empty = !rows;
@@ -467,10 +584,12 @@ function render(focusColumn, focusCard) {
   const columns = game.columns.map((column, position) => {
     const pile = document.createElement('div');
     pile.className = 'pile';
+    pile.dataset.column = position;
     const cards = column.length ? column : [null];
     for (const [index, card] of cards.entries()) {
       const button = document.createElement('button');
       button.className = 'card';
+      button.dataset.index = index;
       button.dataset.shown = Boolean(!card || card.shown);
       const marked = selected?.column === position && index >= selected.index;
       if (marked || highlights.some(([col, row]) => col === position && row === index)) button.classList.add('mark');
@@ -497,8 +616,7 @@ function render(focusColumn, focusCard) {
     return pile;
   });
   byId('board').replaceChildren(...columns);
-  if (focusCard) columns[focusCard[0]].children[focusCard[1]]?.focus();
-  else if (focusColumn !== undefined) columns[focusColumn].lastChild?.focus();
+  if (focusColumn !== undefined) columns[focusColumn].lastChild?.focus({preventScroll: true});
 }
 let dailyDate = dateKey(new Date());
 let month = new Date();
