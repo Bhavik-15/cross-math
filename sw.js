@@ -1,9 +1,10 @@
 /* Offline support. When online, the newest game is always fetched first;
    the saved copy is used only if the network fails or is very slow. */
 const PREFIX = 'crossmath-'; // other sites on the same address keep their own caches
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 const FILES = [
   './',
+  'spider.html',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -36,8 +37,9 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(home)) return;
   const page = request.mode === 'navigate';
-  if (page && !isGame(url)) return;
-  const key = page ? './' : request;
+  const spider = url.pathname === home + 'spider.html';
+  if (page && !isGame(url) && !spider) return;
+  const key = spider ? 'spider.html' : page ? './' : request;
 
   const fresh = fetch(request.url, { cache: 'no-cache' }).then(async response => {
     if (!response.ok) throw new Error('bad response ' + response.status);
